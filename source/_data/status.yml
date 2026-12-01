@@ -1,0 +1,60 @@
+# ==========================================================================
+# EndlessLiu · 个人数字空间实时状态与灵感档案（随时修改数字或条目，无需碰代码）
+# ==========================================================================
+
+# 1. 首页「跑步 × 代码」双维能量环（dashboard.js 读取）
+energy:
+  running:
+    label: 年度跑量
+    en: RUNNING
+    current: 620          # 当前累计公里数（随时按你的实际跑量改）
+    target: 1000          # 年度目标公里数
+    unit: km
+    note: 备战马拉松 · 夜跑节奏保持中
+  study:
+    label: 408 / 考研进度
+    en: 408 & CODE
+    current: 42           # 当前完成百分比或阶段值
+    target: 100
+    unit: "%"
+    note: 数据结构 · OS · 计组 · 计网
+
+# 2. 关于页「番剧 / 灵感档案」精致书架（{% shelf %} 静态渲染）
+#    封面支持本地 /img/... 路径；留空时自动呈现星夜渐变质感书脊卡片
+shelf:
+  - title: 你的名字。
+    type: 番剧电影
+    tag: 新海诚 · 光影
+    rating: 5
+    note: 黄昏之时与彗星划过天空的色彩，是我对二次元空间美学最早的启蒙。
+    accent: "#7c8cff"
+  - title: 紫罗兰永恒花园
+    type: 番剧
+    tag: 京阿尼 · 细腻
+    rating: 5
+    note: 克制而温柔的叙事，把每一封信写成穿透时间的光。
+    accent: "#a78bfa"
+  - title: CLANNAD ～AFTER STORY～
+    type: 番剧
+    tag: 人生必看
+    rating: 5
+    note: 在日常的碎片与低谷里，依然愿意相信生活本身的温度。
+    accent: "#f48fb1"
+  - title: 深入理解计算机系统 (CSAPP)
+    type: 技术书
+    tag: CS 底层
+    rating: 5
+    note: 把代码、内存、操作系统和硬件串成一条清晰脉络的必修地图。
+    accent: "#5ec2f3"
+  - title: 当我谈跑步时，我谈些什么
+    type: 随笔
+    tag: 跑步 · 坚持
+    rating: 5
+    note: 跑过撞墙期之后，很多焦虑会和汗水一起安静下来。
+    accent: "#4fd1b5"
+  - title: 葬送的芙莉莲
+    type: 番剧
+    tag: 旅行 · 时间
+    rating: 5
+    note: 慢慢走，去认识每一个同行的人，记录本身就是意义。
+    accent: "#b794f4"

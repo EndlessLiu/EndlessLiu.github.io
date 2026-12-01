@@ -52,20 +52,20 @@ const { Readable } = require('stream')
  * 期望数是用来发现「主题升级后字面量变了」的：命中数少于期望就告警。
  */
 const RULES = [
-  // ── 主色 sakura（theme_color.main / text_selection / hr_color / blockquote_padding_color）
-  [/#ff9ec4/gi, 'hsl(var(--accent-hue), 100%, 81%)', 48],
-  // ── sakura 的构建期派生（主题对主色做亮度调整得到，饱和度不变）
-  [/#ffbbd6/gi, 'hsl(var(--accent-hue), 100%, 87%)', 2],
-  [/#ffcfe2/gi, 'hsl(var(--accent-hue), 100%, 91%)', 1],
-  [/#fff0f6/gi, 'hsl(var(--accent-hue), 100%, 97%)', 1],
-  // ── theme_color.code_foreground（与站点令牌 --el-sakura-deep 同值）
-  [/#ff6fa5/gi, 'hsl(var(--accent-hue), 100%, 72%)', 1],
+  // ── 主色（统一收敛至 62%~66% 柔和星雾饱和度，消除与定制玻璃令牌的色彩割裂）
+  [/#ff9ec4/gi, 'hsl(var(--accent-hue), 64%, 76%)', 48],
+  // ── 主色的构建期派生
+  [/#ffbbd6/gi, 'hsl(var(--accent-hue), 60%, 84%)', 2],
+  [/#ffcfe2/gi, 'hsl(var(--accent-hue), 56%, 89%)', 1],
+  [/#fff0f6/gi, 'hsl(var(--accent-hue), 44%, 96%)', 1],
+  // ── theme_color.code_foreground
+  [/#ff6fa5/gi, 'hsl(var(--accent-hue), 66%, 68%)', 1],
   // ── 主色的透明度派生（--text-bg-hover / 行内代码底色 / blockquote 底色）
-  [/rgba\(255,\s*158,\s*196,\s*0?\.7\)/gi, 'hsla(var(--accent-hue), 100%, 81%, 0.7)', 1],
-  [/rgba\(255,\s*158,\s*196,\s*0?\.12\)/gi, 'hsla(var(--accent-hue), 100%, 81%, 0.12)', 2],
-  [/rgba\(255,\s*158,\s*196,\s*0?\.1\)/gi, 'hsla(var(--accent-hue), 100%, 81%, 0.1)', 1],
-  // ── 紫（theme_color.paginator / link_color / toc_color）
-  [/#a78bfa/gi, 'hsl(calc(var(--accent-hue) - 37), 92%, 76%)', 4],
+  [/rgba\(255,\s*158,\s*196,\s*0?\.7\)/gi, 'hsla(var(--accent-hue), 64%, 74%, 0.7)', 1],
+  [/rgba\(255,\s*158,\s*196,\s*0?\.12\)/gi, 'hsla(var(--accent-hue), 64%, 74%, 0.14)', 2],
+  [/rgba\(255,\s*158,\s*196,\s*0?\.1\)/gi, 'hsla(var(--accent-hue), 64%, 74%, 0.1)', 1],
+  // ── 辅助紫蓝（theme_color.paginator / link_color / toc_color）
+  [/#a78bfa/gi, 'hsl(calc(var(--accent-hue) - 34), 62%, 72%)', 4],
 ]
 
 /** 目标路由。注意必须用正斜杠：路由用的是 URL 风格路径，

@@ -60,15 +60,6 @@
     };
   }
 
-  /* 复用 site-fx.js 建立的全局指针总线。
-     本文件有两处要跟踪鼠标（背景视差、光标环），
-     如果各自 addEventListener，全站就会有四个 pointermove。
-     site-fx.js 没加载时退回自己监听，保证单独引入也能跑。 */
-  function onPointer(fn) {
-    if (window.EL_POINTER) window.EL_POINTER.on(fn);
-    else document.addEventListener('pointermove', fn, { passive: true });
-  }
-
   /* =====================================================================
      1. 背景流光 + 视差
      ===================================================================== */
@@ -85,42 +76,7 @@
       bg.appendChild(beam);
     }
 
-    // 视差：仅桌面精确指针 + 允许动效
-    if (!allowMotion || !CAPS.finePointer) return;
-
-    var MAX = 12; // 位移上限（px），再大就会露白边
-    var targetX = 0;
-    var targetY = 0;
-    var curX = 0;
-    var curY = 0;
-    var raf = null;
-
-    function tick() {
-      curX += (targetX - curX) * 0.075;
-      curY += (targetY - curY) * 0.075;
-
-      var settled = Math.abs(targetX - curX) < 0.05 && Math.abs(targetY - curY) < 0.05;
-      if (settled) {
-        curX = targetX;
-        curY = targetY;
-      }
-
-      // 必须把 scale 一起写上：这个内联 transform 会整条覆盖 CSS 里的
-      // `#web_bg { transform: scale(1.05) }`，漏掉 scale 就会露出模糊白边。
-      bg.style.transform =
-        'scale(1.05) translate3d(' + curX.toFixed(2) + 'px,' + curY.toFixed(2) + 'px,0)';
-
-      raf = settled ? null : window.requestAnimationFrame(tick);
-    }
-
-    onPointer(function (e) {
-      var nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      var ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      // 取反：背景朝鼠标反方向移动，产生"内容浮在背景前面"的错觉
-      targetX = -nx * MAX;
-      targetY = -ny * MAX;
-      if (!raf) raf = window.requestAnimationFrame(tick);
-    });
+    // 背景不再做视差 / 放大 / 模糊（壁纸静止清晰），只保留上面的流光光束注入。
   }
 
   /* =====================================================================
@@ -242,71 +198,8 @@
   }
 
   /* =====================================================================
-     4. 跟随光标的玻璃环 + 点击波纹
+     4. 点击波纹
      ===================================================================== */
-
-  function initCursorRing() {
-    if (!allowMotion || !CAPS.finePointer) return;
-    if (document.getElementById('el-cursor-ring')) return;
-
-    var ring = document.createElement('div');
-    ring.id = 'el-cursor-ring';
-    ring.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ring);
-
-    var HOT = 'a, button, .social-icon, .el-music-toggle, .page-number, input, textarea, [role="button"]';
-
-    var tx = 0;
-    var ty = 0;
-    var cx = 0;
-    var cy = 0;
-    var raf = null;
-    var shown = false;
-
-    function tick() {
-      cx += (tx - cx) * 0.18;
-      cy += (ty - cy) * 0.18;
-      ring.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-
-      if (Math.abs(tx - cx) < 0.2 && Math.abs(ty - cy) < 0.2) {
-        cx = tx;
-        cy = ty;
-        raf = null;
-        return;
-      }
-      raf = window.requestAnimationFrame(tick);
-    }
-
-    onPointer(function (e) {
-      tx = e.clientX;
-      ty = e.clientY;
-
-      if (!shown) {
-        // 首帧不要从 (0,0) 滑过来
-        shown = true;
-        cx = tx;
-        cy = ty;
-        document.body.classList.add('el-cursor-on');
-      }
-
-      if (!raf) raf = window.requestAnimationFrame(tick);
-    });
-
-    document.addEventListener('mouseleave', function () {
-      document.body.classList.remove('el-cursor-on');
-      shown = false;
-    });
-
-    document.addEventListener(
-      'mouseover',
-      function (e) {
-        var t = e.target;
-        if (!t || t.nodeType !== 1) return;
-        document.body.classList.toggle('el-cursor-hot', !!(t.closest && t.closest(HOT)));
-      },
-      { passive: true }
-    );
-  }
 
   var RIPPLE_SELECTOR = [
     '#card-info-btn',
@@ -314,7 +207,7 @@
     '#pagination .extend',
     '#rightside > div > button',
     '#aside-content .card-info .site-data > a',
-    '.el-music-toggle',
+    '.el-music-mini__btn',
     '.el-music-panel__close',
     '#giscus-wrap a',
     '.el-giscus-placeholder a',
@@ -324,8 +217,11 @@
     '.el-nav-btn'
   ].join(',');
 
+  var rippleBound = false;
+
   function initRipple() {
-    if (!allowMotion) return;
+    if (!allowMotion || rippleBound) return;
+    rippleBound = true;
 
     document.addEventListener(
       'click',
@@ -445,6 +341,27 @@
     var info = header.querySelector('#site-info');
     if (!info) return;
 
+    /* ---- 时间感知 HUD 顶部状态条 ---- */
+    if (!info.querySelector('.el-hero-hud')) {
+      var hr = new Date().getHours();
+      var phase =
+        hr >= 5 && hr < 11
+          ? 'MORNING MIST'
+          : hr >= 11 && hr < 17
+            ? 'DAYLIGHT STUDIO'
+            : hr >= 17 && hr < 21
+              ? 'TWILIGHT HOUR'
+              : 'ASTRAL NIGHT';
+      var hud = document.createElement('div');
+      hud.className = 'el-hero-hud';
+      hud.innerHTML =
+        '<span class="el-hero-hud__dot" aria-hidden="true"></span>' +
+        '<span>ENDLESS.SPACE // ' +
+        phase +
+        '</span>';
+      info.insertBefore(hud, info.firstChild);
+    }
+
     var actions = document.createElement('div');
     actions.className = 'el-hero-actions';
     actions.innerHTML =
@@ -486,16 +403,231 @@
   });
 
   /* =====================================================================
+     导航当前页高亮
+     ===================================================================== */
+
+  /* Butterfly 桌面导航不带 active 类，这里按 URL 前缀匹配给当前项加 .is-current。
+     首页只精确匹配 /，其余菜单项用前缀匹配（/archives/ 命中 /archives/xxx）。 */
+  function initNavActive() {
+    var links = document.querySelectorAll('#nav #menus .menus_item > a.site-page[href]');
+    if (!links.length) return;
+
+    // 先清掉上次的高亮：pjax 换页时 boot() 会重跑，不清会累积两个高亮项
+    var stale = document.querySelectorAll('#nav #menus .menus_item.is-current');
+    for (var k = 0; k < stale.length; k++) stale[k].classList.remove('is-current');
+
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var href = a.getAttribute('href');
+      if (!href) continue;
+
+      var aPath;
+      try {
+        aPath = new URL(href, location.origin).pathname;
+      } catch (err) {
+        aPath = href;
+      }
+      aPath = aPath.replace(/\/+$/, '') || '/';
+
+      var match =
+        aPath === '/' ? path === '/' : path === aPath || path.indexOf(aPath + '/') === 0;
+      if (match && a.parentElement) a.parentElement.classList.add('is-current');
+    }
+  }
+
+  /* =====================================================================
+     6. 文章页 HUD 顶部阅读进度光轨
+     ===================================================================== */
+
+  var readProgressCleanup = null;
+
+  function initReadProgress() {
+    if (readProgressCleanup) {
+      readProgressCleanup();
+      readProgressCleanup = null;
+    }
+
+    var old = document.getElementById('el-read-progress');
+    if (old) old.remove();
+
+    var post = document.getElementById('post');
+    var nav = document.getElementById('nav');
+    if (!post || !nav) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'el-read-progress';
+    bar.className = 'el-read-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<span class="el-read-progress__fill"></span>';
+    nav.appendChild(bar);
+
+    var fill = bar.querySelector('.el-read-progress__fill');
+    var update = rafThrottle(function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      fill.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      bar.classList.toggle('is-active', pct > 0.01);
+    });
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+
+    readProgressCleanup = function () {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }
+
+  /* =====================================================================
+     7. 侧边栏状态微条 + 页脚数字空间签名
+     ===================================================================== */
+
+  function initPersonalChrome() {
+    // 侧边栏个人状态微条（替代原重复的宽大 GitHub 按钮）
+    var cardInfo = document.querySelector('#aside-content .card-info');
+    if (cardInfo && !cardInfo.querySelector('.el-aside-status')) {
+      var badge = document.createElement('div');
+      badge.className = 'el-aside-status';
+      badge.innerHTML =
+        '<span class="el-aside-status__dot" aria-hidden="true"></span>' +
+        '<span>2027 考研 · 代码与夜跑</span>';
+      var social = cardInfo.querySelector('.card-info-social-icons');
+      if (social) cardInfo.insertBefore(badge, social);
+      else cardInfo.appendChild(badge);
+    }
+
+    // 页脚数字空间收尾条（含快捷键唤醒指令面板入口）
+    var footerOther = document.querySelector('#footer .footer-other');
+    if (footerOther && !footerOther.querySelector('.el-footer-hud')) {
+      var start = new Date('2026-09-22T00:00:00+08:00').getTime();
+      var days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
+      var hud = document.createElement('div');
+      hud.className = 'el-footer-hud';
+      hud.innerHTML =
+        '<span class="el-footer-hud__meta">ASTRAL ATELIER · DAY ' +
+        days +
+        '</span>' +
+        '<span class="el-footer-hud__sep" aria-hidden="true">·</span>' +
+        '<button type="button" class="el-footer-hud__cmd" data-el-open-cmd>' +
+        '<span>指令面板</span><kbd>Ctrl K</kbd></button>';
+      footerOther.appendChild(hud);
+    }
+  }
+
+  /* =====================================================================
+     8. 首页 Hero 微距景深与玻璃镜面高光（仅首屏在视口内启用，滚动离开即休眠）
+     ===================================================================== */
+
+  var heroDepthCleanup = null;
+
+  function initHeroDepth() {
+    if (heroDepthCleanup) {
+      heroDepthCleanup();
+      heroDepthCleanup = null;
+    }
+
+    if (!allowMotion || !CAPS.finePointer) return;
+    var header = document.getElementById('page-header');
+    if (!header || !header.classList.contains('full_page')) return;
+
+    var info = header.querySelector('#site-info');
+    var art = header.querySelector('.el-hero-media__art');
+    if (!info || !art) return;
+
+    var sheen = info.querySelector('.el-hero-sheen');
+    if (!sheen) {
+      sheen = document.createElement('span');
+      sheen.className = 'el-hero-sheen';
+      sheen.setAttribute('aria-hidden', 'true');
+      info.insertBefore(sheen, info.firstChild);
+    }
+
+    var inView = true;
+    var tx = 0;
+    var ty = 0;
+    var cx = 0;
+    var cy = 0;
+    var raf = null;
+
+    function renderFrame() {
+      raf = null;
+      if (!inView) return;
+      cx += (tx - cx) * 0.1;
+      cy += (ty - cy) * 0.1;
+      art.style.transform =
+        'scale(1.035) translate3d(' + (-cx * 8).toFixed(2) + 'px,' + (-cy * 6).toFixed(2) + 'px,0)';
+      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) {
+        raf = window.requestAnimationFrame(renderFrame);
+      }
+    }
+
+    function schedule() {
+      if (!raf && inView) raf = window.requestAnimationFrame(renderFrame);
+    }
+
+    function onMove(e) {
+      if (!inView) return;
+      var rect = header.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      var ir = info.getBoundingClientRect();
+      info.style.setProperty('--el-hx', (e.clientX - ir.left).toFixed(1) + 'px');
+      info.style.setProperty('--el-hy', (e.clientY - ir.top).toFixed(1) + 'px');
+      info.classList.add('is-sheen');
+      schedule();
+    }
+
+    function onLeave() {
+      tx = 0;
+      ty = 0;
+      info.classList.remove('is-sheen');
+      schedule();
+    }
+
+    header.addEventListener('pointermove', onMove, { passive: true });
+    header.addEventListener('pointerleave', onLeave, { passive: true });
+
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (!inView && raf) {
+          window.cancelAnimationFrame(raf);
+          raf = null;
+        }
+      });
+      io.observe(header);
+    }
+
+    heroDepthCleanup = function () {
+      header.removeEventListener('pointermove', onMove);
+      header.removeEventListener('pointerleave', onLeave);
+      if (io) io.disconnect();
+      if (raf) window.cancelAnimationFrame(raf);
+      art.style.transform = '';
+      info.classList.remove('is-sheen');
+    };
+  }
+
+  /* =====================================================================
      启动
      ===================================================================== */
 
   function boot() {
     initBackground();
     initHero();
+    initHeroDepth();
     initGoUpRing();
     initGiscusGuard();
-    initCursorRing();
     initRipple();
+    initNavActive();
+    initReadProgress();
+    initPersonalChrome();
   }
 
   onReady(boot);

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   EndlessLoop · 星尘点击反馈样式（克制版）
+   --------------------------------------------------------------------------
+   仅保留轻量星尘波纹与微光粒子，无挂边遮挡组件，纯 transform/opacity 合成。
+   ========================================================================== */
+
+.el-click-ring {
+  position: fixed;
+  z-index: 9990;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid hsla(var(--accent-hue), 72%, 76%, 0.72);
+  box-shadow: 0 0 12px hsla(var(--accent-hue), 72%, 72%, 0.35);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: el-stardust-ring 0.52s var(--el-ease) forwards;
+}
+
+.el-click-spark {
+  position: fixed;
+  z-index: 9990;
+  width: 3.5px;
+  height: 3.5px;
+  margin: -1.75px 0 0 -1.75px;
+  border-radius: 50%;
+  background: hsl(calc(var(--accent-hue) - 24), 78%, 82%);
+  box-shadow: 0 0 6px hsla(var(--accent-hue), 80%, 76%, 0.85);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: el-stardust-spark 0.56s var(--el-ease) forwards;
+}
+
+@keyframes el-stardust-ring {
+  0% {
+    opacity: 0.82;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes el-stardust-spark {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--el-dx, 0px), var(--el-dy, 0px), 0) scale(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-click-ring,
+  .el-click-spark {
+    display: none;
+  }
+}

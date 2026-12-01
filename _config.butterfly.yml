@@ -13,7 +13,7 @@ nav:
   # Navigation bar logo image
   logo:
   display_title: true
-  display_post_title: true
+  display_post_title: false
   # Whether to fix navigation bar
   fixed: true
 
@@ -22,6 +22,8 @@ menu:
   文章: /archives/ || fas fa-archive
   分类: /categories/ || fas fa-folder-open
   标签: /tags/ || fas fa-tags
+  照片墙: /photos/ || fas fa-images
+  友链: /friends/ || fas fa-link
   留言板: /guestbook/ || fas fa-comment-dots
   关于: /about/ || fas fa-user
 
@@ -31,7 +33,7 @@ menu:
 
 code_blocks:
   # Code block theme: darker / pale night / light / ocean / false
-  theme: light
+  theme: pale night
   macStyle: true
   # Code block height limit (unit: px)
   height_limit: false
@@ -70,10 +72,10 @@ avatar:
 disable_top_img: false
 
 # If the banner of page not setting, it will show the default_top_img
-default_top_img: /img/banner.webp
+default_top_img: /img/hyxhn.jpg
 
 # The banner image of index page
-index_img: /img/banner.webp
+index_img: /img/hyxhn.jpg
 
 # The banner image of archive page
 archive_img:
@@ -109,7 +111,7 @@ footer_img: false
 #    分支命中，助手再包一层 → `background-image: url(/url(/img/x.webp))`，
 #    是无效 CSS，整条声明被浏览器丢弃，背景图就没了。
 #    对照主题自己的写法：本文件 error_page 段用的是 `background: /img/error-page.png`。
-background: /img/background.webp
+background: /img/hyxhn.jpg
 
 cover:
   # Disable the cover or not
@@ -191,11 +193,8 @@ subtitle:
   source: false
   # If you close the typewriter effect, the subtitle will only show the first line of sub
   sub:
-    - Code & Life
-    - 记录计算机学习与 408 考研
-    - 写代码，也写生活
-    - Stay curious, keep building
-
+    - 雪落山静の普通人
+    - 等你读懂我的隐喻
 # Article layout on the homepage
 # 1: Cover on the left, info on the right
 # 2: Cover on the right, info on the left
@@ -318,17 +317,15 @@ aside:
   card_author:
     enable: true
     description: |
-        Computer Science Student.
-        Learning C++ / 408 / AI Agent.
-        Runner & Explorer.
+        零碎的岛屿终会找到海
     button:
-      enable: true
+      enable: false
       icon: fab fa-github
       text: GitHub
       link: https://github.com/EndlessLiu
   card_announcement:
     enable: true
-    content: This is my Blog
+    content: 万语难尽涩于口，祈尔繁芜胜常春
   card_recent_post:
     enable: true
     # If set 0 will show all
@@ -667,12 +664,10 @@ twikoo:
 # https://giscus.app/
 giscus:
   repo: EndlessLiu/EndlessLiu.github.io
-  # ⚠️ 下面两个 ID 还没填，留言板会显示一条提示而不是空白。
-  # 获取方式：打开 https://giscus.app ，在「仓库」里填 EndlessLiu/EndlessLiu.github.io，
-  # 按提示安装一次 giscus GitHub App 并选好 Discussions 分类，
-  # 页面下方生成的配置里就有 data-repo-id 和 data-category-id，把这两串值粘到下面即可。
-  repo_id:
-  category_id:
+  # repo_id = 仓库的 node_id，已从 GitHub 公共 API 取到，直接填好。
+  repo_id: R_kgDOUlWC_w
+  # category_id：用户已开启 Discussions 并安装 giscus App，分类用默认 Announcements。
+  category_id: DIC_kwDOUlWC_84DGXKL
   light_theme: light
   dark_theme: dark
   js:
@@ -853,7 +848,7 @@ preloader:
 enter_transitions: true
 
 # Default display mode - light (default) / dark
-display_mode: light
+display_mode: dark
 
 # Configuration for beautifying the content of the article
 beautify:
@@ -1032,7 +1027,10 @@ note:
 
 # https://github.com/MoOx/pjax
 pjax:
-  enable: false
+  # 开启 pjax：点文章链接只局部换 #body-wrap 内容、不整页刷新。
+  # 这样挂载在 document.body 上的音乐播放器（<audio>）不会随页面销毁，
+  # 首页点播的音乐在跳转到文章等其它页面时能无缝继续播放。
+  enable: true
   # Exclude the specified pages from pjax, such as '/music/'
   exclude:
     # - /xxxxxx/
@@ -1137,6 +1135,28 @@ inject:
     - <link rel="stylesheet" href="/css/vision.css">
     # appearance.css 排在最后：它要覆写 custom.css 里 #rightside 按钮的既有样式
     - <link rel="stylesheet" href="/css/appearance.css">
+    # 照片墙样式（依赖 custom.css 的 --el-* 令牌，排在其后即可）
+    - <link rel="stylesheet" href="/css/photo-wall.css">
+    # 关于页个人简介样式
+    - <link rel="stylesheet" href="/css/about.css">
+    # 像素猫 / 光标 / 点击特效样式
+    - <link rel="stylesheet" href="/css/pet.css">
+    # 主页动态背景视频样式（已停用：改用静态图 hyxhn.jpg，见 index_img）
+    # - <link rel="stylesheet" href="/css/video-bg.css">
+    # 首页仪表盘（打卡热力图 + 倒计时 + 每日一言）
+    - <link rel="stylesheet" href="/css/dashboard.css">
+    # 非首页动态二次元背景（换背景按钮 + 遮罩），依赖 --el-* 令牌
+    - <link rel="stylesheet" href="/css/background.css">
+    # 页面切换转场（配合 pjax 的淡入/上浮/微缩放/光晕扫描）
+    - <link rel="stylesheet" href="/css/page-transition.css">
+    # 友链页样式（依赖 --el-* 令牌）
+    - <link rel="stylesheet" href="/css/friends.css">
+    # 主页 Explore · 探索区域样式（依赖 --el-* 令牌）
+    - <link rel="stylesheet" href="/css/explore.css">
+    # 全站指令面板（Ctrl/Cmd + K）样式
+    - <link rel="stylesheet" href="/css/command-palette.css">
+    # 原创二次元看板娘「星野·璃音」样式
+    - <link rel="stylesheet" href="/css/mascot.css">
     # ---- 抢在首次绘制之前把外观状态落下去 ----
     # 为什么必须内联在 <head>、不能等 bottom 的 appearance.js：
     # 等脚本执行时第一帧已经画完了，用户会先看见默认色相/默认主题闪一下再跳变。
@@ -1155,25 +1175,48 @@ inject:
           var h = parseInt(ls.getItem('el-accent-hue'), 10);
           if (!isNaN(h) && h >= 0 && h <= 360) r.style.setProperty('--accent-hue', String(h));
 
-          if (ls.getItem('el-theme-mode') === 'auto' && ls.getItem('theme') === null) {
-            var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-            if (mq) r.dataset.theme = mq.matches ? 'dark' : 'light';
+          // 首次访问默认星夜深色；仅当用户显式选择了「跟随系统」时按系统偏好切换。
+          if (ls.getItem('theme') === null) {
+            if (ls.getItem('el-theme-mode') === 'auto') {
+              var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+              r.dataset.theme = mq && mq.matches ? 'dark' : 'light';
+            } else {
+              r.dataset.theme = 'dark';
+            }
           }
         } catch (e) { /* 隐私模式 / 沙箱里 localStorage 会抛，静默退回默认外观 */ }
       })();
       </script>
   bottom:
+    # site-fx.js 必须排在首位：EL_CAPS / EL_POINTER 要在模块求值期就挂上，
+    # 后面的 music.js / vision.js / appearance.js 求值时要读它。
     - <script src="/js/site-fx.js"></script>
     - <script src="/js/music.js"></script>
-    # 看板娘（Live2D）已按需求下架：原 /js/live2d-init.js 那一行在此移除。
-    # 加载器、引擎（source/js/lib/oh-my-live2d.min.js）与模型（source/live2d/）
-    # 都还在磁盘上未删除，想恢复只需把下面这行加回来：
-    #   - <script src="/js/live2d-init.js"></script>
     - <script src="/js/vision.js"></script>
     # appearance.js 必须排在最后：它要读 site-fx.js 的 window.EL_FX / EL_CAPS
     # （樱花开关真正的作用点是 EL_FX.setParticles），并要在 vision.js 注入完
     # .el-beam 之后才能判断"背景流光"这个开关有没有对象可关。
     - <script src="/js/appearance.js"></script>
+    # 照片墙交互（筛选 + 灯箱），页面没有 #photo-wall 时自动跳过
+    - <script src="/js/photo-wall.js"></script>
+    # 像素猫电子宠物 + 点击粒子（依赖 site-fx.js 的 EL_CAPS 做能力判定）
+    - <script src="/js/pet.js"></script>
+    # 主页动态背景视频（已停用：改用静态图 hyxhn.jpg）
+    # - <script src="/js/video-bg.js"></script>
+    # 首页仪表盘（打卡热力图 + 倒计时 + 每日一言）
+    - <script src="/js/dashboard.js"></script>
+    # 关于页交互（MBTI 数字动画 + 站点运行时间），页面无 .el-mbti/.el-site 时自动跳过
+    - <script src="/js/about.js"></script>
+    # 非首页动态二次元背景（随机 + 换背景按钮），首页自动跳过
+    - <script src="/js/background.js"></script>
+    # 页面切换转场（pjax:complete 触发淡入/上浮）
+    - <script src="/js/page-transition.js"></script>
+    # 友链页交互（Tab / 复制 / 申请表单）
+    - <script src="/js/friends.js"></script>
+    # 全站指令面板（Ctrl/Cmd + K 快速检索与指令）
+    - <script src="/js/command-palette.js"></script>
+    # 原创二次元看板娘「星野·璃音」2.5D 交互引擎
+    - <script src="/js/mascot.js"></script>
 
 # CDN Settings
 # Don't modify the following settings unless you know how they work
