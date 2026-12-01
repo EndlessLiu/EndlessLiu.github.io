@@ -27,6 +27,30 @@
   -webkit-backdrop-filter: blur(12px) saturate(170%);
   box-shadow: var(--el-shadow-1), inset 0 1px 0 var(--el-liquid-inset);
   overflow: hidden;
+  transition: border-color 0.35s var(--el-ease), box-shadow 0.35s var(--el-ease);
+}
+
+.el-dashboard__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--el-mx, -100%) var(--el-my, -100%),
+    hsla(var(--accent-hue), 70%, 76%, 0.16),
+    transparent 64%
+  );
+  transition: opacity 0.35s var(--el-ease);
+}
+
+.el-dashboard__card:hover::before {
+  opacity: 1;
+}
+
+.el-dashboard__card:hover {
+  border-color: hsla(var(--accent-hue), 64%, 76%, 0.34);
 }
 
 /* ==========================================================================
@@ -63,16 +87,16 @@
   padding: 4px;
   box-sizing: border-box;
   border-radius: 50%;
-  /* 粉紫渐变描边环：conic 渐变做底，中间被 img 盖住只露出 4px 边 */
+  /* 柔和星雾渐变描边环（与全站饱和度曲线统一） */
   background: conic-gradient(
     from 0deg,
-    hsl(var(--accent-hue), 100%, 81%),
-    hsl(calc(var(--accent-hue) - 37), 92%, 76%),
-    hsl(calc(var(--accent-hue) - 74), 100%, 72%),
-    hsl(calc(var(--accent-hue) - 110), 77%, 64%),
-    hsl(var(--accent-hue), 100%, 81%)
+    hsl(var(--accent-hue), 64%, 76%),
+    hsl(calc(var(--accent-hue) - 34), 60%, 72%),
+    hsl(calc(var(--accent-hue) - 68), 64%, 72%),
+    hsl(calc(var(--accent-hue) - 104), 52%, 70%),
+    hsl(var(--accent-hue), 64%, 76%)
   );
-  box-shadow: 0 10px 30px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.38);
+  box-shadow: 0 10px 30px hsla(calc(var(--accent-hue) - 34), 60%, 72%, 0.34);
 }
 
 /* 缓慢自转的柔光，让头像"发亮" */
@@ -84,7 +108,7 @@
   background: conic-gradient(
     from 0deg,
     transparent 0 60%,
-    hsla(var(--accent-hue), 100%, 81%, 0.5) 80%,
+    hsla(var(--accent-hue), 64%, 76%, 0.5) 80%,
     transparent 100%
   );
   filter: blur(6px);
@@ -110,11 +134,11 @@
 @keyframes el-avatar-breathe {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 hsla(var(--accent-hue), 100%, 81%, 0.25);
+    box-shadow: 0 0 0 0 hsla(var(--accent-hue), 64%, 76%, 0.25);
   }
   50% {
     transform: scale(1.02);
-    box-shadow: 0 0 22px 4px hsla(var(--accent-hue), 100%, 81%, 0.32);
+    box-shadow: 0 0 22px 4px hsla(var(--accent-hue), 64%, 76%, 0.32);
   }
 }
 
@@ -208,7 +232,7 @@
 .el-profile__social .social-icon:hover {
   transform: translateY(-4px) scale(1.08);
   background: var(--el-glass-bg-strong);
-  box-shadow: inset 0 1px 0 var(--el-liquid-edge), 0 10px 22px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.35);
+  box-shadow: inset 0 1px 0 var(--el-liquid-edge), 0 10px 22px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.35);
 }
 
 .el-profile__social .social-icon i {
@@ -617,7 +641,7 @@
   background: var(--el-grad-main);
   color: #fff;
   transform: scale(1.08);
-  box-shadow: 0 6px 14px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.35);
+  box-shadow: 0 6px 14px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.35);
 }
 
 .el-cal__week,
@@ -656,7 +680,7 @@
 }
 
 .el-cal__day:hover {
-  background: hsla(var(--accent-hue), 100%, 81%, 0.12);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.12);
   transform: translateY(-1px);
 }
 
@@ -686,13 +710,13 @@
   border-radius: 50%;
   background: var(--el-grad-main);
   color: #fff;
-  box-shadow: 0 0 10px hsla(var(--accent-hue), 100%, 81%, 0.55);
+  box-shadow: 0 0 10px hsla(var(--accent-hue), 64%, 76%, 0.55);
 }
 
 .el-cal__day--sel {
-  border-color: hsla(var(--accent-hue), 100%, 81%, 0.6);
-  background: hsla(var(--accent-hue), 100%, 81%, 0.14);
-  box-shadow: 0 0 12px hsla(var(--accent-hue), 100%, 81%, 0.22);
+  border-color: hsla(var(--accent-hue), 64%, 76%, 0.6);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.14);
+  box-shadow: 0 0 12px hsla(var(--accent-hue), 64%, 76%, 0.22);
 }
 
 .el-cal__dots {
@@ -771,7 +795,7 @@
 .el-cal__add:hover {
   background: var(--el-grad-main);
   color: #fff;
-  box-shadow: 0 6px 14px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.35);
+  box-shadow: 0 6px 14px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.35);
   transform: translateY(-1px);
 }
 
@@ -792,12 +816,12 @@
   gap: 8px;
   padding: 7px 9px;
   border-radius: 9px;
-  background: hsla(var(--accent-hue), 100%, 81%, 0.08);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.08);
   transition: background 0.2s var(--el-ease);
 }
 
 .el-cal__item:hover {
-  background: hsla(var(--accent-hue), 100%, 81%, 0.14);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.14);
 }
 
 .el-cal__item-type {
@@ -832,7 +856,7 @@
 }
 
 .el-cal__item-btn:hover {
-  background: hsla(var(--accent-hue), 100%, 81%, 0.2);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.2);
   color: var(--el-sakura-deep);
 }
 
@@ -873,7 +897,7 @@
 
 .el-cal__text:focus {
   outline: none;
-  border-color: hsla(var(--accent-hue), 100%, 81%, 0.6);
+  border-color: hsla(var(--accent-hue), 64%, 76%, 0.6);
 }
 
 .el-cal__edit {
@@ -952,4 +976,148 @@ html.no-fx .el-profile__avatar img,
 html.no-fx .el-profile__avatar::after,
 html.no-fx .el-snake-head {
   animation: none;
+}
+
+/* ==========================================================================
+   7. 「跑步 × 代码」双维能量仪表盘（P2）
+   ========================================================================== */
+
+.el-energy {
+  margin-top: 22px;
+}
+
+.el-energy__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.el-energy__tag {
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--el-accent-ink);
+}
+
+.el-energy__sub {
+  font-size: 12.5px;
+  color: var(--el-text-mute);
+}
+
+.el-energy__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.el-energy__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--el-radius-md);
+  border: 1px solid var(--el-glass-border-dim);
+  background: var(--el-glass-bg-soft);
+  transition: border-color 0.28s var(--el-ease), transform 0.28s var(--el-ease);
+}
+
+.el-energy__item:hover {
+  transform: translateY(-2px);
+  border-color: hsla(var(--accent-hue), 64%, 76%, 0.42);
+}
+
+.el-energy__ring {
+  position: relative;
+  flex: 0 0 78px;
+  width: 78px;
+  height: 78px;
+}
+
+.el-energy__ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.el-energy__track {
+  fill: none;
+  stroke: var(--el-hairline);
+  stroke-width: 6;
+}
+
+.el-energy__arc {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s var(--el-ease);
+}
+
+.el-energy__item--run .el-energy__stop-a { stop-color: #4fd1b5; }
+.el-energy__item--run .el-energy__stop-b { stop-color: hsl(calc(var(--accent-hue) - 68), 64%, 72%); }
+.el-energy__item--study .el-energy__stop-a { stop-color: hsl(var(--accent-hue), 64%, 76%); }
+.el-energy__item--study .el-energy__stop-b { stop-color: hsl(calc(var(--accent-hue) - 34), 60%, 72%); }
+
+.el-energy__pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--el-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.el-energy__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.el-energy__en {
+  display: block;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--el-accent-ink);
+  opacity: 0.85;
+}
+
+.el-energy__label {
+  margin-top: 2px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--el-text);
+}
+
+.el-energy__val {
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 13px;
+  color: var(--el-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.el-energy__val b {
+  font-size: 16px;
+  color: var(--el-text);
+}
+
+.el-energy__note {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--el-text-soft);
+}
+
+@media screen and (max-width: 680px) {
+  .el-energy__grid {
+    grid-template-columns: 1fr;
+  }
 }

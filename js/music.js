@@ -125,7 +125,7 @@
     var eq = document.createElement('span');
     eq.className = 'el-music-mini__eq';
     eq.setAttribute('aria-hidden', 'true');
-    eq.innerHTML = '<i></i><i></i><i></i>';
+    eq.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
 
     var titleRow = document.createElement('div');
     titleRow.className = 'el-music-mini__title';
@@ -590,10 +590,13 @@
   function restoreState() {
     var s = readState();
     if (!s || typeof s.index !== 'number') return;
-    // 先挂 seek 监听再 switch：switch 触发新歌加载，canplay 时 seek 到上次进度
+    // 先挂 seek 监听再 switch：switch 触发新歌加载，canplay 时 seek 到上次进度。
+    // APlayer 实例没有 .off()，用一次性布尔守卫避免重复 seek 与运行时 TypeError。
     if (s.time > 0) {
-      player.on('canplay', function once() {
-        player.off('canplay', once);
+      var sought = false;
+      player.on('canplay', function () {
+        if (sought) return;
+        sought = true;
         try {
           player.seek(s.time);
         } catch (e) {

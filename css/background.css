@@ -18,23 +18,32 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  filter: blur(6px) saturate(0.92);
+  transform: scale(1.03);
   opacity: 0;
   transition: opacity 0.8s var(--el-ease);
   pointer-events: none;
 }
 
-/* 深色渐变 + 极淡网格遮罩：保证正文可读，延续赛博/HUD 质感 */
+/* 氛围遮罩：浅色柔和提亮降噪、深色星夜沉静，确保正文玻璃卡片对比度 */
 .el-bg-overlay {
   position: fixed;
   inset: 0;
   z-index: -996;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(10, 12, 26, 0.42) 0%, rgba(10, 12, 26, 0.3) 45%, rgba(10, 12, 26, 0.52) 100%);
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(243, 241, 250, 0.56) 0%, rgba(243, 241, 250, 0.44) 48%, rgba(243, 241, 250, 0.62) 100%);
   background-size: 46px 46px, 46px 46px, 100% 100%;
   background-repeat: repeat, repeat, no-repeat;
+}
+
+[data-theme='dark'] .el-bg-overlay {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(9, 12, 24, 0.62) 0%, rgba(9, 12, 24, 0.52) 48%, rgba(9, 12, 24, 0.72) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

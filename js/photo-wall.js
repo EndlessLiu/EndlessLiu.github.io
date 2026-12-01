@@ -1,19 +1,18 @@
 /* ==========================================================================
-   EndlessLoop · 照片墙交互（分类首页 ↔ 画廊 + 灯箱）
+   EndlessLoop · 照片墙交互（分批懒加载 + 单例灯箱 + 容错）
    --------------------------------------------------------------------------
-   挂在 #photo-wall 上（由 scripts/photo-wall.js 的 {% photowall %} 输出），
-   页面没有照片墙时静默返回。
-
-   两级视图：
-     - 分类首页：点 .photo-wall__card 打开对应分类的画廊；
-     - 画廊：显示当前分类的 .photo-wall__section，点「全部分类」返回首页。
-
-   灯箱是完整版：左右切换 + 方向键 + Esc 关闭 + 点遮罩关闭，
-   且只在「当前分类」的照片范围内前后切换。
+   升级要点（P1）：
+     - 读取内联 JSON (#el-photo-data)，打开分类后每批仅渲染 24 张，
+       滚动触底由 IntersectionObserver 自动续载，避免 269 张图片同时并发中断；
+     - 图片加载失败时优雅隐藏该卡片（不留裂图图标）；
+     - 灯箱改为全局单例，根除 PJAX 反复进入照片墙时 DOM 与 keydown 泄漏，
+       并增加当前张数/总数提示。
    ========================================================================== */
 
 (function () {
   'use strict';
+
+  var BATCH_SIZE = 24;
 
   var ICON = {
     close:
@@ -24,35 +23,194 @@
       '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>'
   };
 
+  /* ---- 全局单例灯箱（跨 PJAX 复用，不重复绑定） ---- */
+  var lightbox = null;
+  var lbImg = null;
+  var lbCaption = null;
+  var lbCount = null;
+  var lbList = [];
+  var lbIdx = 0;
+
+  function ensureLightbox() {
+    if (lightbox && document.body.contains(lightbox)) return;
+
+    lightbox = document.createElement('div');
+    lightbox.className = 'photo-wall-lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-label', '照片查看');
+    lightbox.innerHTML =
+      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__close" type="button" aria-label="关闭">' +
+      ICON.close +
+      '</button>' +
+      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__prev" type="button" aria-label="上一张">' +
+      ICON.prev +
+      '</button>' +
+      '<div class="photo-wall-lightbox__stage">' +
+      '<img class="photo-wall-lightbox__img" alt="">' +
+      '<p class="photo-wall-lightbox__caption"></p>' +
+      '<span class="photo-wall-lightbox__count"></span>' +
+      '</div>' +
+      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__next" type="button" aria-label="下一张">' +
+      ICON.next +
+      '</button>';
+    document.body.appendChild(lightbox);
+
+    lbImg = lightbox.querySelector('.photo-wall-lightbox__img');
+    lbCaption = lightbox.querySelector('.photo-wall-lightbox__caption');
+    lbCount = lightbox.querySelector('.photo-wall-lightbox__count');
+
+    lightbox.querySelector('.photo-wall-lightbox__close').addEventListener('click', closeLightbox);
+    lightbox.querySelector('.photo-wall-lightbox__prev').addEventListener('click', function () {
+      showLightboxAt(lbIdx - 1);
+    });
+    lightbox.querySelector('.photo-wall-lightbox__next').addEventListener('click', function () {
+      showLightboxAt(lbIdx + 1);
+    });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  function showLightboxAt(i) {
+    if (!lbList.length) return;
+    ensureLightbox();
+    lbIdx = ((i % lbList.length) + lbList.length) % lbList.length;
+    var item = lbList[lbIdx];
+    lbImg.src = item.src;
+    lbImg.alt = item.caption || '';
+    lbCaption.textContent = item.caption || '';
+    lbCount.textContent = lbIdx + 1 + ' / ' + lbList.length;
+    lightbox.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!lightbox || !lightbox.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') showLightboxAt(lbIdx - 1);
+    else if (e.key === 'ArrowRight') showLightboxAt(lbIdx + 1);
+  });
+
   function boot() {
     var wall = document.getElementById('photo-wall');
     if (!wall || wall.dataset.wallReady === '1') return;
     wall.dataset.wallReady = '1';
 
+    var dataEl = document.getElementById('el-photo-data');
+    var photoMap = {};
+    if (dataEl) {
+      try {
+        photoMap = JSON.parse(dataEl.textContent || '{}') || {};
+      } catch (e) {
+        photoMap = {};
+      }
+    }
+
     var index = wall.querySelector('.photo-wall__index');
     var gallery = wall.querySelector('.photo-wall__gallery');
     var backBtn = wall.querySelector('.photo-wall__gallery-back');
     var titleEl = wall.querySelector('.photo-wall__gallery-title');
+    var statEl = wall.querySelector('.photo-wall__gallery-stat');
+    var grid = wall.querySelector('[data-pw-grid]');
+    var moreWrap = wall.querySelector('.photo-wall__more-wrap');
+    var moreBtn = wall.querySelector('.photo-wall__more-btn');
+    var sentinel = wall.querySelector('.photo-wall__sentinel');
     var cards = wall.querySelectorAll('.photo-wall__card');
-    var sections = wall.querySelectorAll('.photo-wall__section');
 
-    /* ---- 当前分类下可见的照片 ---- */
-    function activeItems() {
-      var s = wall.querySelector('.photo-wall__section:not([hidden])');
-      return s ? Array.prototype.slice.call(s.querySelectorAll('.photo-wall__item')) : [];
+    var currentList = [];
+    var rendered = 0;
+    var observer = null;
+
+    function updateMoreUI() {
+      var remaining = currentList.length - rendered;
+      if (statEl) {
+        statEl.textContent = rendered + ' / ' + currentList.length + ' 张';
+      }
+      if (remaining > 0) {
+        moreWrap.hidden = false;
+        moreBtn.textContent = '加载更多（剩余 ' + remaining + ' 张）';
+      } else {
+        moreWrap.hidden = true;
+      }
+    }
+
+    function appendBatch() {
+      if (rendered >= currentList.length) return;
+      var end = Math.min(rendered + BATCH_SIZE, currentList.length);
+      var frag = document.createDocumentFragment();
+
+      for (var i = rendered; i < end; i++) {
+        var p = currentList[i];
+        var fig = document.createElement('figure');
+        fig.className = 'photo-wall__item';
+        fig.setAttribute('data-pw-idx', String(i));
+        fig.setAttribute('data-caption', p.caption || '');
+
+        var img = document.createElement('img');
+        img.src = p.src;
+        img.alt = p.caption || '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener(
+          'error',
+          (function (el) {
+            return function () {
+              el.classList.add('is-broken');
+            };
+          })(fig),
+          { once: true }
+        );
+
+        fig.appendChild(img);
+        frag.appendChild(fig);
+      }
+
+      grid.appendChild(frag);
+      rendered = end;
+      updateMoreUI();
+    }
+
+    function teardownObserver() {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    }
+
+    function setupObserver() {
+      teardownObserver();
+      if (!sentinel || !('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver(
+        function (entries) {
+          if (entries[0] && entries[0].isIntersecting && !gallery.hidden) {
+            appendBatch();
+          }
+        },
+        { rootMargin: '320px 0px' }
+      );
+      observer.observe(sentinel);
     }
 
     function openCategory(zh) {
-      sections.forEach(function (s) {
-        s.hidden = s.getAttribute('data-category') !== zh;
-      });
+      currentList = Array.isArray(photoMap[zh]) ? photoMap[zh] : [];
+      rendered = 0;
+      grid.innerHTML = '';
       titleEl.textContent = zh;
       index.hidden = true;
       gallery.hidden = false;
+      appendBatch();
+      setupObserver();
       window.scrollTo(0, 0);
     }
 
     function closeCategory() {
+      teardownObserver();
       index.hidden = false;
       gallery.hidden = true;
       window.scrollTo(0, 0);
@@ -63,69 +221,16 @@
         openCategory(card.getAttribute('data-pw-open'));
       });
     });
+
     backBtn.addEventListener('click', closeCategory);
+    moreBtn.addEventListener('click', appendBatch);
 
-    /* ---- 灯箱 ---- */
-    var lightbox = document.createElement('div');
-    lightbox.className = 'photo-wall-lightbox';
-    lightbox.setAttribute('role', 'dialog');
-    lightbox.setAttribute('aria-label', '照片查看');
-    lightbox.innerHTML =
-      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__close" type="button" aria-label="关闭">' + ICON.close + '</button>' +
-      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__prev" type="button" aria-label="上一张">' + ICON.prev + '</button>' +
-      '<div class="photo-wall-lightbox__stage">' +
-      '<img class="photo-wall-lightbox__img" alt="">' +
-      '<p class="photo-wall-lightbox__caption"></p>' +
-      '</div>' +
-      '<button class="photo-wall-lightbox__btn photo-wall-lightbox__next" type="button" aria-label="下一张">' + ICON.next + '</button>';
-    document.body.appendChild(lightbox);
-
-    var lbImg = lightbox.querySelector('.photo-wall-lightbox__img');
-    var lbCaption = lightbox.querySelector('.photo-wall-lightbox__caption');
-    var idx = 0;
-
-    function openAt(i) {
-      var vis = activeItems();
-      if (!vis.length) return;
-      idx = ((i % vis.length) + vis.length) % vis.length;
-      var it = vis[idx];
-      lbImg.src = it.querySelector('img').getAttribute('src');
-      lbCaption.textContent = it.getAttribute('data-caption') || '';
-      lightbox.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function close() {
-      lightbox.classList.remove('is-open');
-      document.body.style.overflow = '';
-    }
-
-    // 画廊里点照片开灯箱（事件委托，item 随分类切换而变，不逐个绑）
-    wall.querySelector('.photo-wall__gallery-body').addEventListener('click', function (e) {
+    grid.addEventListener('click', function (e) {
       var it = e.target.closest ? e.target.closest('.photo-wall__item') : null;
-      if (!it) return;
-      var vis = activeItems();
-      var i = vis.indexOf(it);
-      openAt(i >= 0 ? i : 0);
-    });
-
-    lightbox.querySelector('.photo-wall-lightbox__close').addEventListener('click', close);
-    lightbox.querySelector('.photo-wall-lightbox__prev').addEventListener('click', function () {
-      openAt(idx - 1);
-    });
-    lightbox.querySelector('.photo-wall-lightbox__next').addEventListener('click', function () {
-      openAt(idx + 1);
-    });
-    // 点遮罩空白处关闭
-    lightbox.addEventListener('click', function (e) {
-      if (e.target === lightbox) close();
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (!lightbox.classList.contains('is-open')) return;
-      if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowLeft') openAt(idx - 1);
-      else if (e.key === 'ArrowRight') openAt(idx + 1);
+      if (!it || it.classList.contains('is-broken')) return;
+      var i = parseInt(it.getAttribute('data-pw-idx'), 10);
+      lbList = currentList;
+      showLightboxAt(isNaN(i) ? 0 : i);
     });
   }
 

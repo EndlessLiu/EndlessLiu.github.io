@@ -54,14 +54,14 @@
   /* 预设色板。第一项就是默认值，和 custom.css 的 :root 保持一致。
      为什么固定这几个：默认紫、原来的品牌粉、以及蓝紫/天蓝/青绿/暖橙四个方向，
      覆盖冷暖两端，拖起来能立刻看出"色相弧"是怎么跟着走的。 */
-  /* 主题氛围（Dream Palette 的六个 mood）：h = 色相；dark = Midnight 深色档。 */
+  /* 主题氛围（Dream Palette 的六个 mood）：h = 色相；dark = Midnight 星夜深色档。 */
   var MOODS = [
+    { h: 258, name: 'Astral', zh: '星耀紫', dark: true },
     { h: 340, name: 'Sakura', zh: '樱粉' },
     { h: 272, name: 'Lavender', zh: '薰衣草' },
     { h: 212, name: 'Mist Blue', zh: '雾蓝' },
     { h: 160, name: 'Mint', zh: '薄荷' },
-    { h: 28, name: 'Sunset', zh: '晚霞' },
-    { h: 0, name: 'Midnight', zh: '午夜', dark: true }
+    { h: 28, name: 'Sunset', zh: '晚霞' }
   ];
 
   var DOCK_ID = 'el-dock';
@@ -176,26 +176,85 @@
     }
   }
 
-  function applyThemeMode(mode) {
-    if (mode === 'auto') {
-      lsSet(KEYS.themeMode, 'auto');
-      lsDel('theme'); // 主题自己的键（存的是 JSON），清掉 = 回到"未设置"
-      applySystemTheme();
-    } else {
-      lsDel(KEYS.themeMode);
-      if (window.btf && window.btf.saveToLocal) {
-        window.btf.saveToLocal.set('theme', mode, 2);
-      }
-      if (window.btf && window.btf.activateDarkMode && window.btf.activateLightMode) {
-        if (mode === 'dark') window.btf.activateDarkMode();
-        else window.btf.activateLightMode();
-      } else {
-        root.dataset.theme = mode;
-      }
+  /* View Transitions 昼夜光波扩散转场：以点击按钮中心为圆心向全屏扩散，不支持时静默直切 */
+  function runThemeTransition(originEl, applyFn) {
+    var reduce =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition !== 'function' || reduce) {
+      applyFn();
+      return;
     }
 
-    syncModeUI(mode);
-    syncPaletteUI(currentHue(), mode);
+    var x = window.innerWidth - 44;
+    var y = 32;
+    if (originEl && originEl.getBoundingClientRect) {
+      var rect = originEl.getBoundingClientRect();
+      if (rect.width || rect.height) {
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+    }
+    var endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    var transition = document.startViewTransition(function () {
+      applyFn();
+    });
+
+    if (transition && transition.ready) {
+      transition.ready.then(function () {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              'circle(0px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)',
+              'circle(' + endRadius.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
+            ]
+          },
+          {
+            duration: 540,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      }).catch(function () {
+        /* 过渡被中断时忽略 */
+      });
+    }
+  }
+
+  function applyThemeMode(mode, originEl) {
+    var prevDark = root.dataset.theme === 'dark';
+    var nextDark =
+      mode === 'dark' ? true : mode === 'light' ? false : !!(mqDark && mqDark.matches);
+
+    var doSwitch = function () {
+      if (mode === 'auto') {
+        lsSet(KEYS.themeMode, 'auto');
+        lsDel('theme'); // 主题自己的键（存的是 JSON），清掉 = 回到"未设置"
+        applySystemTheme();
+      } else {
+        lsDel(KEYS.themeMode);
+        if (window.btf && window.btf.saveToLocal) {
+          window.btf.saveToLocal.set('theme', mode, 2);
+        }
+        if (window.btf && window.btf.activateDarkMode && window.btf.activateLightMode) {
+          if (mode === 'dark') window.btf.activateDarkMode();
+          else window.btf.activateLightMode();
+        } else {
+          root.dataset.theme = mode;
+        }
+      }
+      syncModeUI(mode);
+      syncPaletteUI(currentHue(), mode);
+    };
+
+    if (originEl && prevDark !== nextDark) {
+      runThemeTransition(originEl, doSwitch);
+    } else {
+      doSwitch();
+    }
   }
 
   /* 读当前模式。**先看主题的键** —— 顺序不能反：
@@ -208,7 +267,8 @@
     var t = null;
     if (window.btf && window.btf.saveToLocal) t = window.btf.saveToLocal.get('theme');
     if (t === 'dark' || t === 'light') return t;
-    return 'auto';
+    if (lsGet(KEYS.themeMode) === 'auto') return 'auto';
+    return 'dark';
   }
 
   /* 特效开关：CSS 侧的显隐走 html 上的 data 属性（见 appearance.css 末尾），
@@ -281,7 +341,7 @@
       '<i class="fas fa-xmark" aria-hidden="true"></i></button>' +
       '</div>' +
 
-      '<p class="el-dock__note">主题氛围请用右下角的 Dream Palette 控制器选择。</p>' +
+      '<p class="el-dock__note">主题氛围请用右上角导航栏的 Dream Palette 控制器选择。</p>' +
 
       '<section class="el-set">' +
       '<span class="el-set__label">显示模式</span>' +
@@ -652,9 +712,10 @@
     if (mood) {
       var v = mood.getAttribute('data-el-mood');
       if (v === 'dark') {
-        applyThemeMode('dark');
+        applyHue(258, true);
+        applyThemeMode('dark', mood);
       } else {
-        applyThemeMode('light');
+        // 切换色相时保留当前深浅模式（深色模式同样可自由搭配樱粉/雾蓝/薄荷/晚霞）
         applyHue(parseInt(v, 10), true);
       }
       closePalette();
@@ -670,7 +731,7 @@
 
     var mode = t.closest('[data-el-mode]');
     if (mode) {
-      applyThemeMode(mode.getAttribute('data-el-mode'));
+      applyThemeMode(mode.getAttribute('data-el-mode'), mode);
       return;
     }
 
@@ -757,21 +818,40 @@
       '<i class="fas fa-sun" aria-hidden="true"></i>';
 
     btn.addEventListener('click', function () {
-      var themeBtn = document.getElementById('darkmode');
-      if (themeBtn) {
-        themeBtn.click();
-        return;
-      }
-      // 兜底：主题节点不在（换主题 / 配置关掉了 rightside）时自己走一遍
-      if (!window.btf) return;
       var toDark = document.documentElement.getAttribute('data-theme') !== 'dark';
-      if (toDark) btf.activateDarkMode();
-      else btf.activateLightMode();
-      btf.saveToLocal.set('theme', toDark ? 'dark' : 'light', 2);
+      runThemeTransition(btn, function () {
+        var themeBtn = document.getElementById('darkmode');
+        if (themeBtn) {
+          themeBtn.click();
+          syncModeUI(toDark ? 'dark' : 'light');
+          syncPaletteUI(currentHue(), toDark ? 'dark' : 'light');
+          return;
+        }
+        if (!window.btf) {
+          root.dataset.theme = toDark ? 'dark' : 'light';
+          return;
+        }
+        if (toDark) btf.activateDarkMode();
+        else btf.activateLightMode();
+        btf.saveToLocal.set('theme', toDark ? 'dark' : 'light', 2);
+        syncModeUI(toDark ? 'dark' : 'light');
+        syncPaletteUI(currentHue(), toDark ? 'dark' : 'light');
+      });
     });
 
     nav.appendChild(btn);
   }
+
+  // 对外暴露轻量控制接口，供 Ctrl+K 指令面板调用
+  window.EL_APPEARANCE = {
+    togglePanel: togglePanel,
+    applyThemeMode: applyThemeMode,
+    applyHue: applyHue,
+    toggleTheme: function (originEl) {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next, originEl);
+    }
+  };
 
   /* ---------------------------------------------------------------------
      启动
@@ -800,8 +880,15 @@
     initCardCovers();
     applyLayout(readLayout(), false);
 
-    if (currentThemeMode() === 'auto') applySystemTheme();
-    syncModeUI(currentThemeMode());
+    var mode = currentThemeMode();
+    if (mode === 'auto') {
+      applySystemTheme();
+    } else if (mode === 'dark' && root.dataset.theme !== 'dark') {
+      if (window.btf && window.btf.activateDarkMode) window.btf.activateDarkMode();
+      else root.dataset.theme = 'dark';
+    }
+    syncModeUI(mode);
+    syncPaletteUI(currentHue(), mode);
     syncFxUI();
   }
 

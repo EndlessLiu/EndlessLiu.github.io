@@ -7,7 +7,7 @@
 
 .el-explore {
   max-width: 1080px;
-  margin: 6px auto 0;
+  margin: 0 auto 28px;
 }
 
 /* -------------------------------------------------------------------------
@@ -90,16 +90,27 @@
     border-color 0.35s var(--el-ease);
 }
 
-/* 镜面高光 */
+/* 镜面高光 + 鼠标边缘追光（复用 site-fx.js 写入的 --el-mx / --el-my） */
 .el-explore-cat::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: var(--el-liquid-sheen);
-  opacity: 0.55;
+  background:
+    radial-gradient(
+      220px circle at var(--el-mx, -100%) var(--el-my, -100%),
+      hsla(var(--accent-hue), 72%, 78%, 0.24),
+      transparent 65%
+    ),
+    var(--el-liquid-sheen);
+  opacity: 0.65;
   pointer-events: none;
+  transition: opacity 0.35s var(--el-ease);
+}
+
+.el-explore-cat:hover::before {
+  opacity: 1;
 }
 
 .el-explore-cat > * {
@@ -191,7 +202,7 @@
 
 .el-explore-cat:hover .el-explore-cat__icon {
   transform: scale(1.1);
-  border-color: hsla(var(--accent-hue), 100%, 81%, 0.45);
+  border-color: hsla(var(--accent-hue), 64%, 76%, 0.45);
   box-shadow: inset 0 1px 0 var(--el-liquid-inset),
     0 0 18px hsla(calc(var(--accent-hue) - 37), 50%, 80%, 0.38);
 }
@@ -240,7 +251,7 @@
   font-weight: 700;
   padding: 1px 8px;
   border-radius: 999px;
-  background: hsla(var(--accent-hue), 100%, 81%, 0.16);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.16);
   color: var(--el-accent-ink);
 }
 

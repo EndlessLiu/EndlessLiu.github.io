@@ -31,46 +31,28 @@
 @property --accent-hue {
   syntax: '<number>';
   inherits: true;
-  initial-value: 340;
+  initial-value: 258;
 }
 
 :root {
-  /* 主色相：整站唯一的颜色输入。拖动它，全站跟着换色。
-     ⚠️ 必须定义在这里（:root），不能只靠 JS 挂到 <html> 上。
-     原因是 IACVT（invalid at computed-value time）：由自定义属性驱动的值一旦失效，
-     判定发生在"计算值期"而非"解析期"，结果是 unset —— **不会**回退到上一条声明。
-     所以 JS 只负责覆写它的值、从不负责定义它：JS 挂了 / 被 CSP 拦了 / 用户禁了 JS，
-     最坏也只是色相写死成默认值，而不是整站颜色崩成 unset。 */
-  --accent-hue: 340;
+  /* 主色相：默认 258° 星耀暮紫蓝，驱动全站动态调色板与 Dream Palette */
+  --accent-hue: 258;
   /* 主题色相变化时平滑插值（配合上面的 @property 使用，0.8s） */
   transition: --accent-hue 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  /* 主色板：全部从 --accent-hue 推导。
-     四个色的色相偏移锁在一个 110° 的冷色弧里（紫 → 蓝紫 → 蓝 → 青）。
-     为什么是 110° 而不是原色的 166°：166° 跨度下滑块拖到 171 时，
-     薄荷会被转成红色，整屏变成"青→黄绿→橙→红"的彩虹；110° 则永远邻近和谐。
-     下面的 S/L 是原色反解出来的实测值（不是目测）。
-
-     默认色相选 286（紫）而不是 336（原来的粉）：286 下四个令牌恰好落回原色附近 ——
-       violet #9a89fa ≈ 原 hsl(calc(var(--accent-hue) - 37), 92%, 76%)、sky #70b3ff ≈ 原 hsl(calc(var(--accent-hue) - 74), 100%, 72%)、mint #5deae0 ≈ 原 hsl(calc(var(--accent-hue) - 110), 77%, 64%)
-     （实测偏差都在几个色阶内），只有主色 sakura 从粉 hsl(var(--accent-hue), 100%, 81%) 变成兰紫 #e89eff。
-     也就是说换成 286 之后整站气质基本保留，只有"主色"这一件事换了颜色，
-     是四个候选里改动面最小的一个。
-
-     用逗号语法的 hsl()/hsla()、不用空格语法：空格语法是 CSS Color 4 新增的，
-     老浏览器不认识时整条声明会被丢弃（元素直接丢颜色，比"颜色不对"严重）。 */
-  --el-sakura: hsl(var(--accent-hue), 50%, 80%);
-  --el-sakura-deep: hsl(var(--accent-hue), 42%, 68%);
-  --el-violet: hsl(calc(var(--accent-hue) - 37), 41%, 73%);
-  --el-sky: hsl(calc(var(--accent-hue) - 74), 46%, 75%);
-  --el-mint: hsl(calc(var(--accent-hue) - 110), 38%, 75%);
+  /* 统一星雾饱和度曲线（56%~66%），兼顾二次元通透感与高级克制感 */
+  --el-sakura: hsl(var(--accent-hue), 64%, 76%);
+  --el-sakura-deep: hsl(var(--accent-hue), 58%, 62%);
+  --el-violet: hsl(calc(var(--accent-hue) - 34), 60%, 72%);
+  --el-sky: hsl(calc(var(--accent-hue) - 68), 64%, 72%);
+  --el-mint: hsl(calc(var(--accent-hue) - 104), 52%, 70%);
 
   /* 「当作文字用的强调色」。上面四个令牌都是 L 72~81% 的亮色，
      当背景、描边、发光都很好，但当**文字**（小字号、浅底）对比度不够 ——
      81% 亮度的粉写在白玻璃上基本读不清。
      所以另开一档：同样跟色相走，但把亮度压到能读的区间。
      需要"强调色的文字"时用它，不要硬用 --el-sakura。 */
-  --el-accent-ink: #45364d;
+  --el-accent-ink: #5a468c;
 
   /* 主渐变引用主色本身，所以改上面四个令牌会真的带着渐变一起变。
      ⚠️ 全站带透明度的调色板颜色**一律写成 hsla() 字面量**（本文件里几十处都这样），
@@ -85,12 +67,12 @@
     var(--el-sky) 100%
   );
 
-  /* 玻璃拟态 */
-  --el-glass-bg: rgba(255, 255, 255, 0.55);
-  --el-glass-bg-soft: rgba(255, 255, 255, 0.42);
-  --el-glass-bg-strong: rgba(255, 255, 255, 0.72);
-  --el-glass-border: rgba(255, 255, 255, 0.62);
-  --el-glass-border-dim: rgba(255, 255, 255, 0.34);
+  /* 玻璃拟态（朝雾浅色：提高不透明度保证正文与元信息在背景上清晰可读） */
+  --el-glass-bg: rgba(252, 251, 255, 0.78);
+  --el-glass-bg-soft: rgba(250, 248, 255, 0.66);
+  --el-glass-bg-strong: rgba(253, 252, 255, 0.88);
+  --el-glass-border: rgba(255, 255, 255, 0.72);
+  --el-glass-border-dim: rgba(109, 93, 246, 0.14);
   --el-glass-blur: 14px;
 
   /* 液态玻璃三件套（Apple Vision Pro 观感的三个来源）：
@@ -125,9 +107,9 @@
      这里接到 --accent-hue 上：正文用 alethein 的 23%/15% 档（比原值略深、略收饱和度），
      次级与弱化沿用原亮度，饱和度收到 16% / 14%。
      ⚠️ 深色块里也定义了这三个，改这里要同步改那边。 */
-  --el-text: #45364d;
-  --el-text-soft: #6b5c78;
-  --el-text-mute: #95879f;
+  --el-text: #1e1b2e;
+  --el-text-soft: #4e4766;
+  --el-text-mute: #6d6687;
   /* 分割线：alethein 的 --line 档位。比原来的 rgba(38,40,74,.08) 略明显一点，
      这是刻意的 —— "能看见的细线"是它那套观感的组成部分。 */
   --el-hairline: rgba(69, 54, 77, 0.16);
@@ -139,7 +121,7 @@
      这也是首页必须把壁纸撤掉的原因：图是没法用平涂色对齐的。
      alethein 的 --bg 就是这个角色（hsl(286 30% 97%)），这里沿用同一档亮度。
      ⚠️ 深色块里也定义了它，改这里要同步改那边。 */
-  --el-surface: #f3edf7;
+  --el-surface: hsl(var(--accent-hue), 24%, 96%);
 
   --el-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --el-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -556,6 +538,55 @@ html.no-fx body::after {
     0 10px 30px hsla(var(--accent-hue), 62%, 48%, 0.14);
   pointer-events: none;
   transition: box-shadow 0.3s var(--el-ease);
+}
+
+/* 文章页 HUD 顶部阅读进度光轨（贴合导航胶囊下沿，绝不挤压或覆盖左上角 EndlessLiu） */
+#nav .el-read-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  width: min(calc(100% - 4.5rem), 71rem);
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--el-ease);
+}
+
+#nav .el-read-progress.is-active {
+  opacity: 1;
+}
+
+#nav .el-read-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--el-grad-main);
+  box-shadow: 0 0 10px hsla(var(--accent-hue), 72%, 74%, 0.8);
+}
+
+/* 移动端侧边抽屉：限制最大宽为 84vw，防止在 390px 屏幕向右溢出裁切统计栏 */
+#sidebar #sidebar-menus {
+  width: min(300px, 84vw);
+  right: calc(-1 * min(300px, 84vw));
+  padding-left: 0;
+  box-sizing: border-box;
+  z-index: 105;
+  background: var(--el-glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-left: 1px solid var(--el-glass-border);
+}
+
+#sidebar #sidebar-menus .menus_items {
+  margin: 16px;
+  background: var(--el-glass-bg-soft);
+  border: 1px solid var(--el-glass-border-dim);
 }
 
 /* 品牌钉在胶囊左内缩处。绝对定位 → 不是 flex item，`flex: 1` 自然失效，
@@ -994,27 +1025,20 @@ html.no-fx body::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* 52% / 46% 是按 banner.webp 的实际构图定的：人像在 x≈30%、富士山在右中部，
-     cover 在 1440×900 下要横向裁掉 42%，这个取景让人像留在左侧三分之一、
-     脸不被文案卡压住，右侧留出天空和山。 */
-  object-position: 52% 46%;
+  /* 居中偏上取景：完整保留插画人物面部与上半身构图，避免底部露空平涂感 */
+  object-position: 50% 24%;
 }
 
 /* ---- 装饰层 2：压暗与氛围 ----
-   三段叠起来，各自解决一个问题：
-     顶段   —— 给固定的胶囊导航留一条能读的暗带，值直接复用 --mark-bg
-               （它本来就是"标题压在照片上"这个用途，且自带亮/暗两套）
-     底段   —— 向波浪方向压暗。波浪是接近全白的平涂色，压在亮天空上会糊成一片，
-               底边压暗之后它的剪影才立得住；顺带让白色的下滑箭头有背景可读
-     左侧光晕 —— 强调色偏 +50 的径向光，和 ::after 的洗色同源，只是挪到图上面来 */
+   顶段给导航胶囊托底，底段柔和溶入 --el-surface 消除硬断层，左侧辅以柔光 */
 .el-hero-scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(180deg, var(--mark-bg) 0%, transparent 32%),
-    linear-gradient(0deg, hsla(var(--accent-hue), 45%, 8%, 0.5) 0%, transparent 38%),
-    radial-gradient(58% 52% at 20% 30%, hsla(calc(var(--accent-hue) - 50), 88%, 62%, 0.2), transparent 72%);
+    linear-gradient(180deg, var(--mark-bg) 0%, transparent 30%),
+    linear-gradient(0deg, var(--el-surface) 0%, transparent 28%),
+    radial-gradient(58% 52% at 20% 30%, hsla(calc(var(--accent-hue) - 50), 75%, 60%, 0.18), transparent 72%);
 }
 
 /* 图是照片了，第 5 节那层白色网格线要收着点，否则和照片纹理打架 */
@@ -1098,29 +1122,197 @@ html.no-fx body::after {
 #page-header.full_page #site-info,
 #page-header.post-bg #post-info,
 #page-header.not-home-page #page-site-info {
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--el-radius-xl);
-  /* 深紫灰半透明玻璃：保留背景人物可见度，不再做鲜艳色块 */
-  background: rgba(55, 42, 60, 0.58);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* 星夜深靛半透明玻璃：亮暗两态通用，保证插画质感与标题可读性 */
+  background: rgba(15, 18, 34, 0.62);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 20px 56px rgba(4, 6, 18, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: el-fade-up 0.9s var(--el-ease) both;
 }
 
-/* 首页那张卡的几何 */
+/* 首页那张卡的几何 + 轻量化 HUD 取景刻度 + 微距镜面高光 */
 #page-header.full_page #site-info {
-  position: static;
+  position: relative;
   top: auto;
-  /* 必须给确定的宽度。父级是 align-items: center 的列 flex，
-     写 width: auto 会退化成 shrink-to-fit —— 而 #site-subtitle 里是打字机，
-     文字长度会从 0 开始长，卡片宽度会跟着抖动。
-     34rem 是按最长的一句副标题（「记录计算机学习与 408 考研」，1.72em 下约 390px）
-     定的：再窄会在打字机换句时折行，再宽（初版用的 46rem）卡片里会剩一大片空白，
-     反而像个没填完的框。 */
-  width: min(34rem, calc(100% - 2.4rem));
-  padding: 1.9rem 2.6rem 2rem;
+  overflow: hidden;
+  width: min(35rem, calc(100% - 2.4rem));
+  padding: 1.8rem 2.6rem 2rem;
   text-align: center;
+}
+
+.el-hero-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--el-hx, 50%) var(--el-hy, 50%),
+    hsla(var(--accent-hue), 72%, 82%, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.4s var(--el-ease);
+}
+
+#page-header.full_page #site-info.is-sheen .el-hero-sheen {
+  opacity: 1;
+}
+
+#page-header.full_page #site-info > *:not(.el-hero-sheen) {
+  position: relative;
+  z-index: 1;
+}
+
+#page-header.full_page #site-info::before,
+#page-header.full_page #site-info::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: hsla(var(--accent-hue), 72%, 78%, 0.58);
+  border-style: solid;
+}
+
+#page-header.full_page #site-info::before {
+  top: 12px;
+  left: 14px;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 4px;
+}
+
+#page-header.full_page #site-info::after {
+  right: 14px;
+  bottom: 12px;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: 4px;
+}
+
+.el-hero-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0.85rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(236, 234, 246, 0.82);
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-hero-hud__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: hsl(calc(var(--accent-hue) - 68), 80%, 72%);
+  box-shadow: 0 0 10px hsla(calc(var(--accent-hue) - 68), 85%, 72%, 0.9);
+  animation: el-hud-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes el-hud-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* 侧边栏个人状态微条 */
+.el-aside-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px auto 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--el-glass-border-dim);
+  background: var(--el-glass-bg-soft);
+  color: var(--el-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.el-aside-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--el-sakura);
+  box-shadow: 0 0 8px hsla(var(--accent-hue), 72%, 74%, 0.8);
+}
+
+/* 页脚数字空间收尾条 */
+.el-footer-hud {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0.85rem;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--el-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.el-footer-hud__cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--el-glass-border-dim);
+  border-radius: 999px;
+  background: var(--el-glass-bg-soft);
+  color: var(--el-text-soft);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s var(--el-ease), color 0.25s var(--el-ease),
+    transform 0.25s var(--el-ease);
+}
+
+.el-footer-hud__cmd:hover {
+  color: var(--el-text);
+  border-color: var(--el-sakura);
+  transform: translateY(-1px);
+}
+
+.el-footer-hud__cmd kbd {
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--el-hairline);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 10.5px;
+  font-family: inherit;
+}
+
+/* View Transitions 昼夜光波扩散转场 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 /* 卡里的大标题：光晕原来是为了在整张照片上抢读，现在有卡片托底了，
@@ -1764,9 +1956,21 @@ html[data-content-layout='grid'] #recent-posts .recent-post-item > .recent-post-
 
 /* ⚠️ 类名是单下划线（.author-info-name），不是 BEM 的双下划线。
    主题模板 card_author.pug 输出的是 .author-info-name / .author-info-description，
-   写成 __name 会静默失效（选择器不匹配不报错，只是永远不生效）。 */
+   写成 __name 会静默失效（选择器不匹配不报错，只是永远不生效）。
+   浅色模式下浅粉渐变对比度过低，压深色相保证清晰可读；深色模式恢复亮渐变。 */
 #aside-content .card-info .author-info-name {
   font-weight: 700;
+  background: linear-gradient(
+    120deg,
+    hsl(var(--accent-hue), 52%, 44%) 0%,
+    hsl(calc(var(--accent-hue) - 42), 54%, 46%) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme='dark'] #aside-content .card-info .author-info-name {
   background: var(--el-grad-main);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1841,14 +2045,8 @@ html[data-content-layout='grid'] #recent-posts .recent-post-item > .recent-post-
 #post,
 #page {
   border-radius: var(--el-radius-xl);
-  /* 顶部「纸张微光」：从顶沿往下 180px 内渐隐，给整块正文卡做出玻璃厚度。
-     这里**刻意用 background-image，而不是 ::before / ::after**：
-     #post / #page 实测是 position: static，伪元素想铺满就必须先补
-     position: relative，而 #post 里存在 .headerlink 这类绝对定位元素，
-     换包含块有位移风险（我实测过三类页面，能过，但没必要冒）。
-     背景层天生画在内容之下、天生被 border-radius 裁切，零风险，
-     而且把伪元素余量留给以后更复杂的动效。
-     颜色不写死：深色模式在下面第 13 节单独收暗。 */
+  /* 提高阅读容器玻璃不透明度，保证浅/深色模式下正文文字对比度清晰不透花 */
+  background-color: rgba(253, 252, 255, 0.86) !important;
   background-image: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.45) 0%,
@@ -1859,8 +2057,19 @@ html[data-content-layout='grid'] #recent-posts .recent-post-item > .recent-post-
 /* 正文排版 */
 #article-container {
   color: var(--el-text);
-  line-height: 1.95;
-  letter-spacing: 0.2px;
+  font-size: 15.5px;
+  line-height: 1.85;
+  letter-spacing: 0.015em;
+}
+
+@media screen and (min-width: 900px) {
+  #article-container {
+    font-size: 16px;
+  }
+}
+
+#article-container p {
+  margin: 0 0 1.15em;
 }
 
 #article-container h1,
@@ -1926,17 +2135,52 @@ html[data-content-layout='grid'] #recent-posts .recent-post-item > .recent-post-
   font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
 }
 
-/* 代码块 */
-#article-container figure.highlight,
-#article-container pre {
-  border-radius: var(--el-radius-md);
-  box-shadow: var(--el-shadow-2);
-  border: 1px solid var(--el-hairline);
-}
-
+/* 代码块：统一高对比星夜深靛终端风格，并修复内部 table/pre 被全局规则压窄的问题 */
 #article-container figure.highlight {
   position: relative;
   overflow: hidden;
+  border-radius: var(--el-radius-md);
+  box-shadow: 0 14px 36px rgba(6, 9, 22, 0.28);
+  border: 1px solid rgba(148, 163, 214, 0.2);
+  background: #111526 !important;
+  color: #e4e7f5 !important;
+}
+
+#article-container figure.highlight .highlight-tools {
+  background: #171c31 !important;
+  color: #aeb6d4 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#article-container figure.highlight table {
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+}
+
+#article-container figure.highlight pre {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent !important;
+  color: #e4e7f5;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+}
+
+#article-container figure.highlight .gutter pre {
+  color: rgba(176, 184, 214, 0.46) !important;
+}
+
+#article-container > pre {
+  border-radius: var(--el-radius-md);
+  box-shadow: 0 12px 30px rgba(6, 9, 22, 0.24);
+  border: 1px solid rgba(148, 163, 214, 0.2);
+  background: #111526 !important;
+  color: #e4e7f5 !important;
 }
 
 /* 代码块顶部渐变条 */
@@ -1950,8 +2194,9 @@ html[data-content-layout='grid'] #recent-posts .recent-post-item > .recent-post-
   background: var(--el-grad-main);
 }
 
-/* 表格 */
-#article-container table {
+/* 表格（排除代码块内部用于行号排版的 table） */
+#article-container > table,
+#article-container .table-wrap > table {
   border-radius: var(--el-radius-md);
   overflow: hidden;
   box-shadow: var(--el-shadow-1);
@@ -2134,12 +2379,16 @@ select:focus {
   color: var(--el-text-soft);
 }
 
-/* 页脚留白：主题默认 padding: 40px 20px，收得太紧（参考站的页脚是
-   `4.2rem 0 7rem` —— 下方比上方厚，因为页脚之后没有内容了，多留一点才不憋）。
-   本站页脚只有一个 .footer-other 子元素，撑高它等于撑高整个页脚。 */
+/* 页脚留白：底部预留充足安全距离，防止悬浮的 Endless Radio 遮挡页脚版权与框架行 */
 #footer .footer-other {
-  padding: 3rem 1.2rem 3.6rem;
+  padding: 3rem 1.2rem 7.5rem;
   font-size: 0.94em;
+}
+
+@media screen and (max-width: 768px) {
+  #footer .footer-other {
+    padding: 2.4rem 1rem 6.8rem;
+  }
 }
 
 /* 第二行（框架 / 主题信息）和版权行拉开层次。
@@ -2330,52 +2579,42 @@ select:focus {
    ========================================================================== */
 
 [data-theme='dark'] {
-  /* 深色玻璃底：原值 rgba(30,32,54,*) / rgba(26,28,48,*) 实测色相 235、饱和度 29% ——
-     不是中性黑，是"看得出来的蓝紫"。这里把色相接上 --accent-hue、S/L 原样保留
-     （alethein 的深色底 hsl(286 21% 9%) 也是带色偏的，不是纯灰）。
-
-     ⚠️ 别把这一组和更暗的那些混为一谈：#nav / #footer 的深色底 rgba(18,19,34,*)
-     实测 L=10%、肉眼即黑，那几个**保持中性不转**，见下方 1248/1252 行。 */
-  --el-glass-bg: rgba(69, 54, 77, 0.45);
-  --el-glass-bg-soft: rgba(69, 54, 77, 0.32);
-  --el-glass-bg-strong: rgba(69, 54, 77, 0.62);
-  /* 这两条是纯白透明，本来就是中性，不转 */
-  --el-glass-border: rgba(255, 255, 255, 0.14);
+  /* 星夜深色（Astral Night）：深空靛墨玻璃层，替代偏灰浊的紫褐底，提高二次元科技层次 */
+  --el-glass-bg: rgba(18, 22, 38, 0.72);
+  --el-glass-bg-soft: rgba(18, 22, 38, 0.56);
+  --el-glass-bg-strong: rgba(20, 25, 44, 0.86);
+  --el-glass-border: rgba(255, 255, 255, 0.13);
   --el-glass-border-dim: rgba(255, 255, 255, 0.08);
 
   /* 深色下高光要更含蓄，否则玻璃会发灰 */
   --el-liquid-sheen: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.12) 0%,
     rgba(255, 255, 255, 0.03) 38%,
     rgba(255, 255, 255, 0) 60%
   );
-  --el-liquid-inset: rgba(255, 255, 255, 0.14);
-  --el-liquid-edge: rgba(255, 255, 255, 0.3);
+  --el-liquid-inset: rgba(255, 255, 255, 0.12);
+  --el-liquid-edge: rgba(255, 255, 255, 0.28);
 
-  /* 正文三档：浅色侧是 hsl(hue 23% 15%)，深色侧只换亮度与透明度基色 ——
-     用一个够亮的同色相底色 + 三档 alpha，比直接调 L 更好保持层间关系。 */
-  --el-text: #fff8fc;
-  --el-text-soft: #e5d9e4;
-  --el-text-mute: #b8a9c0;
-  --el-hairline: rgba(255, 255, 255, 0.14);
+  /* 正文三档：月光白与柔靛灰，保证长时间阅读不刺眼且层次清晰 */
+  --el-text: #eceaf6;
+  --el-text-soft: #b6b1ce;
+  --el-text-mute: #827c9e;
+  --el-hairline: rgba(255, 255, 255, 0.11);
 
-  /* 内容区底色的深色侧。浅色侧的说明见文件开头 :root 里的 --el-surface。
-     亮度取 10%：比主题深色玻璃底（--el-glass-bg-strong）再深一档，
-     因为它是"页面底"而不是"卡片面"，卡片压在上面才立得起来。
-     alethein 的深色 --bg 是 hsl(286 21% 9%)，同档。 */
-  --el-surface: #2a2230;
+  /* 内容区底色：深空靛墨，随 --accent-hue 细微染色，让玻璃卡片与微光元素自然浮起 */
+  --el-surface: hsl(var(--accent-hue), 32%, 7.5%);
 
   /* 深色阴影原为纯黑。这里也染色相、并把 L 压到 6% ——
      纯黑阴影在暗色页上显脏灰，带色偏的深影子才是那套观感的来源。 */
-  --el-shadow-1: 0 2px 10px hsla(var(--accent-hue), 30%, 6%, 0.3);
-  --el-shadow-2: 0 8px 26px hsla(var(--accent-hue), 30%, 6%, 0.42);
-  --el-shadow-3: 0 20px 46px hsla(var(--accent-hue), 30%, 6%, 0.55);
+  --el-shadow-1: 0 2px 12px rgba(3, 5, 14, 0.42);
+  --el-shadow-2: 0 10px 30px rgba(3, 5, 14, 0.54);
+  --el-shadow-3: 0 22px 50px rgba(3, 5, 14, 0.66);
   /* ⚠️ 浅色侧的 --el-shadow-glow 在文件开头的 :root 里也写了一遍，改一处要同时改另一处 */
-  --el-shadow-glow: 0 14px 38px hsla(calc(var(--accent-hue) - 37), 40%, 78%, 0.32);
+  --el-shadow-glow: 0 14px 38px hsla(calc(var(--accent-hue) - 37), 56%, 72%, 0.28);
 
   /* 深色下反过来：底色暗，强调文字要够亮才读得清 */
-  --el-accent-ink: #d8a8c0;
+  --el-accent-ink: #d4b6ff;
 
   --card-meta: var(--el-text-mute);
   /* 原值 rgba(8,8,20,.5) 实测 hsla(240, 43%, 6%)，同 --mark-bg 浅色侧的处理 */
@@ -2409,9 +2648,10 @@ select:focus {
    数值参照第 1 节 --el-liquid-sheen 的深色版（0.5 → 0.14 的比例）。 */
 [data-theme='dark'] #post,
 [data-theme='dark'] #page {
+  background-color: rgba(16, 20, 36, 0.82) !important;
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.06) 0%,
     rgba(255, 255, 255, 0) 180px
   );
 }

@@ -217,8 +217,11 @@
     '.el-nav-btn'
   ].join(',');
 
+  var rippleBound = false;
+
   function initRipple() {
-    if (!allowMotion) return;
+    if (!allowMotion || rippleBound) return;
+    rippleBound = true;
 
     document.addEventListener(
       'click',
@@ -338,6 +341,27 @@
     var info = header.querySelector('#site-info');
     if (!info) return;
 
+    /* ---- 时间感知 HUD 顶部状态条 ---- */
+    if (!info.querySelector('.el-hero-hud')) {
+      var hr = new Date().getHours();
+      var phase =
+        hr >= 5 && hr < 11
+          ? 'MORNING MIST'
+          : hr >= 11 && hr < 17
+            ? 'DAYLIGHT STUDIO'
+            : hr >= 17 && hr < 21
+              ? 'TWILIGHT HOUR'
+              : 'ASTRAL NIGHT';
+      var hud = document.createElement('div');
+      hud.className = 'el-hero-hud';
+      hud.innerHTML =
+        '<span class="el-hero-hud__dot" aria-hidden="true"></span>' +
+        '<span>ENDLESS.SPACE // ' +
+        phase +
+        '</span>';
+      info.insertBefore(hud, info.firstChild);
+    }
+
     var actions = document.createElement('div');
     actions.className = 'el-hero-actions';
     actions.innerHTML =
@@ -414,16 +438,196 @@
   }
 
   /* =====================================================================
+     6. 文章页 HUD 顶部阅读进度光轨
+     ===================================================================== */
+
+  var readProgressCleanup = null;
+
+  function initReadProgress() {
+    if (readProgressCleanup) {
+      readProgressCleanup();
+      readProgressCleanup = null;
+    }
+
+    var old = document.getElementById('el-read-progress');
+    if (old) old.remove();
+
+    var post = document.getElementById('post');
+    var nav = document.getElementById('nav');
+    if (!post || !nav) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'el-read-progress';
+    bar.className = 'el-read-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<span class="el-read-progress__fill"></span>';
+    nav.appendChild(bar);
+
+    var fill = bar.querySelector('.el-read-progress__fill');
+    var update = rafThrottle(function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      fill.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      bar.classList.toggle('is-active', pct > 0.01);
+    });
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+
+    readProgressCleanup = function () {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }
+
+  /* =====================================================================
+     7. 侧边栏状态微条 + 页脚数字空间签名
+     ===================================================================== */
+
+  function initPersonalChrome() {
+    // 侧边栏个人状态微条（替代原重复的宽大 GitHub 按钮）
+    var cardInfo = document.querySelector('#aside-content .card-info');
+    if (cardInfo && !cardInfo.querySelector('.el-aside-status')) {
+      var badge = document.createElement('div');
+      badge.className = 'el-aside-status';
+      badge.innerHTML =
+        '<span class="el-aside-status__dot" aria-hidden="true"></span>' +
+        '<span>2027 考研 · 代码与夜跑</span>';
+      var social = cardInfo.querySelector('.card-info-social-icons');
+      if (social) cardInfo.insertBefore(badge, social);
+      else cardInfo.appendChild(badge);
+    }
+
+    // 页脚数字空间收尾条（含快捷键唤醒指令面板入口）
+    var footerOther = document.querySelector('#footer .footer-other');
+    if (footerOther && !footerOther.querySelector('.el-footer-hud')) {
+      var start = new Date('2026-09-22T00:00:00+08:00').getTime();
+      var days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
+      var hud = document.createElement('div');
+      hud.className = 'el-footer-hud';
+      hud.innerHTML =
+        '<span class="el-footer-hud__meta">ASTRAL ATELIER · DAY ' +
+        days +
+        '</span>' +
+        '<span class="el-footer-hud__sep" aria-hidden="true">·</span>' +
+        '<button type="button" class="el-footer-hud__cmd" data-el-open-cmd>' +
+        '<span>指令面板</span><kbd>Ctrl K</kbd></button>';
+      footerOther.appendChild(hud);
+    }
+  }
+
+  /* =====================================================================
+     8. 首页 Hero 微距景深与玻璃镜面高光（仅首屏在视口内启用，滚动离开即休眠）
+     ===================================================================== */
+
+  var heroDepthCleanup = null;
+
+  function initHeroDepth() {
+    if (heroDepthCleanup) {
+      heroDepthCleanup();
+      heroDepthCleanup = null;
+    }
+
+    if (!allowMotion || !CAPS.finePointer) return;
+    var header = document.getElementById('page-header');
+    if (!header || !header.classList.contains('full_page')) return;
+
+    var info = header.querySelector('#site-info');
+    var art = header.querySelector('.el-hero-media__art');
+    if (!info || !art) return;
+
+    var sheen = info.querySelector('.el-hero-sheen');
+    if (!sheen) {
+      sheen = document.createElement('span');
+      sheen.className = 'el-hero-sheen';
+      sheen.setAttribute('aria-hidden', 'true');
+      info.insertBefore(sheen, info.firstChild);
+    }
+
+    var inView = true;
+    var tx = 0;
+    var ty = 0;
+    var cx = 0;
+    var cy = 0;
+    var raf = null;
+
+    function renderFrame() {
+      raf = null;
+      if (!inView) return;
+      cx += (tx - cx) * 0.1;
+      cy += (ty - cy) * 0.1;
+      art.style.transform =
+        'scale(1.035) translate3d(' + (-cx * 8).toFixed(2) + 'px,' + (-cy * 6).toFixed(2) + 'px,0)';
+      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) {
+        raf = window.requestAnimationFrame(renderFrame);
+      }
+    }
+
+    function schedule() {
+      if (!raf && inView) raf = window.requestAnimationFrame(renderFrame);
+    }
+
+    function onMove(e) {
+      if (!inView) return;
+      var rect = header.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      var ir = info.getBoundingClientRect();
+      info.style.setProperty('--el-hx', (e.clientX - ir.left).toFixed(1) + 'px');
+      info.style.setProperty('--el-hy', (e.clientY - ir.top).toFixed(1) + 'px');
+      info.classList.add('is-sheen');
+      schedule();
+    }
+
+    function onLeave() {
+      tx = 0;
+      ty = 0;
+      info.classList.remove('is-sheen');
+      schedule();
+    }
+
+    header.addEventListener('pointermove', onMove, { passive: true });
+    header.addEventListener('pointerleave', onLeave, { passive: true });
+
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (!inView && raf) {
+          window.cancelAnimationFrame(raf);
+          raf = null;
+        }
+      });
+      io.observe(header);
+    }
+
+    heroDepthCleanup = function () {
+      header.removeEventListener('pointermove', onMove);
+      header.removeEventListener('pointerleave', onLeave);
+      if (io) io.disconnect();
+      if (raf) window.cancelAnimationFrame(raf);
+      art.style.transform = '';
+      info.classList.remove('is-sheen');
+    };
+  }
+
+  /* =====================================================================
      启动
      ===================================================================== */
 
   function boot() {
     initBackground();
     initHero();
+    initHeroDepth();
     initGoUpRing();
     initGiscusGuard();
     initRipple();
     initNavActive();
+    initReadProgress();
+    initPersonalChrome();
   }
 
   onReady(boot);

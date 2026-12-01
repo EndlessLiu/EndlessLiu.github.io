@@ -524,11 +524,11 @@ html[data-fx-waves='off'] .el-hero-waves {
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    hsl(var(--accent-hue), 100%, 81%),
-    hsl(calc(var(--accent-hue) - 37), 92%, 76%),
-    hsl(calc(var(--accent-hue) - 74), 100%, 72%),
-    hsl(calc(var(--accent-hue) - 110), 77%, 64%),
-    hsl(var(--accent-hue), 100%, 81%)
+    hsl(var(--accent-hue), 64%, 76%),
+    hsl(calc(var(--accent-hue) - 34), 60%, 72%),
+    hsl(calc(var(--accent-hue) - 68), 64%, 72%),
+    hsl(calc(var(--accent-hue) - 104), 52%, 70%),
+    hsl(var(--accent-hue), 64%, 76%)
   );
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), 0 0 8px hsla(var(--accent-hue), 70%, 80%, 0.5);
   transition: transform 0.5s var(--el-ease);

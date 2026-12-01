@@ -22,6 +22,7 @@
     'tags    mbti'
     'motto   doing'
     'likes   doing'
+    'shelf   shelf'
     'site    site';
   gap: 20px;
   align-items: stretch;
@@ -33,6 +34,7 @@
 .el-mbti          { grid-area: mbti; }
 .el-about-doing   { grid-area: doing; }
 .el-about-likes   { grid-area: likes; }
+.el-shelf         { grid-area: shelf; }
 .el-site          { grid-area: site; }
 
 /* ==========================================================================
@@ -903,6 +905,7 @@
       'mbti'
       'doing'
       'likes'
+      'shelf'
       'site';
   }
 
@@ -938,7 +941,156 @@
   .el-about-tag,
   .el-mbti-dim__seg,
   .el-mbti__kw,
-  .el-site__chip {
+  .el-site__chip,
+  .el-shelf-card {
     transition: none;
+  }
+}
+
+/* ==========================================================================
+   番剧与灵感档案书架（{% shelf %} · 数据源 source/_data/status.yml）
+   ========================================================================== */
+
+.el-shelf {
+  position: relative;
+  padding: 26px 26px 28px;
+  border: 1px solid var(--el-glass-border);
+  border-radius: var(--el-radius-xl);
+  background: var(--el-glass-bg-strong);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: var(--el-shadow-3), inset 0 1px 0 var(--el-liquid-inset);
+}
+
+.el-shelf__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.el-shelf__label {
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--el-accent-ink);
+}
+
+.el-shelf__label-zh {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--el-text);
+}
+
+.el-shelf__head-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--el-hairline), transparent);
+}
+
+.el-shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.el-shelf-card {
+  position: relative;
+  padding: 18px 18px 16px;
+  border-radius: var(--el-radius-lg);
+  border: 1px solid var(--el-glass-border-dim);
+  background: var(--el-glass-bg-soft);
+  overflow: hidden;
+  transition: transform 0.3s var(--el-ease), border-color 0.3s var(--el-ease),
+    box-shadow 0.3s var(--el-ease);
+}
+
+.el-shelf-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--shelf-accent, var(--el-sakura)), transparent);
+  opacity: 0.88;
+}
+
+.el-shelf-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--shelf-accent, var(--el-sakura));
+  box-shadow: var(--el-shadow-2);
+}
+
+.el-shelf-card__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+  font-size: 11px;
+}
+
+.el-shelf-card__num {
+  color: var(--shelf-accent, var(--el-accent-ink));
+  font-weight: 700;
+}
+
+.el-shelf-card__type {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--el-hairline);
+  color: var(--el-text-soft);
+  font-family: inherit;
+}
+
+.el-shelf-card__stars {
+  margin-left: auto;
+  letter-spacing: 1px;
+  color: var(--el-text-mute);
+}
+
+.el-shelf-card__star.is-on {
+  color: var(--shelf-accent, var(--el-sakura));
+}
+
+.el-shelf-card__title {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--el-text);
+  line-height: 1.35;
+}
+
+.el-shelf-card__tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--el-accent-ink);
+  opacity: 0.88;
+}
+
+.el-shelf-card__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--el-text-soft);
+}
+
+@media screen and (max-width: 960px) {
+  .el-shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .el-shelf {
+    padding: 20px 16px;
+  }
+
+  .el-shelf__grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -118,17 +118,16 @@ body.el-music-dragging {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  /* 渐变描边环：用 conic 渐变做底，中间被 inner 盖住只露出 3px 边，
-     和侧栏头像那圈光环同一套四色（紫 → 蓝紫 → 蓝 → 青）。 */
+  /* 渐变描边环：与全站统一星雾饱和度曲线 */
   background: conic-gradient(
     from 0deg,
-    hsl(var(--accent-hue), 100%, 81%),
-    hsl(calc(var(--accent-hue) - 37), 92%, 76%),
-    hsl(calc(var(--accent-hue) - 74), 100%, 72%),
-    hsl(calc(var(--accent-hue) - 110), 77%, 64%),
-    hsl(var(--accent-hue), 100%, 81%)
+    hsl(var(--accent-hue), 64%, 76%),
+    hsl(calc(var(--accent-hue) - 34), 60%, 72%),
+    hsl(calc(var(--accent-hue) - 68), 64%, 72%),
+    hsl(calc(var(--accent-hue) - 104), 52%, 70%),
+    hsl(var(--accent-hue), 64%, 76%)
   );
-  box-shadow: 0 4px 14px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.4);
+  box-shadow: 0 4px 14px hsla(calc(var(--accent-hue) - 34), 60%, 72%, 0.36);
   /* 播放时缓缓自转，像转动的唱片 */
   animation: el-disc-spin 8s linear infinite;
   animation-play-state: paused;
@@ -233,40 +232,34 @@ body.el-music-dragging {
   text-overflow: ellipsis;
 }
 
-/* 播放态均衡器：三根跳动的小柱 */
+/* 播放态均衡器：5 柱星雾律动频谱 */
 .el-music-mini__eq {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: flex-end;
-  gap: 2px;
-  height: 12px;
+  gap: 2.5px;
+  height: 14px;
   margin-left: 6px;
-  opacity: 0.55;
+  opacity: 0.5;
   transition: opacity 0.3s var(--el-ease);
 }
 
 .el-music-mini__eq i {
-  width: 3px;
+  width: 2.5px;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--el-grad-main);
   transform-origin: bottom;
-  transform: scaleY(0.3);
-  animation: el-eq-bounce 1s ease-in-out infinite;
+  transform: scaleY(0.28);
+  animation: el-eq-bounce 0.92s ease-in-out infinite;
   animation-play-state: paused;
 }
 
-.el-music-mini__eq i:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.el-music-mini__eq i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.el-music-mini__eq i:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.el-music-mini__eq i:nth-child(1) { animation-delay: 0s; animation-duration: 0.86s; }
+.el-music-mini__eq i:nth-child(2) { animation-delay: 0.16s; animation-duration: 0.74s; }
+.el-music-mini__eq i:nth-child(3) { animation-delay: 0.32s; animation-duration: 0.96s; }
+.el-music-mini__eq i:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.82s; }
+.el-music-mini__eq i:nth-child(5) { animation-delay: 0.28s; animation-duration: 0.9s; }
 
 .el-music-mini.is-playing .el-music-mini__eq {
   opacity: 1;
@@ -274,6 +267,7 @@ body.el-music-dragging {
 
 .el-music-mini.is-playing .el-music-mini__eq i {
   animation-play-state: running;
+  box-shadow: 0 0 6px hsla(var(--accent-hue), 64%, 76%, 0.55);
 }
 
 /* 进度条 + 时间 */
@@ -297,7 +291,7 @@ body.el-music-dragging {
   width: 0;
   border-radius: 999px;
   background: var(--el-grad-main);
-  box-shadow: 0 0 8px hsla(var(--accent-hue), 100%, 81%, 0.6);
+  box-shadow: 0 0 8px hsla(var(--accent-hue), 64%, 76%, 0.6);
 }
 
 .el-music-mini__time {
@@ -334,7 +328,7 @@ body.el-music-dragging {
 }
 
 .el-music-mini__btn:hover {
-  background: hsla(var(--accent-hue), 100%, 81%, 0.16);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.16);
   color: var(--el-sakura-deep);
   transform: scale(1.12);
 }
@@ -350,13 +344,13 @@ body.el-music-dragging {
   height: 34px;
   background: var(--el-grad-main);
   color: #fff;
-  box-shadow: 0 6px 16px hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.4);
+  box-shadow: 0 6px 16px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.4);
 }
 
 .el-music-mini__play:hover {
   background: var(--el-grad-main);
   color: #fff;
-  box-shadow: 0 8px 22px hsla(var(--accent-hue), 100%, 81%, 0.5);
+  box-shadow: 0 8px 22px hsla(var(--accent-hue), 64%, 76%, 0.5);
 }
 
 .el-music-mini__ico {
@@ -542,7 +536,7 @@ body.el-music-dragging .el-music-panel__close {
 
 .el-music-panel__close:hover {
   transform: rotate(90deg);
-  background: hsla(var(--accent-hue), 100%, 81%, 0.18);
+  background: hsla(var(--accent-hue), 64%, 76%, 0.18);
   color: var(--el-sakura-deep);
 }
 
@@ -632,7 +626,7 @@ body.el-music-open .el-music-player {
 #el-music-player .aplayer-loaded {
   height: 4px;
   border-radius: 999px;
-  background: hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.35);
+  background: hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.35);
 }
 
 #el-music-player .aplayer-played {
@@ -645,7 +639,7 @@ body.el-music-open .el-music-player {
   width: 11px;
   height: 11px;
   margin-top: -3.5px;
-  box-shadow: 0 0 0 3px hsla(var(--accent-hue), 100%, 81%, 0.25);
+  box-shadow: 0 0 0 3px hsla(var(--accent-hue), 64%, 76%, 0.25);
   background: #fff !important;
 }
 
@@ -729,7 +723,7 @@ body.el-music-open .el-music-player {
 }
 
 #el-music-player .aplayer-list li:hover {
-  background: hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.12);
+  background: hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.12);
   color: var(--el-text);
   transform: translateX(3px);
 }
@@ -737,7 +731,7 @@ body.el-music-open .el-music-player {
 #el-music-player .aplayer-list-light,
 #el-music-player .aplayer-list li.aplayer-list-light:hover {
   border-radius: var(--el-radius-sm);
-  background: linear-gradient(120deg, hsla(var(--accent-hue), 100%, 81%, 0.24), hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.2));
+  background: linear-gradient(120deg, hsla(var(--accent-hue), 64%, 76%, 0.24), hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.2));
   color: var(--el-text);
 }
 
@@ -802,7 +796,7 @@ body.el-music-open .el-music-player {
   font-size: 14px;
   color: var(--el-sakura-deep);
   font-weight: 700;
-  text-shadow: 0 0 14px hsla(var(--accent-hue), 100%, 81%, 0.55);
+  text-shadow: 0 0 14px hsla(var(--accent-hue), 64%, 76%, 0.55);
 }
 
 /* ==========================================================================
@@ -818,7 +812,7 @@ body.el-music-open .el-music-player {
 }
 
 [data-theme='dark'] #el-music-player .aplayer-list li:hover {
-  background: hsla(calc(var(--accent-hue) - 37), 92%, 76%, 0.2);
+  background: hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.2);
 }
 
 [data-theme='dark'] .el-music-panel__hint.is-error {
@@ -836,7 +830,7 @@ body.el-music-open .el-music-player {
 
 [data-theme='dark'] #el-music-player .aplayer-lrc p.aplayer-lrc-current {
   color: hsl(var(--accent-hue), 100%, 86%);
-  text-shadow: 0 0 16px hsla(var(--accent-hue), 100%, 81%, 0.45);
+  text-shadow: 0 0 16px hsla(var(--accent-hue), 64%, 76%, 0.45);
 }
 
 /* ==========================================================================

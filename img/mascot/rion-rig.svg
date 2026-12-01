@@ -1,0 +1,414 @@
+<svg id="rion-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" width="360" height="480" role="img" aria-label="星野·璃音 Rion Hoshino">
+  <defs>
+    <!-- 背景星雾光晕 -->
+    <radialGradient id="r-aura-grad" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#a5b4fc" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#c4b5fd" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 银白渐变冰蓝/淡紫长发 -->
+    <linearGradient id="r-hair-back-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="45%" stop-color="#e2e8fb"/>
+      <stop offset="78%" stop-color="#c9d6f8"/>
+      <stop offset="100%" stop-color="#c5b4f5"/>
+    </linearGradient>
+    <linearGradient id="r-hair-front-grad" x1="48%" y1="0%" x2="52%" y2="100%">
+      <stop offset="0%" stop-color="#fafbff"/>
+      <stop offset="42%" stop-color="#ebf0fe"/>
+      <stop offset="78%" stop-color="#d2defc"/>
+      <stop offset="100%" stop-color="#cdbbf8"/>
+    </linearGradient>
+    <linearGradient id="r-hair-shadow-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#9aa7d6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8b7cc8" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="r-hair-halo" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#ffffff" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+      <stop offset="72%" stop-color="#ffffff" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 细腻日系肌肤渐变 -->
+    <linearGradient id="r-skin-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff4ef"/>
+      <stop offset="68%" stop-color="#ffeae2"/>
+      <stop offset="100%" stop-color="#f9d8ce"/>
+    </linearGradient>
+    <linearGradient id="r-neck-shadow" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#d8a7b0" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#f7cfc4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="r-blush-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8fb1" stop-opacity="0.68"/>
+      <stop offset="62%" stop-color="#ffa8c5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffa8c5" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 冰蓝星眸虹膜渐变 -->
+    <linearGradient id="r-iris-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1e2d6e"/>
+      <stop offset="32%" stop-color="#3568c9"/>
+      <stop offset="68%" stop-color="#69b8ff"/>
+      <stop offset="92%" stop-color="#b9e6ff"/>
+      <stop offset="100%" stop-color="#e0c3fc"/>
+    </linearGradient>
+    <radialGradient id="r-iris-glow" cx="50%" cy="74%" r="48%">
+      <stop offset="0%" stop-color="#d6f3ff" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 白/浅蓝/淡紫科技幻想风服装渐变 -->
+    <linearGradient id="r-coat-grad" x1="40%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="56%" stop-color="#f2f5ff"/>
+      <stop offset="100%" stop-color="#dce4fb"/>
+    </linearGradient>
+    <linearGradient id="r-inner-dress" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#eef3ff"/>
+      <stop offset="55%" stop-color="#d2dffc"/>
+      <stop offset="100%" stop-color="#b8c4f4"/>
+    </linearGradient>
+    <linearGradient id="r-skirt-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#7c87cc"/>
+      <stop offset="52%" stop-color="#5d69b3"/>
+      <stop offset="100%" stop-color="#454d8f"/>
+    </linearGradient>
+    <linearGradient id="r-ribbon-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="52%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="r-tech-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f4a6cc"/>
+    </linearGradient>
+    <linearGradient id="r-hp-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dde6fc"/>
+      <stop offset="100%" stop-color="#a9b5e6"/>
+    </linearGradient>
+
+    <!-- 柔和发光滤镜 -->
+    <filter id="r-soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- 眼眶裁切（保证眼球追踪绝不溢出眼白） -->
+    <clipPath id="r-eye-clip-l">
+      <path d="M133 160 C138 148 156 146 167 156 C167 167 159 175 148 175 C139 175 133 169 133 160 Z"/>
+    </clipPath>
+    <clipPath id="r-eye-clip-r">
+      <path d="M193 156 C204 146 222 148 227 160 C227 169 221 175 212 175 C201 175 193 167 193 156 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. 星夜科技光晕与星轨环 -->
+  <g id="rion-aura">
+    <ellipse cx="180" cy="235" rx="135" ry="158" fill="url(#r-aura-grad)"/>
+    <g id="rion-orbit" transform="translate(180 218)">
+      <ellipse cx="0" cy="0" rx="116" ry="34" fill="none" stroke="url(#r-tech-glow)" stroke-width="1.15" stroke-dasharray="10 7" opacity="0.5" transform="rotate(-14)"/>
+      <circle cx="-102" cy="18" r="2.6" fill="#7dd3fc" filter="url(#r-soft-glow)" opacity="0.85"/>
+      <circle cx="106" cy="-16" r="2.2" fill="#f4a6cc" filter="url(#r-soft-glow)" opacity="0.85"/>
+    </g>
+    <!-- 浮动微星芒 -->
+    <g class="rion-sparkle" transform="translate(76 126)" filter="url(#r-soft-glow)">
+      <path d="M0 -8 L1.8 -1.8 L8 0 L1.8 1.8 L0 8 L-1.8 1.8 L-8 0 L-1.8 -1.8 Z" fill="#e0f2fe" opacity="0.85"/>
+    </g>
+    <g class="rion-sparkle rion-sparkle--b" transform="translate(284 146)" filter="url(#r-soft-glow)">
+      <path d="M0 -6.5 L1.5 -1.5 L6.5 0 L1.5 1.5 L0 6.5 L-1.5 1.5 L-6.5 0 L-1.5 -1.5 Z" fill="#ddd6fe" opacity="0.82"/>
+    </g>
+    <g class="rion-sparkle rion-sparkle--c" transform="translate(268 310)" filter="url(#r-soft-glow)">
+      <path d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="#f5b8d9" opacity="0.8"/>
+    </g>
+  </g>
+
+  <!-- 2. 后发长发（柔美银白渐变冰蓝/淡紫，带独立次级摆动） -->
+  <g id="rion-hair-back">
+    <!-- 主后发外轮廓 -->
+    <path d="M114 96
+             C86 136 74 218 68 312
+             C66 346 74 378 88 408
+             C96 382 101 366 108 394
+             C120 370 132 396 146 416
+             C160 394 176 404 184 420
+             C196 400 214 396 226 412
+             C238 388 250 378 260 396
+             C272 366 286 336 288 294
+             C290 214 274 138 246 96
+             C224 64 136 64 114 96 Z"
+          fill="url(#r-hair-back-grad)" stroke="#6872a8" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- 后发内层立体阴影 -->
+    <path d="M116 176 C100 242 96 322 102 384 C126 376 156 392 182 392 C210 392 238 378 256 382 C264 316 260 236 244 176 Z"
+          fill="url(#r-hair-shadow-grad)" opacity="0.42"/>
+    <!-- 发尾飘逸分缕线条 -->
+    <path d="M98 228 C88 286 84 342 94 388" fill="none" stroke="#8592c9" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M262 224 C272 282 272 338 258 384" fill="none" stroke="#8592c9" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M126 268 C122 320 124 364 136 396" fill="none" stroke="#a697db" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+    <path d="M234 268 C238 320 236 362 224 394" fill="none" stroke="#a697db" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- 3. 身体与未来幻想风服装（呼吸主锚点） -->
+  <g id="rion-body">
+    <!-- 纤细颈部与锁骨 -->
+    <path d="M167 205 L167 236 C167 244 193 244 193 236 L193 205 Z"
+          fill="url(#r-skin-grad)" stroke="#887a9e" stroke-width="1.3"/>
+    <path d="M168 208 C174 220 186 220 192 208 L192 226 C185 231 175 231 168 226 Z"
+          fill="url(#r-neck-shadow)"/>
+
+    <!-- 百褶雾蓝短裙 -->
+    <path d="M130 374 L230 374 L252 468 C222 476 138 476 108 468 Z"
+          fill="url(#r-skirt-grad)" stroke="#434b85" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- 裙褶层次线 -->
+    <path d="M148 378 L134 468 M168 380 L162 471 M192 380 L198 471 M212 378 L226 468"
+          stroke="#394078" stroke-width="1.25" opacity="0.62" stroke-linecap="round"/>
+    <!-- 裙摆科技细光边 -->
+    <path d="M112 456 C148 464 212 464 248 456"
+          fill="none" stroke="url(#r-tech-glow)" stroke-width="2" opacity="0.88"/>
+
+    <!-- 内搭雪白淡蓝高领衬衫 -->
+    <path d="M150 232 C164 246 196 246 210 232 L226 378 L134 378 Z"
+          fill="url(#r-inner-dress)" stroke="#6c78b0" stroke-width="1.4"/>
+    <!-- 科技胸口菱形微光纹路 -->
+    <path d="M180 282 L188 295 L180 308 L172 295 Z"
+          fill="none" stroke="url(#r-tech-glow)" stroke-width="1.5" filter="url(#r-soft-glow)"/>
+    <path d="M180 314 L180 364" stroke="#8fa0df" stroke-width="1.15" stroke-dasharray="4 4" opacity="0.72"/>
+
+    <!-- 左侧优雅自然垂落手臂 -->
+    <g id="rion-arm-l">
+      <path d="M134 248 C114 276 102 326 106 378 C114 388 128 388 134 378 C134 338 140 296 150 264 Z"
+            fill="url(#r-coat-grad)" stroke="#6872a8" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- 袖口科技蓝紫饰边 -->
+      <path d="M106 364 C115 369 126 369 134 364" fill="none" stroke="url(#r-tech-glow)" stroke-width="2.2"/>
+      <!-- 左手 -->
+      <path d="M111 381 C109 396 114 409 122 411 C128 411 132 400 130 383 Z"
+            fill="url(#r-skin-grad)" stroke="#8e7f9e" stroke-width="1.25"/>
+    </g>
+
+    <!-- 右侧轻抚胸口耳机带的优雅手臂 -->
+    <g id="rion-arm-r">
+      <path d="M226 248 C246 276 254 324 238 358 C226 366 204 352 192 332 L202 314 C212 326 222 330 226 324 C232 308 224 282 212 262 Z"
+            fill="url(#r-coat-grad)" stroke="#6872a8" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M200 317 C207 327 215 335 224 340" fill="none" stroke="url(#r-tech-glow)" stroke-width="2.1"/>
+      <!-- 右手轻抬指尖 -->
+      <path d="M196 318 C186 308 182 298 187 293 C192 290 198 296 203 304 C206 300 211 302 210 309 C209 316 203 324 196 318 Z"
+            fill="url(#r-skin-grad)" stroke="#8e7f9e" stroke-width="1.2"/>
+    </g>
+
+    <!-- 雪白短款未来幻想风外套左右衣襟 -->
+    <path d="M150 232 C132 238 124 252 126 272 L120 386 C140 392 158 388 168 378 L164 268 Z"
+          fill="url(#r-coat-grad)" stroke="#6872a8" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M210 232 C228 238 236 252 234 272 L240 386 C220 392 202 388 192 378 L196 268 Z"
+          fill="url(#r-coat-grad)" stroke="#6872a8" stroke-width="1.55" stroke-linejoin="round"/>
+    <!-- 外套淡紫蓝折领与星轨科技滚边 -->
+    <path d="M150 234 L167 278 L153 288 L138 250 Z" fill="#dbe6fe" stroke="#6d7ab8" stroke-width="1.3"/>
+    <path d="M210 234 L193 278 L207 288 L222 250 Z" fill="#dbe6fe" stroke="#6d7ab8" stroke-width="1.3"/>
+    <path d="M123 376 C140 382 155 379 166 371" fill="none" stroke="url(#r-tech-glow)" stroke-width="2" filter="url(#r-soft-glow)"/>
+    <path d="M237 376 C220 382 205 379 194 371" fill="none" stroke="url(#r-tech-glow)" stroke-width="2" filter="url(#r-soft-glow)"/>
+
+    <!-- 淡紫星夜领结丝带 -->
+    <g id="rion-ribbon">
+      <path d="M180 250 C168 242 156 246 158 258 C160 266 172 264 180 256 Z" fill="url(#r-ribbon-grad)" stroke="#5b5ea6" stroke-width="1.2"/>
+      <path d="M180 250 C192 242 204 246 202 258 C200 266 188 264 180 256 Z" fill="url(#r-ribbon-grad)" stroke="#5b5ea6" stroke-width="1.2"/>
+      <path d="M176 256 L166 286 L176 282 L180 260 Z" fill="url(#r-ribbon-grad)" stroke="#5b5ea6" stroke-width="1.15"/>
+      <path d="M184 256 L194 286 L184 282 L180 260 Z" fill="url(#r-ribbon-grad)" stroke="#5b5ea6" stroke-width="1.15"/>
+      <circle cx="180" cy="254" r="4.8" fill="#f8fafc" stroke="#6b68b8" stroke-width="1.2"/>
+      <circle cx="180" cy="254" r="2.2" fill="#7dd3fc" filter="url(#r-soft-glow)"/>
+    </g>
+
+    <!-- 颈挂流线型未来科技耳机 -->
+    <g id="rion-headphones">
+      <path d="M148 238 C158 258 202 258 212 238" fill="none" stroke="#c8d4f4" stroke-width="5" stroke-linecap="round"/>
+      <path d="M148 238 C158 258 202 258 212 238" fill="none" stroke="#6e7bb5" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- 左耳罩 -->
+      <ellipse cx="148" cy="252" rx="11.5" ry="15" transform="rotate(-16 148 252)" fill="url(#r-hp-shell)" stroke="#6470ab" stroke-width="1.4"/>
+      <ellipse cx="147" cy="252" rx="6.2" ry="9" transform="rotate(-16 147 252)" fill="none" stroke="#7dd3fc" stroke-width="1.8" filter="url(#r-soft-glow)"/>
+      <!-- 右耳罩 -->
+      <ellipse cx="212" cy="252" rx="11.5" ry="15" transform="rotate(16 212 252)" fill="url(#r-hp-shell)" stroke="#6470ab" stroke-width="1.4"/>
+      <ellipse cx="213" cy="252" rx="6.2" ry="9" transform="rotate(16 213 252)" fill="none" stroke="#c084fc" stroke-width="1.8" filter="url(#r-soft-glow)"/>
+    </g>
+  </g>
+
+  <!-- 4. 头部总成（支持鼠标视线微倾、待机轻点头与表情联动） -->
+  <g id="rion-head">
+    <!-- 侧后耳际发影 -->
+    <path d="M116 122 C108 160 112 200 124 228 L236 228 C248 200 252 160 244 122 Z"
+          fill="#c9d2f2" opacity="0.58"/>
+
+    <!-- 双耳 -->
+    <path d="M122 158 C115 162 115 178 124 183" fill="url(#r-skin-grad)" stroke="#8d7e9e" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M238 158 C245 162 245 178 236 183" fill="url(#r-skin-grad)" stroke="#8d7e9e" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- 精致日系瓜子脸轮廓 -->
+    <path id="rion-face"
+          d="M123 136
+             C122 174 128 198 148 214
+             C160 223 172 227 180 227
+             C188 227 200 223 212 214
+             C232 198 238 174 237 136
+             C236 94 214 78 180 78
+             C146 78 124 94 123 136 Z"
+          fill="url(#r-skin-grad)" stroke="#8a7c9c" stroke-width="1.45"/>
+
+    <!-- 刘海在额头上的轻柔投影 -->
+    <path d="M128 136 C144 148 164 144 180 148 C196 144 216 148 232 136 L232 118 L128 118 Z"
+          fill="#d6b8c9" opacity="0.24"/>
+
+    <!-- 腮红（常态极淡，害羞/开心时柔和晕染加深） -->
+    <g id="rion-blush" opacity="0.34">
+      <ellipse cx="143" cy="182" rx="14" ry="7.5" fill="url(#r-blush-grad)"/>
+      <ellipse cx="217" cy="182" rx="14" ry="7.5" fill="url(#r-blush-grad)"/>
+      <g class="rion-blush-lines" opacity="0">
+        <path d="M137 184 L140 179 M143 185 L146 180 M149 184 L152 179" stroke="#f472b6" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M210 184 L213 179 M216 185 L219 180 M222 184 L225 179" stroke="#f472b6" stroke-width="1.15" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- 双眸总成（支持真实眼球追踪 + 眨眼 + 笑眼 + 眨单眼） -->
+    <g id="rion-eyes">
+      <!-- 常态睁眼层 -->
+      <g id="rion-eyes-open">
+        <!-- 左眼 -->
+        <g id="rion-eye-l">
+          <path d="M133 160 C138 148 156 146 167 156 C167 167 159 175 148 175 C139 175 133 169 133 160 Z" fill="#ffffff"/>
+          <path d="M133 160 C138 148 156 146 167 156 L167 161 C156 154 140 155 133 163 Z" fill="#c7d2fe" opacity="0.58"/>
+          <!-- 左眼虹膜（JS 实时驱动跟随鼠标） -->
+          <g clip-path="url(#r-eye-clip-l)">
+            <g id="rion-iris-l">
+              <ellipse cx="151" cy="162" rx="11.2" ry="12.8" fill="url(#r-iris-grad)"/>
+              <ellipse cx="151" cy="166" rx="8.5" ry="6.2" fill="url(#r-iris-glow)"/>
+              <ellipse cx="151" cy="161" rx="4.4" ry="5.4" fill="#172052"/>
+              <!-- 动漫星光高光 -->
+              <circle cx="146.5" cy="156.5" r="3.2" fill="#ffffff"/>
+              <circle cx="155.5" cy="166.8" r="1.7" fill="#f0f9ff" opacity="0.92"/>
+              <path d="M155 155.5 L155.7 157 L157.2 157.7 L155.7 158.4 L155 159.9 L154.3 158.4 L152.8 157.7 L154.3 157 Z" fill="#ffffff" opacity="0.9"/>
+            </g>
+          </g>
+          <!-- 左眼睫毛与双眼皮 -->
+          <path d="M130 160 C137 145 157 144 168 156" fill="none" stroke="#2f3564" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M133 156 L128 154" stroke="#2f3564" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M139 144 C147 140 158 141 164 146" fill="none" stroke="#857ba3" stroke-width="1.15" stroke-linecap="round"/>
+          <path d="M140 175 C146 177 154 176 160 173" fill="none" stroke="#6f739e" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>
+        </g>
+
+        <!-- 右眼 -->
+        <g id="rion-eye-r">
+          <path d="M193 156 C204 146 222 148 227 160 C227 169 221 175 212 175 C201 175 193 167 193 156 Z" fill="#ffffff"/>
+          <path d="M193 156 C204 146 222 148 227 160 L227 163 C220 155 204 154 193 161 Z" fill="#c7d2fe" opacity="0.58"/>
+          <!-- 右眼虹膜（JS 实时驱动跟随鼠标） -->
+          <g clip-path="url(#r-eye-clip-r)">
+            <g id="rion-iris-r">
+              <ellipse cx="209" cy="162" rx="11.2" ry="12.8" fill="url(#r-iris-grad)"/>
+              <ellipse cx="209" cy="166" rx="8.5" ry="6.2" fill="url(#r-iris-glow)"/>
+              <ellipse cx="209" cy="161" rx="4.4" ry="5.4" fill="#172052"/>
+              <circle cx="204.5" cy="156.5" r="3.2" fill="#ffffff"/>
+              <circle cx="213.5" cy="166.8" r="1.7" fill="#f0f9ff" opacity="0.92"/>
+              <path d="M213 155.5 L213.7 157 L215.2 157.7 L213.7 158.4 L213 159.9 L212.3 158.4 L210.8 157.7 L212.3 157 Z" fill="#ffffff" opacity="0.9"/>
+            </g>
+          </g>
+          <!-- 右眼睫毛与双眼皮 -->
+          <path d="M192 156 C203 144 223 145 230 160" fill="none" stroke="#2f3564" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M227 156 L232 154" stroke="#2f3564" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M196 146 C202 141 213 140 221 144" fill="none" stroke="#857ba3" stroke-width="1.15" stroke-linecap="round"/>
+          <path d="M200 173 C206 176 214 177 220 175" fill="none" stroke="#6f739e" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>
+        </g>
+      </g>
+
+      <!-- 眨眼闭合层 -->
+      <g id="rion-eyes-blink" opacity="0">
+        <path d="M132 164 C142 170 157 170 167 163" fill="none" stroke="#2f3564" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M135 166 L130 168" stroke="#2f3564" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M193 163 C203 170 218 170 228 164" fill="none" stroke="#2f3564" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M225 166 L230 168" stroke="#2f3564" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- 开心弯弯笑眼层 -->
+      <g id="rion-eyes-happy" opacity="0">
+        <path d="M133 165 C141 152 158 152 166 164" fill="none" stroke="#2f3564" stroke-width="3" stroke-linecap="round"/>
+        <path d="M194 164 C202 152 219 152 227 165" fill="none" stroke="#2f3564" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- 俏皮右眼 Wink 覆盖层 -->
+      <g id="rion-eye-wink-r" opacity="0">
+        <rect x="190" y="140" width="44" height="40" rx="12" fill="url(#r-skin-grad)"/>
+        <path d="M194 163 C203 154 218 155 227 164" fill="none" stroke="#2f3564" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- 精致淡紫银眉 -->
+    <g id="rion-brows">
+      <path id="rion-brow-l" d="M135 137 C144 133 156 134 165 138" fill="none" stroke="#6f749c" stroke-width="2" stroke-linecap="round"/>
+      <path id="rion-brow-r" d="M195 138 C204 134 216 133 225 137" fill="none" stroke="#6f749c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 极简日系小鼻点 -->
+    <path d="M179 180 L178 184 L181 185" fill="none" stroke="#c89fa6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 多态嘴型 -->
+    <g id="rion-mouth">
+      <!-- 常态温柔微笑 -->
+      <path class="rion-mouth-state" data-m="idle" d="M172 199 C176 203 184 203 188 199" fill="none" stroke="#9d6c7c" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- 开心灿烂微笑 -->
+      <path class="rion-mouth-state" data-m="happy" opacity="0" d="M170 198 C175 208 185 208 190 198 C184 200 176 200 170 198 Z" fill="#f59ab4" stroke="#9d6c7c" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- 害羞小猫嘴 -->
+      <path class="rion-mouth-state" data-m="shy" opacity="0" d="M173 200 C176 203 179 201 180 199 C181 201 184 203 187 200" fill="none" stroke="#9d6c7c" stroke-width="1.75" stroke-linecap="round"/>
+      <!-- 惊讶小圆嘴 -->
+      <ellipse class="rion-mouth-state" data-m="surprised" opacity="0" cx="180" cy="201" rx="4.2" ry="5" fill="#f59ab4" stroke="#9d6c7c" stroke-width="1.5"/>
+    </g>
+
+    <!-- 左侧独立飘逸侧发缕（次级物理摆动） -->
+    <g id="rion-sidelock-l">
+      <path d="M126 112 C110 150 106 208 118 264 C126 244 130 218 128 188 C126 164 130 138 136 122 Z"
+            fill="url(#r-hair-front-grad)" stroke="#6872a8" stroke-width="1.45" stroke-linejoin="round"/>
+    </g>
+
+    <!-- 右侧独立飘逸侧发缕 -->
+    <g id="rion-sidelock-r">
+      <path d="M234 112 C250 150 254 208 242 264 C234 244 230 218 232 188 C234 164 230 138 224 122 Z"
+            fill="url(#r-hair-front-grad)" stroke="#6872a8" stroke-width="1.45" stroke-linejoin="round"/>
+    </g>
+
+    <!-- 前发空气刘海与头顶天使光环 -->
+    <g id="rion-hair-front">
+      <path d="M114 128
+               C116 82 146 62 180 62
+               C214 62 244 82 246 128
+               C240 116 232 108 226 112
+               C224 130 219 144 212 150
+               C212 134 208 122 203 118
+               C199 138 192 152 185 156
+               C184 138 182 124 179 118
+               C174 138 167 152 158 154
+               C157 136 154 124 148 118
+               C143 134 137 146 130 148
+               C128 132 122 118 114 128 Z"
+            fill="url(#r-hair-front-grad)" stroke="#6872a8" stroke-width="1.55" stroke-linejoin="round"/>
+      <!-- 呆毛（微妙灵动感） -->
+      <path id="rion-ahoge" d="M180 63 C176 46 188 38 198 46 C190 48 184 54 182 63"
+            fill="none" stroke="#6872a8" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- 日系动漫头顶光泽环 -->
+      <path d="M134 102 C154 90 206 90 226 102 C206 97 154 97 134 102 Z"
+            fill="url(#r-hair-halo)" opacity="0.88"/>
+      <!-- 轻柔发丝线条 -->
+      <path d="M158 76 C152 98 150 118 154 136 M180 72 C179 96 180 116 182 138 M204 76 C210 98 210 118 206 134"
+            fill="none" stroke="#9aa7db" stroke-width="1.1" stroke-linecap="round" opacity="0.58"/>
+    </g>
+
+    <!-- 左侧水晶星芒发饰 -->
+    <g id="rion-hairpin" transform="translate(132 108) rotate(-14)" filter="url(#r-soft-glow)">
+      <path d="M-12 0 L12 0" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M0 -9.5 L2.4 -2.4 L9.5 0 L2.4 2.4 L0 9.5 L-2.4 2.4 L-9.5 0 L-2.4 -2.4 Z"
+            fill="#e0f2fe" stroke="#6366f1" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2.2" fill="#c084fc"/>
+    </g>
+  </g>
+</svg>

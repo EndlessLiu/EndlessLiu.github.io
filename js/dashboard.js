@@ -357,7 +357,74 @@
     widgets.appendChild(cal);
     sec.appendChild(widgets);
 
+    /* 「跑步 × 代码」双维能量环（数据来自 source/_data/status.yml） */
+    var energy = document.createElement('div');
+    energy.className = 'el-dashboard__card el-energy';
+    renderEnergy(energy);
+    sec.appendChild(energy);
+
     return sec;
+  }
+
+  function renderEnergy(el) {
+    var data = window.EL_STATUS || {
+      running: {
+        label: '年度跑量',
+        en: 'RUNNING',
+        current: 620,
+        target: 1000,
+        unit: 'km',
+        note: '备战马拉松 · 夜跑节奏保持中'
+      },
+      study: {
+        label: '408 / 考研进度',
+        en: '408 & CODE',
+        current: 42,
+        target: 100,
+        unit: '%',
+        note: '数据结构 · OS · 计组 · 计网'
+      }
+    };
+
+    var C = 213.63; // 2 * PI * 34
+    function ringHtml(key, item, gradId) {
+      var cur = Number(item.current) || 0;
+      var tgt = Math.max(1, Number(item.target) || 100);
+      var ratio = Math.min(1, Math.max(0, cur / tgt));
+      var pct = Math.round(ratio * 100);
+      var offset = (C * (1 - ratio)).toFixed(2);
+      return (
+        '<div class="el-energy__item el-energy__item--' + key + '">' +
+          '<div class="el-energy__ring" aria-hidden="true">' +
+            '<svg viewBox="0 0 84 84">' +
+              '<defs><linearGradient id="' + gradId + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" class="el-energy__stop-a"/>' +
+                '<stop offset="100%" class="el-energy__stop-b"/>' +
+              '</linearGradient></defs>' +
+              '<circle class="el-energy__track" cx="42" cy="42" r="34"/>' +
+              '<circle class="el-energy__arc" cx="42" cy="42" r="34" stroke="url(#' + gradId + ')" stroke-dasharray="' + C + '" stroke-dashoffset="' + offset + '"/>' +
+            '</svg>' +
+            '<span class="el-energy__pct">' + pct + '%</span>' +
+          '</div>' +
+          '<div class="el-energy__meta">' +
+            '<span class="el-energy__en">' + escapeHtml(item.en || '') + '</span>' +
+            '<div class="el-energy__label">' + escapeHtml(item.label || '') + '</div>' +
+            '<div class="el-energy__val"><b>' + escapeHtml(cur) + '</b><span> / ' + escapeHtml(tgt) + escapeHtml(item.unit || '') + '</span></div>' +
+            (item.note ? '<p class="el-energy__note">' + escapeHtml(item.note) + '</p>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    el.innerHTML =
+      '<div class="el-energy__head">' +
+        '<span class="el-energy__tag">TELEMETRY // DUAL ENERGY</span>' +
+        '<span class="el-energy__sub">跑步 × 代码 · 个人能量仪表盘</span>' +
+      '</div>' +
+      '<div class="el-energy__grid">' +
+        ringHtml('run', data.running || {}, 'el-energy-grad-run') +
+        ringHtml('study', data.study || {}, 'el-energy-grad-study') +
+      '</div>';
   }
 
   function renderCountdown(el) {
@@ -680,8 +747,8 @@
     if (document.getElementById('el-dashboard')) return; // 防重复
 
     var sec = build();
-    // 插进右侧内容栏、文章列表之前：和文章同列，位于侧栏（公告/分类）右边
-    posts.insertBefore(sec, items);
+    // 插进右侧内容栏顶部（Explore 与文章列表之前），保持 #content-inner 两栏结构
+    posts.insertBefore(sec, posts.firstChild);
 
     // 首页：个人资料卡已并入 Hero，隐藏侧栏作者卡，避免头像/简介重复出现两份
     document.body.classList.add('el-hero-dashboard');

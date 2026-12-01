@@ -554,17 +554,20 @@
      卡片局部高光：只在被悬停的那张卡上更新 CSS 变量
      --------------------------------------------------------------------- */
 
-  function initCardGlow() {
-    if (!FX_CURSOR) return;
+  var cardGlowBound = false;
 
-    var selector = '#recent-posts .recent-post-item, #aside-content .card-widget';
+  function initCardGlow() {
+    if (!FX_CURSOR || cardGlowBound) return;
+    cardGlowBound = true;
+
+    var selector =
+      '#recent-posts .recent-post-item, #aside-content .card-widget, .el-explore-cat, .el-dashboard__card, .el-friend-card';
     var current = null;
 
     onPointer(function (e) {
       var card = e.target && e.target.closest ? e.target.closest(selector) : null;
 
       if (!card) {
-        // 离开卡片时把坐标变量清掉，否则高光会停在最后一次的位置
         if (current) {
           current.style.removeProperty('--el-mx');
           current.style.removeProperty('--el-my');
@@ -573,11 +576,17 @@
         return;
       }
 
-      if (card !== current) current = card;
+      if (card !== current) {
+        if (current) {
+          current.style.removeProperty('--el-mx');
+          current.style.removeProperty('--el-my');
+        }
+        current = card;
+      }
 
       var rect = card.getBoundingClientRect();
-      card.style.setProperty('--el-mx', e.clientX - rect.left + 'px');
-      card.style.setProperty('--el-my', e.clientY - rect.top + 'px');
+      card.style.setProperty('--el-mx', (e.clientX - rect.left).toFixed(1) + 'px');
+      card.style.setProperty('--el-my', (e.clientY - rect.top).toFixed(1) + 'px');
     });
   }
 
