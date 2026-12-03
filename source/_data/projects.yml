@@ -1,0 +1,82 @@
+# ==========================================================================
+# EndlessLiu · 个人项目作品集数据源（Projects）
+# ==========================================================================
+
+projects:
+  - name: "OS-Lab-Studio · 操作系统八大实验 GUI"
+    category: system
+    category_label: "课程与系统"
+    status: "已完成"
+    status_type: "done"
+    featured: true
+    desc: "基于 Python + Tkinter 将银行家算法、处理机调度、读者-写者、动态分区、页面置换、文件系统、磁盘调度与桔子-苹果同步整合为可交互可视化桌面系统。"
+    techs: [Python, Tkinter, Threading, OS]
+    cta_label: "查看项目复盘"
+    cta_url: "/2026/06/01/操作系统课程设计：把八个经典实验做成一个可交互的-GUI-整合系统/"
+    github: "https://github.com/EndlessLiu"
+    preview_type: "os"
+
+  - name: "DineFlow · 餐厅点菜管理系统"
+    category: system
+    category_label: "课程与系统"
+    status: "已完成"
+    status_type: "done"
+    featured: true
+    desc: "数据库原理完整课程设计：覆盖需求分析、E-R 建模、3NF 规范化、视图/触发器/存储过程编写，以及桌面端实时桌台点单、后厨流转与营收统计界面。"
+    techs: [SQL, MySQL, Python GUI, E-R Design]
+    cta_label: "查看架构文档"
+    cta_url: "/2026/06/01/餐厅点菜管理系统：从数据库设计到-GUI-实现的完整课程设计记录/"
+    github: "https://github.com/EndlessLiu"
+    preview_type: "db"
+
+  - name: "OpenClaw Personal Agent Hub"
+    category: ai
+    category_label: "AI & 工具"
+    status: "进行中"
+    status_type: "wip"
+    featured: true
+    desc: "面向个人学习与博客维护的自托管 AI Agent 工作台：封装本地文件处理、408 错题结构化归档、Hexo 巡检与跑步日志同步等自定义技能。"
+    techs: [OpenClaw, Claude, DeepSeek, Node.js]
+    cta_label: "阅读实践笔记"
+    cta_url: "/2026/09/27/我的OpenClaw/"
+    github: "https://github.com/EndlessLiu"
+    preview_type: "agent"
+
+  - name: "EndlessLiu's SEKAI · 博客 2.0 视觉体系"
+    category: web
+    category_label: "Web & 博客"
+    status: "运行中"
+    status_type: "done"
+    featured: true
+    desc: "参考 Nekro's SEKAI 设计体系重构个人数字空间：融合动态色相系统、2 栏等高零留白架构、可玩贪吃蛇每日动态画布、264 张宽幅照片墙与实时状态看板。"
+    techs: [Hexo, Butterfly, Canvas BFS, CSS Grid]
+    cta_label: "查看建站成长记"
+    cta_url: "/2026/09/25/我的第一篇技术博客/"
+    github: "https://github.com/EndlessLiu/EndlessLiu.github.io"
+    preview_type: "blog"
+
+  - name: "PacePulse · 马拉松配速与跑量分析"
+    category: ai
+    category_label: "AI & 工具"
+    status: "规划中"
+    status_type: "plan"
+    featured: false
+    desc: "针对个人 COROS 训练数据打造的轻量可视化分析工具，支持解析分段配速、心率区间分布、月度跑量负荷与半马/全马完赛时间预测。"
+    techs: [Python, Canvas, Running, COROS]
+    cta_label: "查看跑步记录"
+    cta_url: "/life/"
+    github: "https://github.com/EndlessLiu"
+    preview_type: "run"
+
+  - name: "CS-408-Notes · 考研核心考点知识库"
+    category: web
+    category_label: "Web & 博客"
+    status: "进行中"
+    status_type: "wip"
+    featured: false
+    desc: "以 Markdown + 可运行代码片段系统梳理 408 四大专业课高频重难点（红黑树、虚拟内存与快表、流水线冲突、TCP 拥塞控制），附每日错题复盘。"
+    techs: [C/C++, 408, OS, Network]
+    cta_label: "浏览技术文章"
+    cta_url: "/categories/技术/"
+    github: "https://github.com/EndlessLiu"
+    preview_type: "cs408"

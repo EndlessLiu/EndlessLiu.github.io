@@ -1,0 +1,165 @@
+# ==========================================================================
+# EndlessLiu · 每日动态数据源（Moments）
+# --------------------------------------------------------------------------
+# 以后每天发动态，只需在 moments 列表最上方追加一条即可（无需改代码）：
+#   id       唯一编号（如 m-20261203）
+#   date     发布时间（YYYY-MM-DD HH:mm）
+#   type     分类：run(夜跑打卡) / study(408学习) / food(干饭日常) / code(折腾灵感) / anime(二次元) / life(生活微光)
+#   mood     徽章文案（如 "🏃 夜跑打卡"）
+#   location 地点（可选）
+#   weather  天气或听歌状态（可选）
+#   pinned   是否置顶（可选 true/false）
+#   text     正文内容
+#   metrics  结构化打卡芯片数组（可选，如 ["📏 10.20 km", "⚡ 4'18\"/km"]）
+#   code     迷你代码备忘（可选）
+#   images   配图路径数组（可选，支持 1~9 张）
+#   tags     话题标签数组
+#   link     关联文章链接与文字（可选）
+#   reactions 初始互动计数（可选）
+# ==========================================================================
+
+stats:
+  streak_days: 14
+  total_count: 128
+
+moments:
+  - id: m-20261203
+    date: "2026-12-03 20:42"
+    type: run
+    mood: "🏃 夜跑打卡"
+    location: "镇江 · 校操场"
+    weather: "晴 9°C"
+    pinned: true
+    text: "晚自习从图书馆出来有点头晕，换上跑鞋下操场慢摇 10 公里。跑到第 6 公里整个人突然通透了，晚风吹在脸上超舒服——果然很多焦虑跑着跑着就自己散开了。"
+    metrics:
+      - "📏 10.20 km"
+      - "⚡ 均配 4'18\"/km"
+      - "❤️ 心率 158 bpm"
+      - "🔥 684 kcal"
+    images:
+      - /img/photos/41.jpg
+      - /img/photos/10.jpg
+    tags: [夜跑打卡, 马拉松训练]
+    link:
+      label: "关联长文：《我真正害怕的，从来不是跑不动》"
+      url: "/2026/09/27/我真正害怕的，从来不是跑不动/"
+    reactions:
+      fire: 12
+      run: 8
+      heart: 6
+
+  - id: m-20261202
+    date: "2026-12-02 11:48"
+    type: food
+    mood: "🍜 干饭日常"
+    location: "东校区东苑 2 楼 5 号"
+    weather: "午饭补给"
+    text: "拍黄瓜 + 炸鸡块 + 辣炒年糕 + 免费汤，一共 9.70 元！大学食堂真的是 408 考研人最温柔的补给站，吃完午休半小时下午继续磕计算机组成原理。"
+    images:
+      - /img/photos/31.jpg
+    tags: [干饭日记, 校园日常]
+    reactions:
+      yum: 9
+      heart: 5
+
+  - id: m-20261201
+    date: "2026-12-01 22:15"
+    type: study
+    mood: "📚 408 学习"
+    location: "图书馆三楼靠窗"
+    weather: "专注模式"
+    text: "今天把操作系统经典的「读者-写者公平竞争」PV 原语重新手推了一遍，加一把读写公平锁 rw_queue 就能彻底防止写者饥饿，顺手记下来备忘："
+    metrics:
+      - "📘 操作系统 · 进程同步"
+      - "⏱ 专注 2h 40m"
+      - "✅ 真题 15/15"
+    code: |
+      P(rw_queue); P(mutex);
+      if (++read_cnt == 1) P(rw_lock);
+      V(mutex); V(rw_queue); // 写者到来时阻塞后续读者，避免写饥饿
+    tags: [408日常, 操作系统]
+    reactions:
+      like: 7
+      book: 4
+
+  - id: m-20261129
+    date: "2026-11-29 23:20"
+    type: anime
+    mood: "✨ 二次元随笔"
+    location: "镇江 · 宿舍"
+    weather: "🎧 RADWIMPS - Sparkle"
+    text: "睡前翻出电脑里收藏的几张《紫罗兰永恒花园》和星空海面壁纸，柔和的光影永远是最好的情绪充电器。明天继续加油，晚安世界 🌙"
+    images:
+      - /img/photos/227.jpg
+      - /img/photos/226.jpg
+      - /img/photos/202.jpg
+    tags: [二次元, 晚安日记]
+    reactions:
+      sparkle: 15
+      heart: 11
+
+  - id: m-20261128
+    date: "2026-11-28 16:40"
+    type: code
+    mood: "💻 折腾灵感"
+    location: "Windows 11 工作台"
+    weather: "AI Agent"
+    text: "把博客全面升级到 SEKAI 2.0 宽幅等高体系，连每日动态都加入了可玩的 BFS 贪吃蛇贡献画布！把课本里的图论算法直接写进自己的个人空间，这种成就感太爽了。"
+    tags: [OpenClaw, 折腾手记, 博客进化]
+    link:
+      label: "查看 OpenClaw 实践长文"
+      url: "/2026/09/27/我的OpenClaw/"
+    reactions:
+      bolt: 11
+      heart: 8
+
+  - id: m-20261003
+    date: "2026-10-03 21:10"
+    type: life
+    mood: "🎂 生活微光"
+    location: "江苏省镇江市"
+    weather: "21 岁生日"
+    text: "本来已经习惯不过生日，今年考研搭子悄悄买来一个四寸蓝莓小蛋糕，还陪我出去散步拍照。原来幸福从来不需要多么盛大的仪式，小到只是有人记得你的生日。"
+    images:
+      - /img/photos/258.jpg
+      - /img/photos/260.jpg
+    tags: [21岁生日, 考研搭子, 生活微光]
+    link:
+      label: "阅读完整随笔：《原来，被人记得也是一种幸福》"
+      url: "/2026/10/03/原来，被人记得也是一种幸福/"
+    reactions:
+      cake: 18
+      heart: 14
+
+  - id: m-20260925
+    date: "2026-09-25 22:30"
+    type: life
+    mood: "🌙 成长随想"
+    location: "图书馆 → 操场"
+    weather: "中秋夜风"
+    text: "白天看操作系统与数据结构，傍晚去操场跑十公里，看着路灯下自己的影子。人生和马拉松一样，不能靠想象跑完 42.195 公里，只能一公里一公里地跑下去，答案会在路上慢慢清晰。"
+    tags: [中秋记, 408备考, 夜跑]
+    link:
+      label: "阅读全文：《中秋记》"
+      url: "/2026/09/25/中秋记/"
+    reactions:
+      heart: 10
+      run: 6
+
+  - id: m-20260315
+    date: "2026-03-15 10:15"
+    type: run
+    mood: "🏅 马拉松 PB"
+    location: "南京江心洲 · 滨江公园"
+    weather: "8°C · 东北风"
+    text: "2026 南京半程马拉松安全完赛，净成绩 01:27:34！全程按 4'07\"-4'09\" 配速稳住节奏，最后两公里顶住酸胀冲线。科学训练与平时每一次有氧堆积都不会骗人。"
+    metrics:
+      - "🏅 净成绩 01:27:34"
+      - "⚡ 均配 4'09\"/km"
+      - "📍 21.25 km"
+    images:
+      - /img/photos/10.jpg
+    tags: [南京半马, 马拉松PB, 科学训练]
+    reactions:
+      fire: 26
+      run: 19
