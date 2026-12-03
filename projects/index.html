@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>项目展示 | EndlessLiu</title><meta name="author" content="EndlessLiu"><meta name="copyright" content="EndlessLiu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#f6f2f8"><meta name="description" content="个人项目作品集（宽幅 3 列画布）把计算机课本原理写成代码，把代码打磨成真正可交互的系统 · 共 6 项全部 (6)🖥 课程与系统🤖 AI &amp; 工具🌐 Web &amp; 博客OS_Lab_Studio.py银行家算法处理机调度页面置换磁盘调度[SAFE] 安全序列校验通过 · 8 合 1 GUIOS-Lab-Studio · 操作系统八大实验 GUI已完成基于 Python + T">
+<meta property="og:type" content="website">
+<meta property="og:title" content="项目展示">
+<meta property="og:url" content="https://endlessliu.github.io/projects/index.html">
+<meta property="og:site_name" content="EndlessLiu">
+<meta property="og:description" content="个人项目作品集（宽幅 3 列画布）把计算机课本原理写成代码，把代码打磨成真正可交互的系统 · 共 6 项全部 (6)🖥 课程与系统🤖 AI &amp; 工具🌐 Web &amp; 博客OS_Lab_Studio.py银行家算法处理机调度页面置换磁盘调度[SAFE] 安全序列校验通过 · 8 合 1 GUIOS-Lab-Studio · 操作系统八大实验 GUI已完成基于 Python + T">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://endlessliu.github.io/img/avatar.webp">
+<meta property="article:published_time" content="2026-12-03T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-03T06:20:53.595Z">
+<meta property="article:author" content="EndlessLiu">
+<meta property="article:tag" content="Computer Science">
+<meta property="article:tag" content="GitHub">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="python">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://endlessliu.github.io/img/avatar.webp"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://endlessliu.github.io/projects/index.html"><link rel="preconnect"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#1e1221')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#f6f2f8')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '项目展示',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'page'
+}</script><link rel="stylesheet" href="/css/custom.css"><link rel="stylesheet" href="/css/music.css"><link rel="stylesheet" href="/css/vision.css"><link rel="stylesheet" href="/css/appearance.css"><link rel="stylesheet" href="/css/photo-wall.css"><link rel="stylesheet" href="/css/about.css"><link rel="stylesheet" href="/css/pet.css"><link rel="stylesheet" href="/css/dashboard.css"><link rel="stylesheet" href="/css/background.css"><link rel="stylesheet" href="/css/page-transition.css"><link rel="stylesheet" href="/css/friends.css"><link rel="stylesheet" href="/css/explore.css"><link rel="stylesheet" href="/css/command-palette.css"><link rel="stylesheet" href="/css/mascot.css"><link rel="stylesheet" href="/css/sekai-2.css"><script>
+(function () {
+  try {
+    var r = document.documentElement, ls = window.localStorage;
+
+    var h = parseInt(ls.getItem('el-accent-hue'), 10);
+    if (!isNaN(h) && h >= 0 && h <= 360) {
+      r.style.setProperty('--accent-hue', String(h));
+    } else {
+      r.style.setProperty('--accent-hue', '346');
+    }
+
+    if (ls.getItem('theme') === null) {
+      if (ls.getItem('el-theme-mode') === 'auto') {
+        var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        r.dataset.theme = mq && mq.matches ? 'dark' : 'light';
+      } else {
+        r.dataset.theme = 'light';
+      }
+    }
+  } catch (e) { /* 隐私模式 / 沙箱里 localStorage 会抛，静默退回默认外观 */ }
+})();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><script>window.EL_BG_POOL=["/img/photos/199.jpg","/img/photos/200.jpg","/img/photos/201.jpg","/img/photos/202.jpg","/img/photos/203.jpg","/img/photos/204.jpg","/img/photos/205.jpg","/img/photos/206.jpg","/img/photos/207.jpg","/img/photos/208.jpg","/img/photos/209.jpg","/img/photos/210.jpg","/img/photos/211.jpg","/img/photos/212.jpg","/img/photos/213.jpg","/img/photos/214.jpg","/img/photos/215.jpg","/img/photos/216.jpg","/img/photos/217.jpg","/img/photos/218.jpg","/img/photos/219.jpg","/img/photos/220.jpg","/img/photos/221.jpg","/img/photos/222.jpg","/img/photos/223.jpg","/img/photos/224.jpg","/img/photos/225.jpg","/img/photos/226.jpg","/img/photos/227.jpg","/img/photos/228.jpg"];</script></head><body class="is-sekai-wide"><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (true) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background-image: url(/img/hyxhn.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">11</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">32</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/moments/"><i class="fa-fw fas fa-heart"></i><span> 动态</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-user"></i><span> 我的</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/life/"><i class="fa-fw fas fa-running"></i><span> 生活奔跑</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-id-card"></i><span> 关于我</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-compass"></i><span> 探索</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/projects/"><i class="fa-fw fas fa-code"></i><span> 项目展示</span></a></li><li><a class="site-page child" href="/status/"><i class="fa-fw fas fa-chart-pie"></i><span> 实时状态</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-link"></i><span> 连接</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/friends/"><i class="fa-fw fas fa-user-friends"></i><span> 友链</span></a></li><li><a class="site-page child" href="/guestbook/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></li><li><a class="site-page child" href="/portal/"><i class="fa-fw fas fa-door-open"></i><span> 入口门户</span></a></li></ul></div></div></div></div><div class="page" id="body-wrap"><header class="not-home-page fixed" id="page-header" style="background-image: url(/img/photos/226.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">EndlessLiu</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/moments/"><i class="fa-fw fas fa-heart"></i><span> 动态</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-user"></i><span> 我的</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/life/"><i class="fa-fw fas fa-running"></i><span> 生活奔跑</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-id-card"></i><span> 关于我</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-compass"></i><span> 探索</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/projects/"><i class="fa-fw fas fa-code"></i><span> 项目展示</span></a></li><li><a class="site-page child" href="/status/"><i class="fa-fw fas fa-chart-pie"></i><span> 实时状态</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-link"></i><span> 连接</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/friends/"><i class="fa-fw fas fa-user-friends"></i><span> 友链</span></a></li><li><a class="site-page child" href="/guestbook/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></li><li><a class="site-page child" href="/portal/"><i class="fa-fw fas fa-door-open"></i><span> 入口门户</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="page-site-info"><h1 id="site-title">项目展示</h1></div><svg class="sekai-hero-waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--sk-page-bg)" fill-opacity="0.32" d="M0,46 C260,82 480,14 760,48 C1040,82 1240,22 1440,42 L1440,90 L0,90 Z"/><path fill="var(--sk-page-bg)" fill-opacity="0.58" d="M0,56 C220,24 520,84 820,52 C1100,22 1280,68 1440,54 L1440,90 L0,90 Z"/><path fill="var(--sk-page-bg)" fill-opacity="1" d="M0,66 C320,38 620,86 960,58 C1190,39 1340,68 1440,60 L1440,90 L0,90 Z"/></svg></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="container" id="article-container"><div class="sekai-projects-page" data-sekai-wide="1"><div class="sk-card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;"><div><div class="sekai-heading" style="font-size:20px !important;margin-bottom:4px !important;">个人项目作品集（宽幅 3 列画布）</div><div style="font-size:13px;color:var(--sk-text-mute);padding-left:13px;">把计算机课本原理写成代码，把代码打磨成真正可交互的系统 · 共 6 项</div></div><div id="sk-proj-filters" style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="sekai-cat-pill is-active" data-pcat="all" style="cursor:pointer;">全部 (6)</button><button type="button" class="sekai-cat-pill" data-pcat="system" style="cursor:pointer;">🖥 课程与系统</button><button type="button" class="sekai-cat-pill" data-pcat="ai" style="cursor:pointer;">🤖 AI &amp; 工具</button><button type="button" class="sekai-cat-pill" data-pcat="web" style="cursor:pointer;">🌐 Web &amp; 博客</button></div></div><div class="sk-proj-grid" id="sk-proj-grid"><article class="sk-proj-card" data-proj-cat="system"><div class="sk-proj-preview"><div class="sk-proj-win"><div style="font-family:monospace;color:var(--sk-text-mute);">OS_Lab_Studio.py</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0;"><span style="background:var(--sk-primary-soft);color:var(--sk-primary-text);padding:4px 6px;border-radius:6px;font-weight:700;text-align:center;">银行家算法</span><span style="background:var(--sk-code-soft);color:#4a4fd6;padding:4px 6px;border-radius:6px;font-weight:700;text-align:center;">处理机调度</span><span style="background:var(--sk-run-soft);color:#0f8a62;padding:4px 6px;border-radius:6px;font-weight:700;text-align:center;">页面置换</span><span style="background:var(--sk-amber-soft);color:#b86e00;padding:4px 6px;border-radius:6px;font-weight:700;text-align:center;">磁盘调度</span></div><div style="font-family:monospace;font-size:10px;color:var(--sk-text-sub);">[SAFE] 安全序列校验通过 · 8 合 1 GUI</div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">OS-Lab-Studio · 操作系统八大实验 GUI</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-run-soft);color:#0f8a62;">已完成</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">基于 Python + Tkinter 将银行家算法、处理机调度、读者-写者、动态分区、页面置换、文件系统、磁盘调度与桔子-苹果同步整合为可交互可视化桌面系统。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Python</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Tkinter</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Threading</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">OS</span></div><div class="sk-proj-actions"><a class="sk-btn-main is-solid" href="/2026/06/01/操作系统课程设计：把八个经典实验做成一个可交互的-GUI-整合系统/">↗ 查看项目复盘</a><a class="sk-btn-main" href="https://github.com/EndlessLiu" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article><article class="sk-proj-card" data-proj-cat="system"><div class="sk-proj-preview"><div class="sk-proj-win"><div style="font-family:monospace;color:var(--sk-text-mute);">DineFlow · MySQL Console</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;"><div style="background:var(--sk-card-sub);padding:6px;border-radius:7px;"><b>桌台 #A04</b><br>菜品 5 份 · ¥168</div><div style="background:var(--sk-run-soft);color:#0f8a62;padding:6px;border-radius:7px;font-weight:700;">触发器已校验<br>COMMIT ✓</div></div><div style="font-size:10px;color:var(--sk-text-mute);">E-R 建模 · 3NF 规范化 · 存储过程</div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">DineFlow · 餐厅点菜管理系统</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-run-soft);color:#0f8a62;">已完成</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">数据库原理完整课程设计：覆盖需求分析、E-R 建模、3NF 规范化、视图/触发器/存储过程编写，以及桌面端实时桌台点单、后厨流转与营收统计界面。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">SQL</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">MySQL</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Python GUI</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">E-R Design</span></div><div class="sk-proj-actions"><a class="sk-btn-main is-solid" href="/2026/06/01/餐厅点菜管理系统：从数据库设计到-GUI-实现的完整课程设计记录/">↗ 查看架构文档</a><a class="sk-btn-main" href="https://github.com/EndlessLiu" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article><article class="sk-proj-card" data-proj-cat="ai"><div class="sk-proj-preview"><div class="sk-proj-win"><div style="font-family:monospace;color:var(--sk-text-mute);">OpenClaw Gateway :18789</div><div style="font-family:monospace;font-size:10.5px;line-height:1.55;"><b style="color:var(--sk-primary-text);">agent&gt;</b> 归档本周 OS 错题<br><span style="color:#0f8a62;">✓</span> read_notes(14 files)<br><span style="color:#4a4fd6;">✓</span> export_markdown ✓</div><div style="font-size:10px;color:var(--sk-primary-text);font-weight:700;">Claude + DeepSeek Multi-Model</div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">OpenClaw Personal Agent Hub</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-primary-soft);color:var(--sk-primary-text);">进行中</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">面向个人学习与博客维护的自托管 AI Agent 工作台：封装本地文件处理、408 错题结构化归档、Hexo 巡检与跑步日志同步等自定义技能。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">OpenClaw</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Claude</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">DeepSeek</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Node.js</span></div><div class="sk-proj-actions"><a class="sk-btn-main is-solid" href="/2026/09/27/我的OpenClaw/">↗ 阅读实践笔记</a><a class="sk-btn-main" href="https://github.com/EndlessLiu" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article><article class="sk-proj-card" data-proj-cat="web"><div class="sk-proj-preview"><div class="sk-proj-win" style="padding:0;overflow:hidden;"><img src="/img/hyxhn.jpg" alt="Blog 2.0" style="width:100%;height:78px;object-fit:cover;object-position:center 28%;" loading='lazy'><div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center;"><b>EndlessLiu · SEKAI 2.0</b><span style="padding:1px 7px;border-radius:99px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-weight:700;">LIVE</span></div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">EndlessLiu&#39;s SEKAI · 博客 2.0 视觉体系</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-run-soft);color:#0f8a62;">运行中</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">参考 Nekro&#39;s SEKAI 设计体系重构个人数字空间：融合动态色相系统、2 栏等高零留白架构、可玩贪吃蛇每日动态画布、264 张宽幅照片墙与实时状态看板。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Hexo</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Butterfly</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Canvas BFS</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">CSS Grid</span></div><div class="sk-proj-actions"><a class="sk-btn-main is-solid" href="/2026/09/25/我的第一篇技术博客/">↗ 查看建站成长记</a><a class="sk-btn-main" href="https://github.com/EndlessLiu/EndlessLiu.github.io" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article><article class="sk-proj-card" data-proj-cat="ai"><div class="sk-proj-preview"><div class="sk-proj-win"><div style="display:flex;justify-content:space-between;"><b style="color:#0f8a62;">HALF MARATHON PB</b><b style="font-family:monospace;">01:27:34</b></div><div style="display:flex;align-items:flex-end;gap:5px;height:48px;"><span style="flex:1;height:55%;background:var(--sk-primary-soft);border-radius:4px;"></span><span style="flex:1;height:75%;background:var(--sk-primary-mid);border-radius:4px;"></span><span style="flex:1;height:90%;background:var(--sk-primary);border-radius:4px;"></span><span style="flex:1;height:82%;background:#10b981;border-radius:4px;"></span><span style="flex:1;height:96%;background:#10b981;border-radius:4px;"></span></div><div style="font-size:10px;color:var(--sk-text-mute);">COROS 均配 4'07"/km · 620/1000 km</div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">PacePulse · 马拉松配速与跑量分析</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-code-soft);color:#4a4fd6;">规划中</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">针对个人 COROS 训练数据打造的轻量可视化分析工具，支持解析分段配速、心率区间分布、月度跑量负荷与半马/全马完赛时间预测。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Python</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Canvas</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Running</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">COROS</span></div><div class="sk-proj-actions"><a class="sk-btn-main" href="/life/">↗ 查看跑步记录</a><a class="sk-btn-main" href="https://github.com/EndlessLiu" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article><article class="sk-proj-card" data-proj-cat="web"><div class="sk-proj-preview"><div class="sk-proj-win"><b style="color:#4a4fd6;">408 四科核心知识库</b><div style="display:flex;flex-direction:column;gap:5px;"><div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:68%;"></div></div><div class="sekai-bar-track"><div class="sekai-bar-fill" style="width:55%;"></div></div><div class="sekai-bar-track"><div class="sekai-bar-fill is-run" style="width:32%;"></div></div></div><div style="font-size:10px;color:var(--sk-text-mute);">数据结构 · OS · 计组 · 计网</div></div></div><div class="sk-proj-body"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;"><h3 style="margin:0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--sk-text);">CS-408-Notes · 考研核心考点知识库</h3><span style="padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:var(--sk-primary-soft);color:var(--sk-primary-text);">进行中</span></div><p style="margin:0 0 12px;font-size:12.8px;line-height:1.65;color:var(--sk-text-sub);flex:1;">以 Markdown + 可运行代码片段系统梳理 408 四大专业课高频重难点（红黑树、虚拟内存与快表、流水线冲突、TCP 拥塞控制），附每日错题复盘。</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px;"><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">C/C++</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">408</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">OS</span><span style="padding:2px 8px;border-radius:6px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11px;font-weight:700;font-family:monospace;">Network</span></div><div class="sk-proj-actions"><a class="sk-btn-main" href="/categories/技术/">↗ 浏览技术文章</a><a class="sk-btn-main" href="https://github.com/EndlessLiu" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a></div></div></article></div></div>
+</div></div></main><footer id="footer"><div class="sekai-bento-footer"><div class="sekai-bf-grid"><div><div style="display:flex;align-items:center;gap:11px;margin-bottom:10px;"><img src="/img/avatar.webp" alt="EndlessLiu" style="width:42px;height:42px;border-radius:12px;border:2px solid var(--sk-primary-soft);object-fit:cover;" loading='lazy'><div><div style="font-size:15.5px;font-weight:900;">EndlessLiu · Code &amp; Life</div><div style="font-size:11.5px;color:var(--sk-primary-text);font-weight:700;">阅己 · 越己 · 悦己</div></div></div><p style="font-size:12.5px;color:var(--sk-text-sub);line-height:1.68;margin:0 0 8px;">记录 CS 本科学习、408 考研攻坚、AI Agent 实践、马拉松奔跑与日常微光。</p><div style="font-size:11.5px;color:var(--sk-text-mute);">📍 江苏省镇江市 · 已平稳运行 <b id="sekai-uptime" style="color:var(--sk-primary-text);">72 天</b></div></div><div><div class="sekai-heading">站内快速导航</div><div class="sekai-bf-nav"><a href="/">› 博客主页</a><a href="/moments/">› 每日动态 <b>NEW</b></a><a href="/archives/">› 文章归档</a><a href="/projects/">› 项目作品集</a><a href="/photos/">› 照片墙画廊</a><a href="/life/">› 生活与奔跑</a><a href="/about/">› 关于 EndlessLiu</a><a href="/status/">› 实时状态看板</a><a href="/friends/">› 友链与邻里</a><a href="/portal/">› 入口门户页</a></div></div><div><div class="sekai-heading">最新日常动态</div><a class="sekai-bf-moment" href="/moments/"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sk-text-mute);margin-bottom:2px;"><b style="color:#0f8a62;">🏃 夜跑打卡</b><span>12-03 20:42</span></div>晚自习从图书馆出来有点头晕，换上跑鞋下操场慢摇 10 公里。跑到第 6 公里整个人突然通...</a><a class="sekai-bf-moment" href="/moments/"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sk-text-mute);margin-bottom:2px;"><b style="color:var(--sk-primary-text);">🍜 干饭日常</b><span>12-02 11:48</span></div>拍黄瓜 + 炸鸡块 + 辣炒年糕 + 免费汤，一共 9.70 元！大学食堂真的是 408...</a></div><div><div class="sekai-heading">2026 双维进度与快捷</div><div style="background:var(--sk-card-sub);border:1px solid var(--sk-card-border);border-radius:12px;padding:11px 13px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;"><span>年度跑量 620/1000 km</span><b style="color:#0f8a62;">62%</b></div><div class="sekai-bar-track" style="margin-bottom:8px;"><div class="sekai-bar-fill is-run" style="width:62%;"></div></div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;"><span>408 考研一轮</span><b style="color:#4c51cf;">42%</b></div><div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:42%;"></div></div></div><div style="display:flex;gap:8px;"><a class="sk-btn-main" href="/portal/" style="flex:1;height:32px;">🚪 入口门户</a><a class="sk-btn-main" href="#top" id="sekai-backtop" style="flex:1;height:32px;">↑ 回到顶部</a></div></div></div><div class="sekai-bf-bottom"><div>© 2026 <b>EndlessLiu · Code &amp; Life</b> · endlessliu.github.io · Inspired by <b>Nekro's SEKAI</b></div><div style="display:flex;gap:7px;flex-wrap:wrap;"><span class="sekai-bf-badge">CC BY-NC-SA 4.0</span><span class="sekai-bf-badge">半马 PB 1:27:34</span><span class="sekai-bf-badge">Hexo + SEKAI 2.0</span></div></div></div><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By EndlessLiu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script src="/js/site-fx.js"></script><script src="/js/music.js"></script><script src="/js/vision.js"></script><script src="/js/appearance.js"></script><script src="/js/photo-wall.js"></script><script src="/js/pet.js"></script><script src="/js/about.js"></script><script src="/js/background.js"></script><script src="/js/page-transition.js"></script><script src="/js/friends.js"></script><script src="/js/command-palette.js"></script><script src="/js/sekai-core.js"></script><script src="/js/sekai-snake.js"></script><script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      false
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
