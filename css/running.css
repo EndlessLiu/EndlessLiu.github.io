@@ -1,0 +1,795 @@
+/* ==========================================================================
+   EndlessLiu · 独立跑步数据页样式（COROS 中国区 · 适配 SEKAI 2.0 令牌与暗黑模式）
+   ========================================================================== */
+
+.sekai-running-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sekai-running-page .is-hidden {
+  display: none !important;
+}
+
+/* ---------- 1. Hero 横幅 ---------- */
+.sk-run-hero {
+  background: linear-gradient(125deg, hsl(var(--accent-hue), 64%, 56%), #10b981 62%, #0d9488);
+  border-radius: var(--sk-radius, 16px);
+  padding: 24px 26px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: var(--sk-card-shadow);
+}
+
+.sk-run-hero__left {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.sk-run-hero__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sk-run-provider {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.sk-run-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.sk-run-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde047;
+  flex-shrink: 0;
+}
+
+.sk-run-status.is-synced .sk-run-dot {
+  background: #4ade80;
+}
+
+.sk-run-hero__title {
+  margin: 0 !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.sk-run-hero__sub {
+  margin: 6px 0 14px !important;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.sk-run-hero__links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-run-hero__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.sk-run-hero__btn:hover {
+  background: rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+}
+
+.sk-run-hero__right {
+  flex: 0 1 280px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.sk-run-hero__big {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-hero__big small {
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.sk-run-hero__target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  opacity: 0.94;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-hero__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.sk-run-hero__bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fef08a, #ffffff);
+  transition: width 0.35s ease;
+}
+
+/* ---------- 2. 核心 KPI 4 列 ---------- */
+.sk-run-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sk-run-kpi {
+  padding: 16px 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sk-run-kpi__lbl {
+  font-size: 12px;
+  color: var(--sk-text-mute);
+  font-weight: 600;
+}
+
+.sk-run-kpi__val {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--sk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-kpi__val small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sk-text-mute);
+}
+
+.sk-run-kpi__val.is-run { color: var(--sk-run); }
+.sk-run-kpi__val.is-primary { color: var(--sk-primary-text); }
+.sk-run-kpi__val.is-code { color: var(--sk-code); }
+
+.sk-run-kpi__sub {
+  font-size: 11.5px;
+  color: var(--sk-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 3. 月度柱状图 + EvoLab 双栏 ---------- */
+.sk-run-viz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.sk-run-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sk-run-card-sub {
+  font-size: 12px;
+  color: var(--sk-text-mute);
+}
+
+.sk-run-chart-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sk-run-select,
+.sk-run-input {
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-card-sub);
+  color: var(--sk-text);
+  font-size: 12.5px;
+  padding: 0 11px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sk-run-select:focus,
+.sk-run-input:focus {
+  border-color: var(--sk-primary);
+  box-shadow: 0 0 0 3px var(--sk-primary-soft);
+}
+
+.sk-run-pill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-primary-border);
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sk-run-mchart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  margin-top: 18px;
+  padding-top: 6px;
+}
+
+.sk-run-mbar {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: inherit;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.sk-run-mbar:hover {
+  background: var(--sk-card-sub);
+}
+
+.sk-run-mbar.is-selected {
+  background: var(--sk-primary-soft);
+  border-color: var(--sk-primary-border);
+}
+
+.sk-run-mbar__val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sk-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-mbar__track {
+  width: 100%;
+  max-width: 28px;
+  height: 118px;
+  border-radius: 8px;
+  background: var(--sk-card-sub);
+  border: 1px solid var(--sk-divider);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.sk-run-mbar__fill {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--sk-primary), hsla(var(--accent-hue), 72%, 74%, 0.72));
+  transition: height 0.28s ease;
+}
+
+.sk-run-mbar.is-peak .sk-run-mbar__fill {
+  background: linear-gradient(180deg, #10b981, #34d399);
+}
+
+.sk-run-mbar.is-empty .sk-run-mbar__fill {
+  background: var(--sk-divider);
+}
+
+.sk-run-mbar__lbl {
+  font-size: 11px;
+  color: var(--sk-text-mute);
+  white-space: nowrap;
+}
+
+/* EvoLab 卡片 */
+.sk-run-evo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sk-run-evo-item {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--sk-card-sub);
+  border: 1px solid var(--sk-divider);
+}
+
+.sk-run-evo-item__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sk-run-evo-item__lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-text);
+}
+
+.sk-run-evo-item__hint {
+  font-size: 10.5px;
+  color: var(--sk-text-mute);
+}
+
+.sk-run-evo-item__val {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--sk-primary-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-evo-item__val small {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sk-text-mute);
+}
+
+/* ---------- 4. PB 殿堂 ---------- */
+.sk-run-pb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sk-run-pb {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sk-card-sub);
+  border: 1px solid var(--sk-divider);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.sk-run-pb.is-set {
+  border-color: var(--sk-primary-border);
+  background: linear-gradient(145deg, var(--sk-card-sub), var(--sk-run-soft));
+}
+
+.sk-run-pb:hover {
+  transform: translateY(-2px);
+}
+
+.sk-run-pb__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sk-run-pb__dist {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--sk-text);
+}
+
+.sk-run-pb__pace {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sk-run);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-pb__time {
+  margin: 6px 0 4px;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--sk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-pb__meta {
+  font-size: 11.5px;
+  color: var(--sk-text-mute);
+}
+
+/* ---------- 5. 活动筛选 + 表格 / 卡片 ---------- */
+.sk-run-log-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sk-run-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 1 1 360px;
+}
+
+.sk-run-type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.sk-run-type-pills .sekai-cat-pill {
+  cursor: pointer;
+}
+
+.sk-run-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.sk-run-input {
+  width: 220px;
+  max-width: 100%;
+}
+
+.sk-run-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--sk-divider);
+}
+
+.sk-run-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 0 !important;
+}
+
+.sk-run-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sk-text-mute);
+  background: var(--sk-card-sub);
+  border-bottom: 1px solid var(--sk-divider);
+  white-space: nowrap;
+}
+
+.sk-run-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--sk-divider);
+  color: var(--sk-text);
+  vertical-align: middle;
+}
+
+.sk-run-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sk-run-table tbody tr:hover {
+  background: var(--sk-card-sub);
+}
+
+.sk-run-table .is-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sk-run-table .is-strong {
+  font-weight: 800;
+  color: var(--sk-text);
+}
+
+.sk-run-table .is-pace {
+  font-weight: 800;
+  color: var(--sk-run);
+}
+
+.sk-run-subtime {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--sk-text-mute);
+}
+
+.sk-run-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+}
+
+.sk-run-title {
+  font-weight: 700;
+  color: var(--sk-text);
+}
+
+.sk-run-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--sk-run-soft);
+  color: #0f8a62;
+}
+
+html[data-theme="dark"] .sk-run-tag {
+  color: #6ee7b7;
+}
+
+.sk-run-tag.is-track {
+  background: var(--sk-code-soft);
+  color: #4f46e5;
+}
+
+html[data-theme="dark"] .sk-run-tag.is-track {
+  color: #a5b4fc;
+}
+
+.sk-run-tag.is-trail {
+  background: var(--sk-amber-soft);
+  color: #b45309;
+}
+
+html[data-theme="dark"] .sk-run-tag.is-trail {
+  color: #fcd34d;
+}
+
+.sk-run-tag.is-race {
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text);
+}
+
+/* 移动端卡片视图（默认隐藏，<= 768px 显示） */
+.sk-run-mcards {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sk-run-mcard {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--sk-card-sub);
+  border: 1px solid var(--sk-divider);
+}
+
+.sk-run-mcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sk-run-mcard__date {
+  font-size: 11.5px;
+  color: var(--sk-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-run-mcard__title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--sk-text);
+  margin-bottom: 10px;
+}
+
+.sk-run-mcard__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sk-run-mcard__grid > div {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sk-run-mcard__grid span {
+  font-size: 10.5px;
+  color: var(--sk-text-mute);
+}
+
+.sk-run-mcard__grid b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--sk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 空状态引导卡 */
+.sk-run-empty {
+  padding: 26px 22px;
+  border-radius: 14px;
+  background: var(--sk-card-sub);
+  border: 1px dashed var(--sk-primary-border);
+  text-align: left;
+}
+
+.sk-run-empty__icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.sk-run-empty__title {
+  margin: 0 0 6px !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  color: var(--sk-text) !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.sk-run-empty__desc {
+  margin: 0 0 12px !important;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sk-text-sub);
+}
+
+.sk-run-empty__steps {
+  margin: 0 !important;
+  padding-left: 20px !important;
+  font-size: 12.8px;
+  line-height: 1.8;
+  color: var(--sk-text-sub);
+}
+
+.sk-run-empty__steps code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text);
+  font-size: 12px;
+}
+
+.sk-run-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.sk-run-pill-btn.is-ghost {
+  background: var(--sk-card-sub);
+  border-color: var(--sk-divider);
+  color: var(--sk-text-sub);
+}
+
+.sk-run-pill-btn:hover {
+  filter: brightness(0.97);
+}
+
+/* ---------- 6. 响应式断点 ---------- */
+@media (max-width: 1080px) {
+  .sk-run-viz-grid {
+    grid-template-columns: 1fr;
+  }
+  .sk-run-kpis,
+  .sk-run-pb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .sk-run-hero {
+    padding: 18px 16px;
+  }
+  .sk-run-hero__title {
+    font-size: 20px !important;
+  }
+  .sk-run-hero__right {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .sk-run-mchart {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+  .sk-run-mbar__track {
+    height: 76px;
+  }
+  .sk-run-filters {
+    align-items: stretch;
+  }
+  .sk-run-type-pills,
+  .sk-run-search-row {
+    justify-content: flex-start;
+  }
+  .sk-run-input {
+    flex: 1 1 180px;
+    width: auto;
+  }
+  .sk-run-table-wrap {
+    display: none !important;
+  }
+  .sk-run-mcards {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .sk-run-kpis,
+  .sk-run-pb-grid,
+  .sk-run-evo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-run-hero__btn,
+  .sk-run-hero__bar-fill,
+  .sk-run-mbar__fill,
+  .sk-run-pb {
+    transition: none !important;
+  }
+}
