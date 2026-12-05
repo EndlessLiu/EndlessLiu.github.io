@@ -448,6 +448,25 @@ html[data-theme="dark"] #page-header::before {
   justify-content: space-between;
 }
 
+/* 归档 / 分类 / 标签页精简左侧栏冗余重复卡片，彻底消灭右侧主区下方大片空白 */
+#content-inner:has(#archive) #aside-content .card-recent-post,
+#content-inner:has(#archive) #aside-content .card-tags,
+#content-inner:has(#archive) #aside-content .card-archives,
+#content-inner:has(#category) #aside-content .card-recent-post,
+#content-inner:has(#category) #aside-content .card-tags,
+#content-inner:has(#tag) #aside-content .card-recent-post,
+#content-inner:has(#tag) #aside-content .card-archives {
+  display: none !important;
+}
+
+#content-inner:has(#archive) #archive,
+#content-inner:has(#category) #category,
+#content-inner:has(#tag) #tag {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
 /* 标志性左竖线标题 */
 #aside-content .item-headline,
 .sekai-heading {
@@ -1073,14 +1092,20 @@ body.is-sekai-wide #page {
   box-shadow: var(--sk-card-shadow);
 }
 
+/* 真双列瀑布流（彻底消灭动态页 / 生活奔跑页高矮卡片之间的空白空洞） */
 .sk-moments-masonry {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
+  display: block;
+  column-count: 2;
+  column-gap: 16px;
 }
 
 .sk-moment-card {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 16px 0;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
   background: var(--sk-card-bg);
   border: 1px solid var(--sk-card-border);
   border-radius: var(--sk-radius);
@@ -1317,7 +1342,7 @@ body.is-sekai-wide #page {
     position: static !important;
   }
   .sk-moments-masonry {
-    grid-template-columns: 1fr;
+    column-count: 1;
   }
 }
 

@@ -25,48 +25,60 @@
    ========================================================================== */
 
 /* ==========================================================================
-   1. 迷你卡片 —— 底部居中横向控制栏
+   1. 顶栏灵动岛融合态（方案一 · Navbar Dynamic Island）
    --------------------------------------------------------------------------
-   位置说明：Live2D 看板娘已下架，控制栏固定在整个屏幕底部正中央，
-   不再悬浮在文章内容区域、也不占右下角。
-   用 left:0 / right:0 / margin:0 auto 居中（不碰 transform，保留 hover 上浮），
-   右下角是自建的返回顶部 .el-to-top，控制栏居中也天然不会和它重叠。
+   - 桌面端直接挂载为 #nav 内部成员，精准嵌在右侧工具组（#el-dock-btn）左侧，
+     既 100% 解放屏幕底部视野，又绝不遮挡主题/色相/设置按钮；
+   - 完整播放面板与 Audio 保留在 document.body，PJAX 切页不断音；
+   - 窄屏 / 移动端（≤960px）自动切入 #nav 弹性布局流，缩成黑胶+播放迷你胶囊。
    ========================================================================== */
 
 .el-music-mini {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 28px;
-  margin: 0 auto;
-  z-index: 90;
+  top: 22px;
+  right: max(calc((100vw - 1360px) / 2 + 150px), 160px);
+  left: auto;
+  bottom: auto;
+  margin: 0;
+  z-index: 95;
 
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  width: 460px;
-  /* 居中时右侧留足返回顶部按钮（right:24px + 46px 宽）的空间，避免靠拢 */
-  max-width: calc(100vw - 150px);
-  height: 68px;
-  padding: 10px 18px 10px 9px;
+  gap: 6px;
+  width: auto;
+  min-width: 136px;
+  max-width: 172px;
+  height: 36px;
+  padding: 3px 7px 3px 4px;
   box-sizing: border-box;
+  cursor: pointer;
 
-  border: 1px solid var(--el-glass-border);
-  border-radius: 20px;
-  background: var(--el-glass-bg-strong);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  /* 阴影 + 上沿内发光（液态玻璃的"厚度"） */
-  box-shadow: var(--el-shadow-3), inset 0 1px 0 var(--el-liquid-inset);
+  border: 1px solid hsla(var(--accent-hue), 68%, 70%, 0.34);
+  border-radius: 999px;
+  background: hsla(var(--accent-hue), 52%, 58%, 0.14);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 4px 16px hsla(var(--accent-hue), 45%, 20%, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 
   user-select: none;
   -webkit-user-select: none;
 
-  transition: transform 0.4s var(--el-ease), box-shadow 0.4s var(--el-ease),
-    border-color 0.4s var(--el-ease), opacity 0.35s var(--el-ease);
+  transition: transform 0.28s var(--el-ease), box-shadow 0.28s var(--el-ease),
+    border-color 0.28s var(--el-ease), background 0.28s var(--el-ease), opacity 0.28s var(--el-ease);
 }
 
-/* 镜面高光（左上到右下的液态玻璃 sheen） */
+/* 挂载在 #nav 内时：紧贴 #el-dock-btn（right + 5.5rem, 宽 34px）左侧，留 10px 呼吸距 */
+#nav #el-music-toggle.el-music-mini {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--el-nav-cap-in, 1.5rem) + 8.3rem);
+  left: auto;
+  margin: auto 0;
+  z-index: 4;
+}
+
 .el-music-mini::before {
   content: '';
   position: absolute;
@@ -74,34 +86,26 @@
   z-index: 0;
   border-radius: inherit;
   background: var(--el-liquid-sheen);
-  opacity: 0.55;
+  opacity: 0.32;
   pointer-events: none;
 }
 
-/* 顶部一条细渐变描边，二次元科技感的点睛之笔 */
 .el-music-mini::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 12%;
-  right: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--el-sakura-deep), transparent);
-  opacity: 0.55;
-  pointer-events: none;
+  display: none;
 }
 
-/* 内容压在镜面高光之上 */
 .el-music-mini > * {
   position: relative;
   z-index: 1;
 }
 
-.el-music-mini:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--el-shadow-3), var(--el-shadow-glow),
-    inset 0 1px 0 var(--el-liquid-edge);
+.el-music-mini:hover,
+body.el-music-open .el-music-mini {
+  transform: translateY(-1px);
+  border-color: hsla(var(--accent-hue), 76%, 76%, 0.68);
+  background: hsla(var(--accent-hue), 58%, 62%, 0.24);
+  box-shadow: 0 6px 20px hsla(var(--accent-hue), 64%, 56%, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 /* 全局拖动态（展开面板拖动时）：光标变抓紧 + 禁用文本选中 */
@@ -111,14 +115,13 @@ body.el-music-dragging {
   -webkit-user-select: none;
 }
 
-/* ---- 封面唱片 ---- */
+/* ---- 封面唱片（灵动岛 28px 精致黑胶） ---- */
 .el-music-mini__disc {
   position: relative;
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  /* 渐变描边环：与全站统一星雾饱和度曲线 */
   background: conic-gradient(
     from 0deg,
     hsl(var(--accent-hue), 64%, 76%),
@@ -127,8 +130,7 @@ body.el-music-dragging {
     hsl(calc(var(--accent-hue) - 104), 52%, 70%),
     hsl(var(--accent-hue), 64%, 76%)
   );
-  box-shadow: 0 4px 14px hsla(calc(var(--accent-hue) - 34), 60%, 72%, 0.36);
-  /* 播放时缓缓自转，像转动的唱片 */
+  box-shadow: 0 2px 10px hsla(calc(var(--accent-hue) - 34), 60%, 72%, 0.38);
   animation: el-disc-spin 8s linear infinite;
   animation-play-state: paused;
 }
@@ -137,13 +139,12 @@ body.el-music-dragging {
   animation-play-state: running;
 }
 
-/* 播放态：一圈淡紫柔光，让「正在播放」一眼可辨 */
 .el-music-mini.is-playing {
-  box-shadow: var(--el-shadow-3), 0 0 36px hsla(276, 60%, 80%, 0.38),
-    inset 0 1px 0 var(--el-liquid-inset);
+  border-color: hsla(var(--accent-hue), 74%, 74%, 0.56);
+  box-shadow: 0 4px 18px hsla(var(--accent-hue), 68%, 66%, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* 加载中快速转，暗示"正在准备" */
 .el-music-mini.is-loading .el-music-mini__disc {
   animation-play-state: running;
   animation-duration: 1.6s;
@@ -151,7 +152,7 @@ body.el-music-dragging {
 
 .el-music-mini__disc-inner {
   position: absolute;
-  inset: 3px;
+  inset: 2px;
   border-radius: 50%;
   overflow: hidden;
   background: var(--el-grad-main);
@@ -177,6 +178,7 @@ body.el-music-dragging {
   display: grid;
   place-items: center;
   color: #fff;
+  transform: scale(0.68);
   transition: opacity 0.35s var(--el-ease);
 }
 
@@ -184,27 +186,26 @@ body.el-music-dragging {
   opacity: 0;
 }
 
-/* 中心轴孔 */
 .el-music-mini__cap {
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: 2;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
   border-radius: 50%;
   background: var(--el-glass-bg-strong);
-  box-shadow: inset 0 1px 0 var(--el-liquid-inset), 0 1px 3px rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 0 var(--el-liquid-inset), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-/* ---- 信息区（歌名 / 均衡器 / 歌手 / 进度） ---- */
+/* ---- 灵动岛信息区（仅留歌名 + 跳动声波，歌手与进度条收进展开浮岛） ---- */
 .el-music-mini__body {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: center;
 }
 
 .el-music-mini__title {
@@ -216,31 +217,28 @@ body.el-music-dragging {
 .el-music-mini__title-text {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--el-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.el-music-mini__artist {
+  max-width: 72px;
   font-size: 11.5px;
-  color: var(--el-text-mute);
+  font-weight: 700;
+  color: var(--sk-text, var(--el-text));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 播放态均衡器：5 柱星雾律动频谱 */
+.el-music-mini__artist,
+.el-music-mini__bar-row {
+  display: none;
+}
+
 .el-music-mini__eq {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: flex-end;
-  gap: 2.5px;
-  height: 14px;
-  margin-left: 6px;
-  opacity: 0.5;
+  gap: 2px;
+  height: 11px;
+  margin-left: 5px;
+  opacity: 0.45;
   transition: opacity 0.3s var(--el-ease);
 }
 
@@ -338,13 +336,18 @@ body.el-music-dragging {
   outline-offset: 1px;
 }
 
-/* 播放 / 暂停主键 */
+/* 播放 / 暂停主键（灵动岛紧凑 26px 圆形键） */
 .el-music-mini__play {
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   background: var(--el-grad-main);
   color: #fff;
-  box-shadow: 0 6px 16px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.4);
+  box-shadow: 0 3px 10px hsla(calc(var(--accent-hue) - 37), 60%, 72%, 0.4);
+}
+
+.el-music-mini__play svg {
+  width: 13px;
+  height: 13px;
 }
 
 .el-music-mini__play:hover {
@@ -384,10 +387,10 @@ body.el-music-dragging {
   color: var(--el-sakura-deep);
 }
 
-/* 上一首 / 下一首：横向控制栏够宽，桌面端常驻显示 */
+/* 灵动岛态仅保留播放键与展开键，上/下一首收进下拉浮岛面板 */
 .el-music-mini__prev,
 .el-music-mini__next {
-  display: flex;
+  display: none;
 }
 
 /* 加载中：播放键呼吸提示 */
@@ -418,35 +421,36 @@ body.el-music-dragging {
 }
 
 /* ==========================================================================
-   2. 展开面板
+   2. 顶栏下挂毛玻璃展开浮岛面板（向下丝滑展开，完全不占屏幕底部）
    ========================================================================== */
 
 .el-music-panel {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 110px; /* 控制栏顶约 96px，这里留 14px 间距再起面板 */
-  margin: 0 auto;
-  z-index: 91;
+  top: 78px;
+  right: max(calc((100vw - 1360px) / 2 + 18px), 20px);
+  left: auto;
+  bottom: auto;
+  margin: 0;
+  z-index: 96;
 
-  width: 360px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 140px);
+  width: 356px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 104px);
   overflow: hidden;
 
-  border: 1px solid var(--el-glass-border);
+  border: 1px solid hsla(var(--accent-hue), 68%, 72%, 0.38);
   border-radius: var(--el-radius-lg);
   background: var(--el-glass-bg-strong);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: var(--el-shadow-3);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: 0 20px 48px rgba(10, 6, 16, 0.36), 0 0 28px hsla(var(--accent-hue), 64%, 64%, 0.16);
 
   opacity: 0;
   visibility: hidden;
-  transform: translateY(16px) scale(0.97);
-  transform-origin: bottom center;
-  transition: opacity 0.34s var(--el-ease), transform 0.34s var(--el-ease),
-    visibility 0s linear 0.34s;
+  transform: translateY(-10px) scale(0.96);
+  transform-origin: top right;
+  transition: opacity 0.28s var(--el-ease), transform 0.28s var(--el-ease),
+    visibility 0s linear 0.28s;
 }
 
 body.el-music-open .el-music-panel {
@@ -837,50 +841,59 @@ body.el-music-open .el-music-player {
    5. 移动端 / 降级
    ========================================================================== */
 
-@media screen and (max-width: 768px) {
-  /* 移动端：横向控制栏自动缩窄、降低高度，仍居中贴底 */
-  .el-music-mini {
-    bottom: 14px;
-    width: calc(100% - 28px);
-    max-width: 460px;
-    height: 56px;
-    gap: 10px;
-    padding: 7px 14px 7px 7px;
-    border-radius: 18px;
+@media screen and (max-width: 1240px) {
+  /* 中窄桌面（961px~1240px）：自动收紧为纯黑胶 + 播放键极简胶囊，与导航链接与右侧按钮保持充裕间距 */
+  .el-music-mini,
+  #nav #el-music-toggle.el-music-mini {
+    min-width: 0;
+    max-width: none;
+    gap: 5px;
+    padding: 3px 6px 3px 4px;
+  }
+
+  .el-music-mini__body,
+  .el-music-mini__expand {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 60rem) {
+  /* 窄屏 / 平板 / 移动端（≤960px）：跟随右侧按钮一同切入 #nav 弹性流，零遮挡零重叠 */
+  #nav #el-music-toggle.el-music-mini {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    flex: 0 0 auto;
+    margin: 0 0 0 0.35rem;
+    height: 34px;
+    gap: 4px;
+    padding: 3px 5px 3px 4px;
   }
 
   .el-music-mini__disc {
-    width: 40px;
-    height: 40px;
+    width: 24px;
+    height: 24px;
   }
 
-  /* 上一首 / 下一首在窄屏收起，只留播放键 + 展开键 */
-  .el-music-mini__prev,
-  .el-music-mini__next {
-    display: none;
-  }
-
-  /* 时间文本太占地方，移动端藏掉，进度条保留 */
-  .el-music-mini__time {
-    display: none;
-  }
-
-  /* 播放键略缩小 */
   .el-music-mini__play {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
   }
+}
 
-  /* 展开面板变底部抽屉，提到控制栏（底 14px + 高 56px = 70px）之上 */
+@media screen and (max-width: 768px) {
+  /* 移动端下拉面板紧贴 52px 顶栏下方弹出 */
   .el-music-panel {
-    left: 8px;
-    right: 8px;
-    bottom: 82px;
+    top: 66px;
+    left: 10px;
+    right: 10px;
+    bottom: auto;
     width: auto;
     max-width: none;
-    max-height: 70vh;
-    border-radius: var(--el-radius-lg) var(--el-radius-lg) 0 0;
-    transform-origin: bottom center;
+    max-height: 74vh;
+    border-radius: var(--el-radius-lg);
+    transform-origin: top right;
   }
 
   #el-music-player .aplayer-list ol {

@@ -539,26 +539,20 @@
     closeLightbox();
   }
 
-  /* 根据真实像素宽高比与位置节奏计算杂志混排卡片尺寸档位 */
-  function getEditorialSizeClass(photo, index) {
-    var w = photo.w || 4;
-    var h = photo.h || 3;
+  /* 计算真实宽高比（适度限幅，防止超长截图单张撑爆一列） */
+  function getClampedAspect(photo) {
+    var w = Number(photo.w) || 4;
+    var h = Number(photo.h) || 3;
     var ratio = w / h;
+    if (!isFinite(ratio) || ratio <= 0) ratio = 4 / 3;
+    return Math.max(0.58, Math.min(1.85, ratio));
+  }
 
-    // 宽横图：周期性出现 6 列焦点主图，形成摄影画册呼吸感
-    if (ratio >= 1.55) {
-      return index % 5 === 0 ? 'pw-card--feature' : 'pw-card--cinema';
-    }
-    if (ratio >= 1.18) {
-      return index % 7 === 0 ? 'pw-card--feature' : 'pw-card--wide';
-    }
-    if (ratio >= 0.86) {
-      return 'pw-card--square';
-    }
-    if (ratio >= 0.62) {
-      return 'pw-card--tall';
-    }
-    return 'pw-card--ultra';
+  function getMasonryColCount() {
+    var vw = window.innerWidth || 1280;
+    if (vw <= 768) return 2;
+    if (vw <= 1080) return 3;
+    return 4;
   }
 
   function createSprocketsHTML() {
@@ -567,7 +561,7 @@
 
   function createGalleryCard(photo, idxInFiltered) {
     var fig = document.createElement('figure');
-    fig.className = 'pw-card ' + getEditorialSizeClass(photo, idxInFiltered);
+    fig.className = 'pw-card';
     fig.setAttribute('tabindex', '0');
     fig.setAttribute('role', 'button');
     fig.setAttribute('data-pw-idx', String(idxInFiltered));
@@ -578,10 +572,11 @@
 
     var dateShort = photo.ym ? photo.ym.replace('-', '.') : '';
     var badgeText = photo.code + ' · ' + photo.catEn + (dateShort ? ' · ' + dateShort : '');
+    var ratio = getClampedAspect(photo);
 
     fig.innerHTML =
       createSprocketsHTML() +
-      '<div class="pw-card__media">' +
+      '<div class="pw-card__media" style="aspect-ratio:' + ratio.toFixed(4) + '">' +
       '<img class="pw-card__img" src="' + photo.src + '" alt="' +
       (photo.title || photo.caption || photo.category).replace(/"/g, '&quot;') +
       '" loading="lazy" decoding="async">' +
@@ -1002,16 +997,50 @@
       }
     }
 
+    var masonryCols = [];
+    var masonryHeights = [];
+    var activeColCount = getMasonryColCount();
+
+    function initMasonryColumns() {
+      activeColCount = getMasonryColCount();
+      masonryCols = [];
+      masonryHeights = [];
+      var frag = document.createDocumentFragment();
+      for (var c = 0; c < activeColCount; c++) {
+        var col = document.createElement('div');
+        col.className = 'pw-masonry-col';
+        masonryCols.push(col);
+        masonryHeights.push(0);
+        frag.appendChild(col);
+      }
+      grid.appendChild(frag);
+    }
+
     function appendGridBatch() {
       if (state.rendered >= state.filtered.length) return;
       var end = Math.min(state.rendered + BATCH_SIZE, state.filtered.length);
-      var frag = document.createDocumentFragment();
 
-      for (var i = state.rendered; i < end; i++) {
-        frag.appendChild(createGalleryCard(state.filtered[i], i));
+      if (state.view === 'editorial') {
+        if (!masonryCols.length) initMasonryColumns();
+        for (var i = state.rendered; i < end; i++) {
+          var photo = state.filtered[i];
+          var card = createGalleryCard(photo, i);
+          // 最短列贪心算法：每次投进当前最矮列，保证四列严丝合缝对齐零空洞
+          var minIdx = 0;
+          for (var c = 1; c < masonryHeights.length; c++) {
+            if (masonryHeights[c] < masonryHeights[minIdx]) minIdx = c;
+          }
+          masonryCols[minIdx].appendChild(card);
+          masonryHeights[minIdx] += (1 / getClampedAspect(photo)) + 0.06;
+        }
+      } else {
+        var frag = document.createDocumentFragment();
+        for (var j = state.rendered; j < end; j++) {
+          frag.appendChild(createGalleryCard(state.filtered[j], j));
+        }
+        grid.appendChild(frag);
       }
 
-      grid.appendChild(frag);
       state.rendered = end;
       updateStatusUI();
     }
@@ -1175,8 +1204,11 @@
       }
 
       grid.innerHTML = '';
+      masonryCols = [];
+      masonryHeights = [];
       state.rendered = 0;
       if (hasItems) {
+        if (state.view === 'editorial') initMasonryColumns();
         appendGridBatch();
         setupObserver();
       } else {
@@ -1219,21 +1251,23 @@
           b.classList.toggle('is-active', on);
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        // 杂志混排 ↔ 胶片印样若已有渲染 DOM 且非时间轴切入，平滑变换布局即可
-        if (nextView !== 'timeline' && !grid.hidden && state.rendered > 0) {
-          grid.classList.add('is-switching');
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              grid.classList.remove('is-switching');
-            });
-          });
-          updateStatusUI();
-          setupObserver();
-        } else {
-          renderAll(true);
-        }
+        // 切换视图时按当前模式重建最优 DOM（editorial 多列瀑布流 ↔ sheet 4列印样）
+        renderAll(true);
       });
     });
+
+    // 窗口跨断点缩放时自动重排瀑布流列数（4 ↔ 3 ↔ 2）
+    var resizeTimer = null;
+    function onWallResize() {
+      if (state.view !== 'editorial') return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (getMasonryColCount() !== activeColCount) {
+          renderAll(false);
+        }
+      }, 180);
+    }
+    window.addEventListener('resize', onWallResize);
 
     yearsBox.addEventListener('click', function (e) {
       var chip = e.target.closest ? e.target.closest('[data-pw-year]') : null;
@@ -1311,6 +1345,8 @@
     activeCleanup = function () {
       stopCarousel();
       teardownObserver();
+      window.removeEventListener('resize', onWallResize);
+      clearTimeout(resizeTimer);
       document.removeEventListener('visibilitychange', onVisChange);
       lb.onStateChange = null;
     };

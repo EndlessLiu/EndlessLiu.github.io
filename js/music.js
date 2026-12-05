@@ -67,7 +67,7 @@
   var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (conn && conn.saveData) return; // 省流模式不打扰
 
-  var STORE_PANEL = 'el-music-pos';
+  var STORE_PANEL = 'el-music-pos-island-v1';
   var STORE_STATE = 'el-music-state';
   var DRAG_THRESHOLD = 5; // px：小于这个位移就当成点击，不是拖动
 
@@ -211,12 +211,19 @@
     panel.appendChild(hintBox);
     panel.appendChild(playerBox);
 
-    document.body.appendChild(toggle);
+    mountToggleIntoNav();
     document.body.appendChild(panel);
 
-    // Esc 收起
+    // Esc 或点击面板外空白处自动优雅收起顶栏下拉浮岛
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && open) setOpen(false);
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!open) return;
+      if (e.target && e.target.closest && (e.target.closest('#el-music-toggle') || e.target.closest('.el-music-panel'))) {
+        return;
+      }
+      setOpen(false);
     });
 
     // 卡片空白处点击：拖过不算、控制键不算，其余展开/收起完整面板
@@ -774,7 +781,28 @@
     document.addEventListener('keydown', unlock, { passive: true });
   }
 
+  function mountToggleIntoNav() {
+    if (!toggle) return;
+    var nav = document.getElementById('nav');
+    if (nav) {
+      if (toggle.parentNode !== nav) {
+        var menus = document.getElementById('menus');
+        if (menus && menus.parentNode === nav && menus.nextSibling) {
+          nav.insertBefore(toggle, menus.nextSibling);
+        } else {
+          nav.appendChild(toggle);
+        }
+      }
+    } else if (!toggle.parentNode) {
+      document.body.appendChild(toggle);
+    }
+  }
+
   function boot() {
+    if (toggle) {
+      mountToggleIntoNav();
+      return;
+    }
     if (document.getElementById('el-music-toggle')) return; // pjax 重复挂载保护
     buildUI();
     restorePositions();

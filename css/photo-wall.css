@@ -71,47 +71,7 @@ body:has(#photo-wall) #page {
   padding: 0 !important;
 }
 
-/* ---- 月光电台避让（仅在照片墙页）：停靠左下角精致胶囊，避开居中瀑布流与右侧看板娘 ---- */
-body.el-page-photos .el-music-mini,
-body:has(#photo-wall) .el-music-mini {
-  left: 20px;
-  right: auto;
-  bottom: 18px;
-  margin: 0;
-  width: 316px;
-  max-width: calc(100vw - 320px);
-  height: 54px;
-  padding: 6px 14px 6px 7px;
-  gap: 10px;
-  border-radius: 999px;
-  opacity: 0.94;
-}
-
-body.el-page-photos .el-music-mini:hover,
-body:has(#photo-wall) .el-music-mini:hover {
-  opacity: 1;
-}
-
-body.el-page-photos .el-music-mini__disc,
-body:has(#photo-wall) .el-music-mini__disc {
-  width: 40px;
-  height: 40px;
-}
-
-body.el-page-photos .el-music-mini__time,
-body:has(#photo-wall) .el-music-mini__time {
-  display: none;
-}
-
-body.el-page-photos .el-music-panel,
-body:has(#photo-wall) .el-music-panel {
-  left: 20px;
-  right: auto;
-  bottom: 82px;
-  margin: 0;
-  transform-origin: bottom left;
-}
-
+/* ---- 方案一顶栏灵动岛已在全站清空底部，照片墙页不再需要左下角避让 ---- */
 /* 看板娘（仅在照片墙页）：保持完整保留，略微收拢到右下边缘以避让浮岛控制栏与右侧画幅 */
 body.el-page-photos .el-mascot,
 body:has(#photo-wall) .el-mascot {
@@ -856,7 +816,7 @@ body.el-pw-lightbox-open .el-to-top {
 }
 
 /* -------------------------------------------------------------------------
-   4. 模式一：杂志混排（Editorial Masonry · 12列精排节奏网格）
+   4. 模式一：真等宽 4 列瀑布流（Pinterest / 小红书风 · 最短列精准对齐零空洞）
    ------------------------------------------------------------------------- */
 .pw-grid {
   transition: opacity 0.24s var(--el-ease);
@@ -867,18 +827,24 @@ body.el-pw-lightbox-open .el-to-top {
 }
 
 .photo-wall[data-view='editorial'] .pw-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: 10px;
-  grid-auto-flow: dense;
-  column-gap: 16px;
-  row-gap: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.pw-masonry-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .pw-card {
   position: relative;
   margin: 0;
-  border-radius: 18px;
+  width: 100%;
+  border-radius: 16px;
   overflow: hidden;
   background: hsla(var(--accent-hue), 30%, 88%, 0.55);
   box-shadow: var(--pw-shadow-card);
@@ -889,13 +855,11 @@ body.el-pw-lightbox-open .el-to-top {
     border-color 0.35s var(--el-ease);
 }
 
-/* 杂志混排的真实比例跨列/跨行节奏（由 JS 依据真实 w/h 分配档位） */
-.photo-wall[data-view='editorial'] .pw-card--feature { grid-column: span 6; grid-row: span 14; }
-.photo-wall[data-view='editorial'] .pw-card--wide    { grid-column: span 4; grid-row: span 10; }
-.photo-wall[data-view='editorial'] .pw-card--cinema  { grid-column: span 5; grid-row: span 11; }
-.photo-wall[data-view='editorial'] .pw-card--square  { grid-column: span 4; grid-row: span 12; }
-.photo-wall[data-view='editorial'] .pw-card--tall    { grid-column: span 3; grid-row: span 14; }
-.photo-wall[data-view='editorial'] .pw-card--ultra   { grid-column: span 3; grid-row: span 16; }
+/* 瀑布流卡片完全由真实宽高比撑开，保持每列左右严格对齐、零不规则黑洞 */
+.photo-wall[data-view='editorial'] .pw-card__media {
+  width: 100%;
+  height: auto;
+}
 
 /* 顶部胶片齿孔与底部印样条：杂志模式下隐藏 */
 .pw-card__sprockets,
@@ -1683,15 +1647,12 @@ body.el-pw-lightbox-open .el-to-top {
   }
 
   .photo-wall[data-view='editorial'] .pw-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  .photo-wall[data-view='editorial'] .pw-card--feature { grid-column: span 6; grid-row: span 13; }
-  .photo-wall[data-view='editorial'] .pw-card--wide    { grid-column: span 3; grid-row: span 10; }
-  .photo-wall[data-view='editorial'] .pw-card--cinema  { grid-column: span 3; grid-row: span 10; }
-  .photo-wall[data-view='editorial'] .pw-card--square  { grid-column: span 3; grid-row: span 11; }
-  .photo-wall[data-view='editorial'] .pw-card--tall    { grid-column: span 3; grid-row: span 13; }
-  .photo-wall[data-view='editorial'] .pw-card--ultra   { grid-column: span 3; grid-row: span 14; }
+  .pw-masonry-col {
+    gap: 14px;
+  }
 
   .photo-wall[data-view='sheet'] .pw-grid,
   .pw-tl-grid {
@@ -1705,28 +1666,8 @@ body.el-pw-lightbox-open .el-to-top {
     padding: 14px 12px 24px;
   }
 
-  /* 移动端恢复居中贴底，但缩小高度并由 .photo-wall 留足 padding-bottom 防遮挡 */
-  body.el-page-photos .el-music-mini,
-  body:has(#photo-wall) .el-music-mini {
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    bottom: 12px;
-    width: calc(100% - 24px);
-    max-width: 420px;
-    height: 52px;
-    border-radius: 18px;
-  }
-
-  body.el-page-photos .el-music-panel,
-  body:has(#photo-wall) .el-music-panel {
-    left: 8px;
-    right: 8px;
-    bottom: 74px;
-  }
-
   .photo-wall {
-    padding: 4px 0 96px;
+    padding: 4px 0 48px;
   }
 
   .pw-dock-wrap {
@@ -1785,18 +1726,12 @@ body.el-pw-lightbox-open .el-to-top {
   }
 
   .photo-wall[data-view='editorial'] .pw-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 10px;
-    column-gap: 12px;
-    row-gap: 12px;
+    gap: 10px;
   }
 
-  .photo-wall[data-view='editorial'] .pw-card--feature { grid-column: span 2; grid-row: span 11; }
-  .photo-wall[data-view='editorial'] .pw-card--wide    { grid-column: span 1; grid-row: span 8; }
-  .photo-wall[data-view='editorial'] .pw-card--cinema  { grid-column: span 2; grid-row: span 10; }
-  .photo-wall[data-view='editorial'] .pw-card--square  { grid-column: span 1; grid-row: span 9; }
-  .photo-wall[data-view='editorial'] .pw-card--tall    { grid-column: span 1; grid-row: span 11; }
-  .photo-wall[data-view='editorial'] .pw-card--ultra   { grid-column: span 1; grid-row: span 12; }
+  .pw-masonry-col {
+    gap: 10px;
+  }
 
   .photo-wall[data-view='sheet'] .pw-grid,
   .pw-tl-grid {
