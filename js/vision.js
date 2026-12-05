@@ -494,7 +494,7 @@
       badge.className = 'el-aside-status';
       badge.innerHTML =
         '<span class="el-aside-status__dot" aria-hidden="true"></span>' +
-        '<span>2027 考研 · 代码与夜跑</span>';
+        '<span>2028 考研 · 代码与夜跑</span>';
       var social = cardInfo.querySelector('.card-info-social-icons');
       if (social) cardInfo.insertBefore(badge, social);
       else cardInfo.appendChild(badge);

@@ -588,11 +588,15 @@
       { name: '计算机组成原理', pct: 18, note: '刚起步打基础' },
       { name: '计算机网络', pct: 12, note: '刚开启第一章' }
     ];
-    const RUN_CUR = Number(HD.runCur || 2261);
+    const RUN_CUR = Number(HD.runCur || 2269);
     const RUN_TAR = Number(HD.runTar || 2500);
+    const RUN_TOTAL = Number(HD.runTotal || 2708);
+    const CYCLING_KM = Number(HD.cyclingKm || 350.06);
     const RUN_PCT = Math.max(5, Math.min(100, Math.round((RUN_CUR / RUN_TAR) * 100)));
-    const HALF_PB = HD.halfPb || '1:27:36';
-    const FULL_PB = HD.fullPb || '3:07:02';
+    const PB_5K = HD.pb5k || '18:03';
+    const PB_10K = HD.pb10k || '38:52';
+    const HALF_PB = HD.halfPb || '1:26:57';
+    const FULL_PB = HD.fullPb || '3:05:49';
     const POST_COUNT = Number(HD.postCount || 11);
     const PHOTO_COUNT = Number(HD.photoCount || 264);
     const PROJECT_COUNT = Number(HD.projectCount || 6);
@@ -613,7 +617,7 @@
     const CHANNELS = [
       { id: 'blog', podIndex: 0, podNo: '01', name: '技术文章', stat: POST_COUNT + ' 篇精选', route: '/blog/', accent: '#93c5fd', desc: '计算机系统课程设计、408 笔记、AI Agent 折腾记录与成长随笔。', items: LATEST_POSTS.slice(0, 3).map((p) => ({ k: p.cat || '最新文章', v: p.title, url: p.url })) },
       { id: 'moments', podIndex: 2, podNo: '03', name: '每日动态', stat: '连续 ' + STREAK_DAYS + ' 天', route: '/moments/', accent: '#f9a8d4', desc: '带可玩 BFS 贪吃蛇画布的日常碎片、夜跑打卡与心情记录。', items: [{ k: '活跃连击', v: '连续打卡 ' + STREAK_DAYS + ' 天' }, { k: '最新一条', v: LATEST_MOMENT }] },
-      { id: 'running', podIndex: 4, podNo: '05', name: '马拉松', stat: '全马 ' + FULL_PB, route: '/running/', accent: '#fde68a', desc: 'COROS 真实同步数据：全马 PB ' + FULL_PB + ' / 半马 PB ' + HALF_PB + '，年度跑量 ' + RUN_CUR + '/' + RUN_TAR + ' km（大桥跑道同步点亮 ' + RUN_PCT + '%）。', items: [{ k: '全马 / 半马 PB', v: FULL_PB + ' / ' + HALF_PB }, { k: '年度跑量', v: RUN_CUR + ' / ' + RUN_TAR + ' km（亮灯 ' + RUN_PCT + '%）' }] },
+      { id: 'running', podIndex: 4, podNo: '05', name: '马拉松', stat: '全马 ' + FULL_PB, route: '/running/', accent: '#fde68a', desc: 'COROS 同步数据：全马 ' + FULL_PB + ' / 半马 ' + HALF_PB + ' / 10K ' + PB_10K + ' / 5K ' + PB_5K + '，去年至今总跑量 ' + RUN_TOTAL + ' km，骑行 ' + CYCLING_KM + ' km（大桥跑道点亮 ' + RUN_PCT + '%）。', items: [{ k: '全马 / 半马 PB', v: FULL_PB + ' / ' + HALF_PB + '（5K ' + PB_5K + ' · 10K ' + PB_10K + '）' }, { k: '跑量与骑行', v: '累计跑量 ' + RUN_TOTAL + ' km · 骑行 ' + CYCLING_KM + ' km' }] },
       { id: 'photos', podIndex: 6, podNo: '07', name: '照片墙', stat: PHOTO_COUNT + ' 张影像', route: '/photos/', accent: '#fbcfe8', desc: '校园晚霞、跑道夜色与生活彩蛋的 ' + PHOTO_COUNT + ' 张高清影像画廊。', items: [{ k: '影像总数', v: PHOTO_COUNT + ' 张高清作品' }, { k: '彩蛋入口', v: '也可点前景「🔭 望远镜」直接看实拍' }] },
       { id: 'projects', podIndex: 8, podNo: '09', name: '项目作品', stat: PROJECT_COUNT + ' 个作品', route: '/projects/', accent: '#a5b4fc', desc: '把课本知识写成代码，把代码做成可交互系统的作品展厅。', items: TOP_PROJECTS },
       { id: 'friends', podIndex: 10, podNo: '11', name: '友链邻里', stat: (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘在航', route: '/friends/', accent: '#5eead4', desc: '每一位好友博客都是海面上一艘独立航行的船——人越多，海湾越热闹！', items: [{ k: '海湾舰队', v: '当前 ' + (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘友链船只在海湾巡航' }, { k: '空泊位', v: '点击码头右侧「⚓ 空泊位」申请靠岸' }] },
@@ -2501,7 +2505,7 @@
         // Contextual arch celebration banners!
         if (Math.abs(runnerPos.x - 40.0) < 13.0 && runnerPos.z < -80.0) {
           apexTag.textContent = '🟡 21.0975 KM · 跨海大桥半马折返点';
-          apexQuoteText.textContent = '“半马 PB 1:27:34 —— 站在大桥最高处迎着海风，你已经跑完了一半！”';
+          apexQuoteText.textContent = '“半马 PB ' + HALF_PB + ' —— 站在大桥最高处迎着海风，你已经跑完了一半！”';
           apexQuoteEl.classList.add('is-visible');
         } else if (Math.abs(runnerPos.x - (-12.4)) < 11.0 && runnerPos.z > 0.5 && runnerT > 0.80) {
           apexTag.textContent = '🏆 42.195 KM · 摩天轮广场凯旋终点';

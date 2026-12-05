@@ -164,11 +164,13 @@
         }
       });
 
-      var pct = targetKm > 0 ? Math.min(100, Math.round((totalDist / targetKm) * 100)) : 0;
-      if (heroDist) heroDist.textContent = totalDist.toFixed(1);
+      var cumOverride = data.summary && Number(data.summary.cumulative_distance_km);
+      var displayDist = (state.year === 'all' && cumOverride > 0) ? cumOverride : totalDist;
+      var pct = targetKm > 0 ? Math.min(100, Math.round((displayDist / targetKm) * 100)) : 0;
+      if (heroDist) heroDist.textContent = displayDist.toFixed(1);
       if (heroYearLbl) {
         heroYearLbl.textContent = state.year === 'all'
-          ? ('全部年份累计 · 目标参考 ' + targetKm + ' km/年')
+          ? ('去年至今累计总跑量 · 目标参考 ' + targetKm + ' km/年')
           : (state.year + ' 年度目标 ' + targetKm + ' km');
       }
       if (heroPct) heroPct.textContent = pct + '%';

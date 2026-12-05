@@ -429,7 +429,7 @@
 
   function renderCountdown(el) {
     el.innerHTML =
-      '<div class="el-cd__label">距离考研还有</div>' +
+      '<div class="el-cd__label">距离 2028 考研还有</div>' +
       '<div class="el-cd__main"><span class="el-cd__days">0</span><span class="el-cd__unit">天</span></div>' +
       '<div class="el-cd__time">00:00:00</div>' +
       '<div class="el-cd__target">目标 2027.12.18</div>';

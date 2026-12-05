@@ -534,22 +534,30 @@ html[data-theme="dark"] #page-header::before {
 
 #aside-content .card-info .card-info-social-icons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 12px;
 }
 
+#aside-content .card-info .card-info-social-icons .social-icon,
 #aside-content .card-info .card-info-social-icons a {
-  width: 36px;
-  height: 36px;
+  width: 33px;
+  height: 33px;
   margin: 0 !important;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--sk-primary-soft);
   color: var(--sk-primary-text) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px !important;
+  font-size: 14px !important;
+}
+
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-github,
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-tiktok,
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-x-twitter {
+  color: #f4eef8 !important;
 }
 
 #aside-content .card-info .card-info-social-icons a:hover {
