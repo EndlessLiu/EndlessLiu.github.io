@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EndlessLiu · 蓝调海湾 42.195 km 环湾微缩世界</title>
+  <link rel="icon" href="/img/favicon.ico" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; padding: 0;
+      overflow: hidden;
+      background: #060d20;
+      color: #f8fafc;
+      font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    }
+    #canvas-host { position: fixed; inset: 0; width: 100%; height: 100%; }
+    #pin-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+
+    .glass-hud {
+      background: rgba(8, 14, 32, 0.60);
+      border: 1px solid rgba(196, 218, 255, 0.22);
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      box-shadow: 0 12px 36px rgba(2, 6, 20, 0.48);
+    }
+
+    /* Top Bar */
+    header {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .brand-box {
+      pointer-events: auto; border-radius: 16px; padding: 8px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 99px;
+      background: #93c5fd; box-shadow: 0 0 12px #60a5fa;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #fff; }
+    .brand-sub { font-size: 12px; color: rgba(196, 218, 255, 0.80); margin-top: 2px; }
+    @media (max-width: 680px) {
+      .brand-box { max-width: calc(100vw - 24px); padding: 7px 12px; }
+      .brand-sub { display: none; }
+      .ctrl-btn { font-size: 11px; padding: 4px 7px; }
+      .hint-box { display: none; }
+    }
+
+    .ctrl-group { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ctrl-bar { border-radius: 999px; padding: 4px 6px; display: flex; align-items: center; gap: 2px; }
+    .ctrl-btn {
+      border: none; background: transparent; color: rgba(226, 236, 255, 0.88);
+      font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease; font-family: inherit; white-space: nowrap;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .ctrl-btn.is-active {
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.36), rgba(244, 114, 182, 0.32));
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(96, 165, 250, 0.28);
+    }
+    .ctrl-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.16); margin: 0 2px; }
+
+    /* Projected 3D Pins */
+    .cap-pin {
+      position: absolute; left: 0; top: 0;
+      transform: translate(-50%, -100%);
+      pointer-events: auto; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
+      will-change: transform, opacity;
+      transition: opacity 0.22s ease;
+    }
+    .cap-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(8, 14, 32, 0.68);
+      border: 1px solid rgba(196, 218, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(2, 6, 22, 0.45);
+      color: #f1f5ff; font-size: 12px; font-weight: 600; white-space: nowrap;
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .cap-pin.is-landmark .cap-tag {
+      background: rgba(16, 22, 46, 0.78);
+      border-color: rgba(253, 230, 138, 0.40);
+      color: #fef3c7;
+    }
+    .cap-pin.is-boat.is-compact .cap-tag {
+      padding: 4px;
+      border-radius: 999px;
+      min-width: 10px;
+      min-height: 10px;
+      background: rgba(8, 18, 36, 0.55);
+      border-color: var(--cap-accent, rgba(94, 234, 212, 0.65));
+    }
+    .cap-pin.is-boat.is-compact .boat-label-text { display: none; }
+    .cap-pin.is-boat.is-compact:hover .cap-tag {
+      padding: 3px 9px;
+    }
+    .cap-pin.is-boat.is-compact:hover .boat-label-text { display: inline; }
+    .cap-pin:hover .cap-tag,
+    .cap-pin.is-active .cap-tag {
+      transform: translateY(-3px) scale(1.06);
+      background: rgba(16, 24, 52, 0.94);
+      border-color: var(--cap-accent, #93c5fd);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 20px var(--cap-accent, rgba(147, 197, 253, 0.45));
+      color: #ffffff;
+    }
+    .cap-dot {
+      width: 6px; height: 6px; border-radius: 99px;
+      background: var(--cap-accent, #93c5fd);
+      box-shadow: 0 0 8px var(--cap-accent, #93c5fd);
+    }
+    .cap-stem {
+      width: 1px; height: 10px;
+      background: linear-gradient(to bottom, var(--cap-accent, rgba(147, 197, 253, 0.72)), transparent);
+    }
+
+    /* Hint Pill */
+    .hint-box {
+      position: fixed; left: 14px; bottom: 62px; z-index: 20;
+      border-radius: 14px; padding: 8px 14px;
+      font-size: 12px; color: rgba(219, 234, 254, 0.88); line-height: 1.55;
+      pointer-events: none;
+    }
+    @media (max-width: 820px) { .hint-box { display: none; } }
+
+    /* Ride-Inside / Pacer Cam Mode Banner (Cleanly positioned above bottom rail — zero top-bar overlap!) */
+    #mode-banner {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 30;
+      border-radius: 999px; padding: 8px 18px;
+      display: flex; align-items: center; gap: 14px; max-width: 94vw;
+      border: 1px solid rgba(253, 230, 138, 0.48);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #mode-banner.is-hidden { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+
+    #apex-quote {
+      position: fixed; bottom: 118px; left: 50%; transform: translateX(-50%); z-index: 25;
+      max-width: min(560px, 90vw); text-align: center;
+      padding: 12px 22px; border-radius: 20px;
+      border: 1px solid rgba(253, 230, 138, 0.38);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #apex-quote.is-visible { opacity: 1; transform: translate(-50%, -4px); }
+
+    /* Unified Right Detail Drawer */
+    #info-drawer {
+      position: fixed; right: 16px; top: 78px; z-index: 30;
+      width: min(370px, calc(100vw - 32px));
+      border-radius: 24px; padding: 20px;
+      border: 1px solid rgba(196, 218, 255, 0.28);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #info-drawer.is-hidden { opacity: 0; transform: translateX(26px) scale(0.97); pointer-events: none; }
+    .drawer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .drawer-meta { font-size: 12px; color: #93c5fd; font-family: ui-monospace, Consolas, monospace; }
+    .drawer-title { font-size: 18px; font-weight: 800; color: #fff; margin: 6px 0 0; }
+    .drawer-close {
+      width: 30px; height: 30px; border-radius: 99px; border: none;
+      background: rgba(255, 255, 255, 0.10); color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .drawer-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .drawer-desc { font-size: 12.5px; color: rgba(226, 236, 255, 0.88); line-height: 1.65; margin: 10px 0 14px; }
+    .drawer-item {
+      border-radius: 14px; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(196, 218, 255, 0.14);
+      padding: 9px 12px; margin-bottom: 8px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-size: 12px;
+    }
+    .drawer-item span:first-child { color: rgba(147, 197, 253, 0.88); flex-shrink: 0; }
+    .drawer-item span:last-child { color: #fff; text-align: right; font-weight: 500; }
+    .drawer-actions {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .btn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-special {
+      width: 100%; border: 1px solid rgba(249, 168, 212, 0.45); border-radius: 14px; padding: 9px 14px;
+      font-size: 12.5px; font-weight: 700; color: #fce7f3;
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(96, 165, 250, 0.24));
+      cursor: pointer; transition: all 0.22s ease; font-family: inherit;
+    }
+    .btn-special:hover {
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.40), rgba(96, 165, 250, 0.36));
+      box-shadow: 0 6px 22px rgba(244, 114, 182, 0.28);
+    }
+    .btn-enter {
+      border: none; border-radius: 999px; padding: 8px 18px;
+      font-size: 12.5px; font-weight: 700; color: #091124;
+      background: linear-gradient(90deg, #bae6fd, #fbcfe8);
+      cursor: pointer; box-shadow: 0 6px 20px rgba(147, 197, 253, 0.35);
+      font-family: inherit;
+    }
+    .btn-enter:hover { filter: brightness(1.06); }
+
+    /* Vinyl Music Booth Modal */
+    #music-drawer {
+      position: fixed; right: 16px; top: 78px; z-index: 35;
+      width: min(370px, calc(100vw - 32px));
+      border-radius: 24px; padding: 20px;
+      border: 1px solid rgba(196, 181, 253, 0.42);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #music-drawer.is-hidden { opacity: 0; transform: translateX(26px) scale(0.97); pointer-events: none; }
+    .vinyl-disc {
+      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle at center, #fbcfe8 0 18%, #1e1b4b 19% 40%, #312e81 42%, #0f172a 72%, #c4b5fd 100%);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.45);
+    }
+    .vinyl-disc.is-spinning { animation: spin 5.5s linear infinite; }
+    .slider-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: #dbeafe; margin-top: 8px;
+    }
+    .slider-row input[type=range] { flex: 1; accent-color: #a78bfa; cursor: pointer; }
+
+    /* NetEase Cloud Music Tracklist inside Vinyl Music Lightbox */
+    .netease-player-box {
+      margin-top: 10px; border-radius: 12px; overflow: hidden;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(196, 181, 253, 0.25);
+      min-height: 76px; display: flex; align-items: center; justify-content: center;
+    }
+    .netease-player-box iframe { width: 100%; height: 86px; border: 0; display: block; }
+    .track-list {
+      margin-top: 10px; max-height: 210px; overflow-y: auto; padding-right: 3px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .track-list::-webkit-scrollbar { width: 5px; }
+    .track-list::-webkit-scrollbar-thumb { background: rgba(196, 181, 253, 0.35); border-radius: 99px; }
+    .track-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease; text-align: left; color: inherit; font-family: inherit; width: 100%;
+    }
+    .track-row:hover { background: rgba(167, 139, 250, 0.16); border-color: rgba(196, 181, 253, 0.42); }
+    .track-row.is-playing {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(236, 72, 153, 0.22));
+      border-color: rgba(233, 213, 255, 0.65);
+      box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+    }
+    .track-no { font-family: Consolas, monospace; font-size: 11px; color: #c4b5fd; width: 20px; flex-shrink: 0; }
+    .track-info { min-width: 0; flex: 1; }
+    .track-name { font-size: 12.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-artist { font-size: 11px; color: rgba(203, 213, 225, 0.78); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-dur { font-family: Consolas, monospace; font-size: 11px; color: rgba(148, 163, 184, 0.9); flex-shrink: 0; }
+    .drawer-item a { color: #e2e8f0; text-decoration: none; }
+    .drawer-item a:hover { color: #93c5fd; text-decoration: underline; }
+
+    /* Wish Lantern Release Modal */
+    #lantern-modal {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 46;
+      width: min(400px, calc(100vw - 32px));
+      border-radius: 24px; padding: 22px;
+      border: 1px solid rgba(253, 230, 138, 0.42);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #lantern-modal.is-hidden { opacity: 0; transform: translate(-50%, -46%) scale(0.95); pointer-events: none; }
+    .wish-input {
+      width: 100%; border-radius: 14px; padding: 10px 12px; margin-top: 10px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(253, 230, 138, 0.30);
+      color: #fff; font-size: 13px; font-family: inherit; outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .wish-input:focus { border-color: #fde68a; background: rgba(255, 255, 255, 0.12); }
+
+    /* Optical Binocular Telescope Modal */
+    #telescope-modal {
+      position: fixed; inset: 0; z-index: 45;
+      background: radial-gradient(circle at center, rgba(6, 10, 22, 0.62) 0%, rgba(2, 4, 12, 0.94) 68%);
+      backdrop-filter: blur(10px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      transition: opacity 0.38s ease;
+    }
+    #telescope-modal.is-hidden { opacity: 0; pointer-events: none; }
+    .optic-frame {
+      position: relative; width: min(680px, 88vw); aspect-ratio: 16 / 10;
+      border-radius: 180px; overflow: hidden;
+      border: 3px solid rgba(253, 230, 138, 0.45);
+      box-shadow: 0 0 0 12px rgba(6, 10, 24, 0.85), 0 0 70px rgba(96, 165, 250, 0.28), inset 0 0 60px rgba(0,0,0,0.65);
+      background: #050812;
+    }
+    .optic-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .optic-hud {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at center, transparent 58%, rgba(3, 6, 18, 0.58) 100%);
+    }
+    .optic-hud::before, .optic-hud::after {
+      content: ""; position: absolute; left: 50%; top: 50%;
+      background: rgba(253, 230, 138, 0.26); transform: translate(-50%, -50%);
+    }
+    .optic-hud::before { width: 34px; height: 1px; }
+    .optic-hud::after { width: 1px; height: 34px; }
+
+    /* Bottom Quick Rail */
+    footer {
+      position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 20;
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    #bottom-rail {
+      pointer-events: auto; border-radius: 999px; padding: 4px 8px;
+      max-width: 100%; overflow-x: auto; display: flex; align-items: center; gap: 2px;
+      scrollbar-width: none;
+    }
+    #bottom-rail::-webkit-scrollbar { display: none; }
+    .rail-btn {
+      border: none; background: transparent; color: rgba(219, 234, 254, 0.84);
+      font-size: 12px; font-weight: 600; padding: 6px 9px; border-radius: 999px;
+      white-space: nowrap; cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+    }
+    .rail-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .rail-btn.is-active { background: rgba(147, 197, 253, 0.26); color: #ffffff; }
+    .rail-btn.is-spot { color: #fde68a; }
+
+    /* Portal Warp Overlay */
+    #portal-veil {
+      position: fixed; inset: 0; z-index: 55; pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255, 240, 250, 0.96), rgba(14, 24, 56, 0.98));
+      opacity: 0; transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    #portal-veil.is-active { opacity: 1; pointer-events: auto; }
+
+    #loader {
+      position: fixed; inset: 0; z-index: 60;
+      background: radial-gradient(circle at 50% 55%, #111d3c, #050916);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    }
+    #loader.is-done { display: none; }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid rgba(147, 197, 253, 0.22);
+      border-top-color: #93c5fd;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toast {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 50;
+      padding: 8px 18px; border-radius: 999px; font-size: 12px; color: #fff;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+
+    /* Progressive-Disclosure Hover Tooltip for Phase 2 Landmarks */
+    #hover-tip {
+      position: fixed; left: 0; top: 0; z-index: 42; pointer-events: none;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: #f8fafc; white-space: nowrap;
+      opacity: 0; transform: translate(-50%, -135%) scale(0.96);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      border: 1px solid rgba(253, 230, 138, 0.42);
+    }
+    #hover-tip.is-show { opacity: 1; transform: translate(-50%, -145%) scale(1); }
+
+    /* Pure Postcard Mode (Press H or click 📷 明信片) */
+    body.is-clean-mode header,
+    body.is-clean-mode footer,
+    body.is-clean-mode #pin-layer,
+    body.is-clean-mode .hint-box {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.35s ease;
+    }
+    #postcard-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 48;
+      border-radius: 999px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    body.is-clean-mode #postcard-bar { opacity: 1; pointer-events: auto; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/harbor/vendor/three/build/three.module.js",
+        "three/addons/": "/harbor/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <!-- __HARBOR_DATA_INJECT__ -->
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-size:13px;color:#bae6fd;font-weight:600;">正在加载贯通跨海大桥、友链舰队与 42.195 km 环湾世界…</div>
+  </div>
+
+  <div id="canvas-host"></div>
+  <div id="pin-layer"></div>
+
+  <header>
+    <div class="glass-hud brand-box">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">EndlessLiu · 蓝调海湾 42.195 km 世界</div>
+        <div class="brand-sub">跨海大桥车流 · 环湾马拉松跟跑 · 一船一友链舰队 · 音乐灯箱 · 408 进度灯塔 · 许愿灯</div>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <!-- Time of Day -->
+      <div class="glass-hud ctrl-bar">
+        <button class="ctrl-btn" id="btn-time-dusk">🌅 晚霞</button>
+        <button class="ctrl-btn is-active" id="btn-time-blue">🌌 蓝调</button>
+        <button class="ctrl-btn" id="btn-time-night">✨ 星夜</button>
+      </div>
+
+      <!-- World Experiences -->
+      <div class="glass-hud ctrl-bar">
+        <button class="ctrl-btn" id="btn-pacer-cam" title="贴地跟随跑者跑过栈桥冲上跨海大桥！">🏃 跟跑跨海</button>
+        <button class="ctrl-btn" id="btn-wish-lantern" title="放一盏漂浮在海湾上的暖光许愿灯">🏮 放许愿灯</button>
+        <button class="ctrl-btn" id="btn-firework" title="双击夜空也可放海上烟花">🎇 烟花</button>
+        <button class="ctrl-btn" id="btn-music-quick" title="打开海边黑胶音乐灯箱与海浪混音">🎵 音乐亭</button>
+        <button class="ctrl-btn" id="btn-postcard" title="隐藏 UI 进入纯净明信片视角并可保存纪念图 (快捷键 H)">📷 明信片</button>
+      </div>
+
+      <!-- Camera Views -->
+      <div class="glass-hud ctrl-bar">
+        <button class="ctrl-btn is-active" id="btn-view-pier">栈桥远眺</button>
+        <button class="ctrl-btn" id="btn-view-skyline">西岸天际</button>
+        <button class="ctrl-btn" id="btn-view-bridge">大桥车流</button>
+        <button class="ctrl-btn" id="btn-view-fleet">友链舰队</button>
+        <button class="ctrl-btn" id="btn-view-lighthouse">山海灯塔</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Ride-Inside / Pacer Cam Mode Banner -->
+  <div id="mode-banner" class="glass-hud is-hidden">
+    <span style="font-size:12.5px;color:#fce7f3;font-weight:600;" id="mode-label">🎡 正在玻璃座舱内升空观景</span>
+    <span style="font-size:12px;color:#fde68a;font-family:Consolas,monospace;" id="mode-stat">海拔 12.4 m</span>
+    <button class="ctrl-btn is-active" id="btn-exit-mode" style="padding:4px 12px;">退出视角</button>
+  </div>
+
+  <div id="apex-quote" class="glass-hud">
+    <div style="font-size:11px;letter-spacing:0.2em;color:#fde68a;margin-bottom:4px;" id="apex-tag">✦ 28m 高空视野彩蛋</div>
+    <div id="apex-quote-text" style="font-size:13.5px;color:#fff;font-weight:600;line-height:1.6;">
+      “幸福就像是隐藏在电影里的彩蛋，总在不经意间照亮奔跑的夜晚。”
+    </div>
+  </div>
+
+  <div class="glass-hud hint-box">
+    🖱️ <b>拖拽 360° 探索两岸海湾</b> · <b>双击夜空</b>放海上花火 · 点海面任意 <b>友链船只 / 许愿灯</b> 互动<br/>
+    🏃 点顶部 <b>「跟跑跨海」</b> 陪跑者从栈桥冲上跨海大桥过 21.0975km 半马拱门！
+  </div>
+
+  <!-- Unified Right Detail Drawer -->
+  <aside id="info-drawer" class="glass-hud is-hidden">
+    <div class="drawer-top">
+      <div>
+        <div class="drawer-meta" id="cd-meta">CAPSULE 01 · /blog/</div>
+        <h2 class="drawer-title" id="cd-title">技术文章全景座舱</h2>
+      </div>
+      <button class="drawer-close" id="btn-close-drawer" aria-label="返回全景">✕</button>
+    </div>
+    <p class="drawer-desc" id="cd-desc"></p>
+    <div id="cd-items"></div>
+    <div class="drawer-actions">
+      <button class="btn-special" id="btn-special-action" style="display:none;"></button>
+      <div class="btn-row">
+        <button class="ctrl-btn" id="btn-back-view">← 返回栈桥全景</button>
+        <button class="btn-enter" id="btn-enter-page">进入页面 →</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Seaside Vinyl Music Lightbox Drawer (Connected to NetEase Cloud Music Playlist + Ocean Surf!) -->
+  <aside id="music-drawer" class="glass-hud is-hidden">
+    <div class="drawer-top">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="vinyl-disc" id="vinyl-disc"></div>
+        <div>
+          <div class="drawer-meta">🎵 NETEASE CLOUD MUSIC · 海边黑胶点唱机</div>
+          <h2 class="drawer-title" id="music-pl-title" style="margin-top:3px;font-size:16px;">鲸鱼yyyi喜欢的音乐</h2>
+        </div>
+      </div>
+      <button class="drawer-close" id="btn-close-music">✕</button>
+    </div>
+
+    <div class="netease-player-box" id="netease-player-box">
+      <span style="font-size:12px;color:#cbd5e1;padding:12px;text-align:center;">🎧 点击下方任意曲目，在海风中播放网易云音乐</span>
+    </div>
+
+    <div class="track-list" id="music-track-list"></div>
+
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+      <button id="btn-music-play" class="btn-special" style="margin:0;flex:1;padding:7px 10px;font-size:12px;">🌊 开启海浪伴奏 / 蓝调氛围音</button>
+      <a id="btn-netease-open" href="https://music.163.com/" target="_blank" rel="noopener" class="ctrl-btn glass-hud" style="padding:7px 11px;text-decoration:none;font-size:11.5px;">网易云 ↗</a>
+    </div>
+
+    <div style="margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);">
+      <div class="slider-row" style="margin-top:0;">
+        <span>🌊 海浪白噪音</span>
+        <input id="vol-ocean" type="range" min="0" max="100" value="48" />
+        <span id="vol-ocean-val" style="font-family:Consolas,monospace;width:34px;text-align:right;">48%</span>
+      </div>
+      <div class="slider-row">
+        <span>🎹 氛围琴音</span>
+        <input id="vol-melody" type="range" min="0" max="100" value="25" />
+        <span id="vol-melody-val" style="font-family:Consolas,monospace;width:34px;text-align:right;">25%</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Wish Lantern Release Modal -->
+  <section id="lantern-modal" class="glass-hud is-hidden">
+    <div class="drawer-top">
+      <div>
+        <div class="drawer-meta" style="color:#fde68a;">🏮 BAY WISH LANTERN · 联动 /guestbook/</div>
+        <h2 class="drawer-title" style="font-size:17px;">放一盏海湾许愿灯</h2>
+      </div>
+      <button class="drawer-close" id="btn-close-lantern">✕</button>
+    </div>
+    <p class="drawer-desc" style="margin-bottom:6px;">写下一句祝福或来访脚印，看着一盏暖光水灯从木栈桥缓缓漂向蓝调海湾深处。</p>
+    <input id="wish-input" class="wish-input" type="text" maxlength="40" placeholder="例如：祝 EndlessLiu 408 上岸、半马破 1:25！" />
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <button class="ctrl-btn glass-hud wish-preset" style="font-size:11.5px;padding:4px 9px;">✨ 祝 408 顺利上岸！</button>
+      <button class="ctrl-btn glass-hud wish-preset" style="font-size:11.5px;padding:4px 9px;">🏃 下次半马破 PB！</button>
+      <button class="ctrl-btn glass-hud wish-preset" style="font-size:11.5px;padding:4px 9px;">🌊 蓝调海湾太美啦</button>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <span style="font-size:11.5px;color:#94a3b8;">点海面上的水灯可随时查看留言</span>
+      <button id="btn-release-lantern" class="btn-enter">🏮 点亮并放入海湾</button>
+    </div>
+  </section>
+
+  <!-- Binocular Telescope Real Photo Gallery Overlay -->
+  <section id="telescope-modal" class="is-hidden">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:12px;letter-spacing:0.18em;color:#fde68a;font-weight:700;">🔭 观景台望远镜 · REAL GALLERY PREVIEW</span>
+      <span id="tele-counter" style="font-size:12px;color:#93c5fd;font-family:Consolas,monospace;">1 / 6</span>
+    </div>
+    <div class="optic-frame">
+      <img id="tele-img" src="/img/photos/200.jpg" alt="EndlessLiu 实拍照片" />
+      <div class="optic-hud"></div>
+    </div>
+    <div id="tele-caption" style="font-size:13px;color:#e2e8f0;font-weight:500;"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="glass-hud ctrl-btn" id="tele-prev" style="padding:7px 16px;">← 上一张</button>
+      <button class="glass-hud ctrl-btn" id="tele-next" style="padding:7px 16px;">下一张 →</button>
+      <button class="btn-enter" id="tele-go-wall">进入完整照片墙 →</button>
+      <button class="glass-hud ctrl-btn" id="tele-close" style="padding:7px 16px;color:#fca5a5;">离开望远镜 ✕</button>
+    </div>
+  </section>
+
+  <footer>
+    <div id="bottom-rail" class="glass-hud"></div>
+  </footer>
+
+  <div id="portal-veil">
+    <div style="font-size:12px;letter-spacing:0.22em;color:#1e3a8a;font-weight:700;" id="portal-route">/blog/</div>
+    <div style="font-size:20px;font-weight:800;color:#0f172a;" id="portal-title">正在穿过玻璃座舱进入页面…</div>
+    <div style="font-size:12px;color:#334155;">EndlessLiu · 蓝调海湾直达通道</div>
+  </div>
+
+  <div id="toast" class="glass-hud"></div>
+  <div id="hover-tip" class="glass-hud"></div>
+  <div id="postcard-bar" class="glass-hud">
+    <button class="btn-enter" id="btn-save-postcard" style="padding:6px 14px;font-size:12px;">📸 保存高清明信片</button>
+    <button class="ctrl-btn" id="btn-exit-postcard" style="padding:5px 12px;">退出纯净视图 (H)</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { Water } from 'three/addons/objects/Water.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // Real Blog & Harbor Fleet Data (Compiled at Hexo Build Time from _data/*.yml!)
+    // =========================================================================
+    const HD = window.HARBOR_DATA || {};
+    const STUDY_PCT = Number(HD.studyPct !== undefined ? HD.studyPct : 25);
+    const STUDY_SUBJECTS = Array.isArray(HD.studySubjects) && HD.studySubjects.length ? HD.studySubjects : [
+      { name: '数据结构', pct: 42, note: '一轮推进中' },
+      { name: '操作系统', pct: 28, note: '结合课程设计实验' },
+      { name: '计算机组成原理', pct: 18, note: '刚起步打基础' },
+      { name: '计算机网络', pct: 12, note: '刚开启第一章' }
+    ];
+    const RUN_CUR = Number(HD.runCur || 2261);
+    const RUN_TAR = Number(HD.runTar || 2500);
+    const RUN_PCT = Math.max(5, Math.min(100, Math.round((RUN_CUR / RUN_TAR) * 100)));
+    const HALF_PB = HD.halfPb || '1:27:36';
+    const FULL_PB = HD.fullPb || '3:07:02';
+    const POST_COUNT = Number(HD.postCount || 11);
+    const PHOTO_COUNT = Number(HD.photoCount || 264);
+    const PROJECT_COUNT = Number(HD.projectCount || 6);
+    const STREAK_DAYS = Number(HD.streakDays || 14);
+    const LATEST_POSTS = Array.isArray(HD.latestPosts) && HD.latestPosts.length ? HD.latestPosts : [
+      { title: '操作系统课程设计：八个经典实验 GUI 整合', url: '/blog/', cat: '课程设计' },
+      { title: '餐厅点菜管理系统：从数据库设计到 GUI 实现', url: '/blog/', cat: '数据库' },
+      { title: '我真正害怕的，从来不是跑不动', url: '/blog/', cat: '随笔' },
+      { title: '我的 OpenClaw 与 Agent 实践记录', url: '/blog/', cat: 'AI 折腾' }
+    ];
+    const LATEST_MOMENT = HD.latestMoment || '🏃 操场夜跑 10km，保持配速与节奏！';
+    const TOP_PROJECTS = Array.isArray(HD.topProjects) && HD.topProjects.length ? HD.topProjects : [
+      { k: '系统开发', v: 'OS-Lab-Studio · 八大实验 GUI' },
+      { k: '数据库', v: 'DineFlow · 餐厅点菜管理系统' }
+    ];
+    const MUSIC_DATA = HD.music || { playlist_name: '鲸鱼yyyi喜欢的音乐', tracks: [] };
+
+    const CHANNELS = [
+      { id: 'blog', podIndex: 0, podNo: '01', name: '技术文章', stat: POST_COUNT + ' 篇精选', route: '/blog/', accent: '#93c5fd', desc: '计算机系统课程设计、408 笔记、AI Agent 折腾记录与成长随笔。', items: LATEST_POSTS.slice(0, 3).map((p) => ({ k: p.cat || '最新文章', v: p.title, url: p.url })) },
+      { id: 'moments', podIndex: 2, podNo: '03', name: '每日动态', stat: '连续 ' + STREAK_DAYS + ' 天', route: '/moments/', accent: '#f9a8d4', desc: '带可玩 BFS 贪吃蛇画布的日常碎片、夜跑打卡与心情记录。', items: [{ k: '活跃连击', v: '连续打卡 ' + STREAK_DAYS + ' 天' }, { k: '最新一条', v: LATEST_MOMENT }] },
+      { id: 'running', podIndex: 4, podNo: '05', name: '马拉松', stat: '全马 ' + FULL_PB, route: '/running/', accent: '#fde68a', desc: 'COROS 真实同步数据：全马 PB ' + FULL_PB + ' / 半马 PB ' + HALF_PB + '，年度跑量 ' + RUN_CUR + '/' + RUN_TAR + ' km（大桥跑道同步点亮 ' + RUN_PCT + '%）。', items: [{ k: '全马 / 半马 PB', v: FULL_PB + ' / ' + HALF_PB }, { k: '年度跑量', v: RUN_CUR + ' / ' + RUN_TAR + ' km（亮灯 ' + RUN_PCT + '%）' }] },
+      { id: 'photos', podIndex: 6, podNo: '07', name: '照片墙', stat: PHOTO_COUNT + ' 张影像', route: '/photos/', accent: '#fbcfe8', desc: '校园晚霞、跑道夜色与生活彩蛋的 ' + PHOTO_COUNT + ' 张高清影像画廊。', items: [{ k: '影像总数', v: PHOTO_COUNT + ' 张高清作品' }, { k: '彩蛋入口', v: '也可点前景「🔭 望远镜」直接看实拍' }] },
+      { id: 'projects', podIndex: 8, podNo: '09', name: '项目作品', stat: PROJECT_COUNT + ' 个作品', route: '/projects/', accent: '#a5b4fc', desc: '把课本知识写成代码，把代码做成可交互系统的作品展厅。', items: TOP_PROJECTS },
+      { id: 'friends', podIndex: 10, podNo: '11', name: '友链邻里', stat: (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘在航', route: '/friends/', accent: '#5eead4', desc: '每一位好友博客都是海面上一艘独立航行的船——人越多，海湾越热闹！', items: [{ k: '海湾舰队', v: '当前 ' + (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘友链船只在海湾巡航' }, { k: '空泊位', v: '点击码头右侧「⚓ 空泊位」申请靠岸' }] },
+      { id: 'about', podIndex: 12, podNo: '13', name: '关于我', stat: 'EndlessLiu', route: '/about/', accent: '#fdba74', desc: 'CS 本科生 / 408 考研人 / 全马 ' + FULL_PB + ' 跑者——阅己 · 越己 · 悦己。', items: [{ k: '坐标', v: '江苏镇江' }, { k: '信条', v: '写代码，也奔跑在夜风里' }] },
+      { id: 'status', podIndex: 14, podNo: '15', name: '实时状态', stat: '408 · ' + STUDY_PCT + '%', route: '/status/', accent: '#c4b5fd', desc: '408 考研进度同步点亮东岸灯塔（当前进度 ' + STUDY_PCT + '%，随 status.yml 自动亮灯）。', items: [{ k: '408 进度', v: STUDY_PCT + '%（' + STUDY_SUBJECTS.slice(0, 2).map((s) => s.name + ' ' + s.pct + '%').join(' · ') + '）' }, { k: '海边歌单', v: MUSIC_DATA.playlist_name || '鲸鱼yyyi喜欢的音乐' }] }
+    ];
+
+    const FRIEND_FLEET_SPEC = Array.isArray(HD.fleet) && HD.fleet.length ? HD.fleet : [
+      { id: 'f1', name: '示例博客 · 星海渡轮', type: 'Boat_Ferry', tag: '核心友链 · 前端/生活', desc: '来自 friends.yml 的精选友链，以双层暖光游轮航行在主航道。', link: '/friends/', z: -42, xMin: -58, xMax: 118, speed: 2.6, dir: -1, startX: 46, accent: '#fde68a' },
+      { id: 'f2', name: 'Nekro\'s SEKAI 号', type: 'Boat_Ferry', tag: '灵感邻里 · 二次元/折腾', desc: '温暖的双层夜航游轮，沿着跨海大桥前方的深水航道缓缓驶过。', link: '/friends/', z: -66, xMin: -65, xMax: 130, speed: 2.2, dir: 1, startX: -18, accent: '#f9a8d4' },
+      { id: 'f3', name: '示例博客二 · 轻风帆船', type: 'Boat_Sailboat', tag: '技术与随笔', desc: '来自 friends.yml：记录与分享技术路上的点点滴滴。', link: '/friends/', z: -24, xMin: 20, xMax: 95, speed: 1.5, dir: 1, startX: 34, accent: '#93c5fd' },
+      { id: 'f4', name: '示例博客三 · 静谧帆船', type: 'Boat_Sailboat', tag: '随笔 · 安静的角落', desc: '来自 friends.yml：一个安静的角落，在蓝调海面迎风慢行。', link: '/friends/', z: 18, xMin: 18, xMax: 78, speed: 1.35, dir: -1, startX: 48, accent: '#a5f3fc' },
+      { id: 'f5', name: '夜跑同路人 · 水上巴士', type: 'Boat_WaterBus', tag: '跑步与摄影', desc: '沿着跨海马拉松大桥下方海面巡航的快艇，与桥上的夜跑者遥相呼应。', link: '/running/', z: -54, xMin: -52, xMax: 110, speed: 3.3, dir: 1, startX: 72, accent: '#5eead4' },
+      { id: 'f6', name: '408 研友号 · 港口快艇', type: 'Boat_WaterBus', tag: 'CS · 考研上岸', desc: '绕着东岸 408 进度灯塔巡航的伙伴小艇，一起奔赴终点！', link: '/status/', z: -32, xMin: -46, xMax: 92, speed: 2.9, dir: -1, startX: -28, accent: '#c4b5fd' }
+    ];
+
+    const GALLERY_PHOTOS = Array.isArray(HD.gallery) && HD.gallery.length ? HD.gallery : [
+      { src: '/img/photos/100.jpg', title: '实拍影像 #01 · 来自你的 /photos/ 画廊' },
+      { src: '/img/photos/150.jpg', title: '实拍影像 #02 · 来自你的 /photos/ 画廊' },
+      { src: '/img/photos/200.jpg', title: '实拍影像 #03 · 来自你的 /photos/ 画廊' },
+      { src: '/img/photos/202.jpg', title: '实拍影像 #04 · 来自你的 /photos/ 画廊' },
+      { src: '/img/photos/227.jpg', title: '实拍影像 #05 · 来自你的 /photos/ 画廊' },
+      { src: '/img/photos/50.jpg', title: '实拍影像 #06 · 来自你的 /photos/ 画廊' }
+    ];
+    document.getElementById('tele-go-wall').textContent = '进入完整照片墙 (' + PHOTO_COUNT + ' 张) →';
+
+    const APEX_QUOTES = [
+      '“幸福就像是隐藏在电影里的彩蛋，总在不经意间照亮奔跑的夜晚。”',
+      '“人生和赛道一样，不能靠想象跑完 42.195 公里，只能一公里一公里地跑。”',
+      '“把课本里的知识写成代码，把代码做成系统，这就是计算机最迷人的地方。”',
+      '“休息一下，生命力会重新拥抱你。”'
+    ];
+
+    const TIME_PRESETS = {
+      dusk: { bgIntensity: 1.15, envIntensity: 1.12, exposure: 1.08, fogColor: 0x1d2044, fogDensity: 0.00135, waterColor: 0x0a1734, sunColor: 0xffa8c8, sunLightColor: 0xff9ec2, sunLightIntensity: 2.3, hemiIntensity: 1.05, starOpacity: 0.28, bloomStrength: 0.24, beamOpacity: 0.04 },
+      blue: { bgIntensity: 0.90, envIntensity: 0.96, exposure: 1.02, fogColor: 0x0b1530, fogDensity: 0.00150, waterColor: 0x051026, sunColor: 0xd8a8e6, sunLightColor: 0x8fb8ff, sunLightIntensity: 1.75, hemiIntensity: 0.92, starOpacity: 0.65, bloomStrength: 0.28, beamOpacity: 0.08 },
+      night: { bgIntensity: 0.36, envIntensity: 0.52, exposure: 0.98, fogColor: 0x040816, fogDensity: 0.00168, waterColor: 0x030816, sunColor: 0x9ec5ff, sunLightColor: 0x6c96e8, sunLightIntensity: 1.05, hemiIntensity: 0.62, starOpacity: 1.0, bloomStrength: 0.40, beamOpacity: 0.13 }
+    };
+
+    // Exact same Bridge Deck & West Ramp Elevation Curves as Blender (Three.js Y = Blender Z, Three.js Z = -Blender Y!)
+    const BRIDGE_Z = -96.0;
+    const PROMENADE_X = -64.5;
+    const PROMENADE_Y = 2.25;
+    const SKYWALK_Z_CENTER = -86.9; // Cantilevered completely OUTSIDE bridge pylons & cables (Z = -90.05)!
+
+    function bridgeDeckY(x) {
+      if (x <= -125.0) return 2.25;
+      if (x < -55.0) {
+        const t = (x + 125.0) / 70.0;
+        const s = t * t * (3.0 - 2.0 * t);
+        return 2.25 + (15.5 - 2.25) * s;
+      }
+      if (x <= 135.0) {
+        const t = (x + 55.0) / 190.0;
+        return 15.5 + Math.sin(t * Math.PI) * 2.2;
+      }
+      if (x < 205.0) {
+        const t = (x - 135.0) / 70.0;
+        const s = t * t * (3.0 - 2.0 * t);
+        return 15.5 + (3.2 - 15.5) * s;
+      }
+      return 3.2;
+    }
+
+    function westRampY(yBl) {
+      const zTop = bridgeDeckY(PROMENADE_X);
+      if (yBl <= 24.0) return PROMENADE_Y;
+      if (yBl >= 86.9) return zTop;
+      const t = (yBl - 24.0) / (86.9 - 24.0);
+      const s = t * t * (3.0 - 2.0 * t);
+      return PROMENADE_Y + (zTop - PROMENADE_Y) * s;
+    }
+
+    const host = document.getElementById('canvas-host');
+    const pinLayer = document.getElementById('pin-layer');
+    const bottomRail = document.getElementById('bottom-rail');
+    const drawer = document.getElementById('info-drawer');
+    const musicDrawer = document.getElementById('music-drawer');
+    const lanternModal = document.getElementById('lantern-modal');
+    const telescopeModal = document.getElementById('telescope-modal');
+    const modeBanner = document.getElementById('mode-banner');
+    const modeLabel = document.getElementById('mode-label');
+    const modeStat = document.getElementById('mode-stat');
+    const apexQuoteEl = document.getElementById('apex-quote');
+    const apexQuoteText = document.getElementById('apex-quote-text');
+    const apexTag = document.getElementById('apex-tag');
+    const loaderEl = document.getElementById('loader');
+    const portalVeil = document.getElementById('portal-veil');
+    const toastEl = document.getElementById('toast');
+
+    // =========================================================================
+    // 1. Scene, Renderer, Camera & Bloom
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(TIME_PRESETS.blue.fogColor, TIME_PRESETS.blue.fogDensity);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = TIME_PRESETS.blue.exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 2400);
+    const isMobile = window.innerWidth < 680;
+    camera.position.set(isMobile ? -30 : -22.0, 6.8, isMobile ? 58 : 50.0);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(6.0, 12.2, -8.0);
+    controls.minDistance = 0.1;
+    controls.maxDistance = 165;
+    controls.maxPolarAngle = Math.PI * 0.494;
+    controls.update();
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.55, 0.92);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    function makeCircleSprite() {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.35, 'rgba(255,255,255,0.75)');
+      grad.addColorStop(0.72, 'rgba(255,255,255,0.16)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const circleSprite = makeCircleSprite();
+
+    // =========================================================================
+    // 2. Sky Dome, 3D Starfield, Reflective Bay Water & Lighting
+    // =========================================================================
+    const texLoader = new THREE.TextureLoader();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    texLoader.load('/harbor/assets/blue_hour_env_2k.jpg', (envTex) => {
+      envTex.mapping = THREE.EquirectangularReflectionMapping;
+      envTex.colorSpace = THREE.SRGBColorSpace;
+      scene.background = envTex;
+      scene.backgroundIntensity = TIME_PRESETS.blue.bgIntensity;
+      scene.environment = pmrem.fromEquirectangular(envTex).texture;
+      scene.environmentIntensity = TIME_PRESETS.blue.envIntensity;
+    });
+
+    const starCount = 1100;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.14 + Math.random() * 0.86);
+      const r = 520 + Math.random() * 140;
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      const tint = i % 5 === 0 ? [1.0, 0.92, 0.78] : (i % 6 === 0 ? [0.76, 0.88, 1.0] : [1.0, 1.0, 1.0]);
+      starColors[i * 3] = tint[0]; starColors[i * 3 + 1] = tint[1]; starColors[i * 3 + 2] = tint[2];
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 3.4, map: circleSprite, vertexColors: true,
+      transparent: true, opacity: TIME_PRESETS.blue.starOpacity,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+    });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // =========================================================================
+    // 2B. Custom Darling-Harbour Black-Mirror + Gentle Organic Swell Ocean Shader!
+    //     - Zero tiled texture grid (pure non-periodic multi-octave GLSL swells & ripples)
+    //     - Real 3D vertex Gerstner harbor swells (gentle organic ocean breathing)
+    //     - Anisotropic horizontal micro-ripples stretching Ferris wheel & city lights
+    //       into silky vertical shimmering ribbons on deep obsidian-sapphire water!
+    // =========================================================================
+    const waterGeo = new THREE.PlaneGeometry(1800, 1800, 160, 160);
+    const water = new Water(waterGeo, {
+      textureWidth: 1024, textureHeight: 1024,
+      sunDirection: new THREE.Vector3(-0.08, 0.14, -1.0).normalize(),
+      sunColor: TIME_PRESETS.blue.sunColor,
+      waterColor: TIME_PRESETS.blue.waterColor,
+      distortionScale: 1.0, fog: true
+    });
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.0;
+
+    // Upgrade Water's ShaderMaterial in-place while preserving its real-time 1024x1024 planar mirrorSampler!
+    water.material.vertexShader = /* glsl */`
+      uniform mat4 textureMatrix;
+      uniform float time;
+
+      varying vec4 mirrorCoord;
+      varying vec4 worldPosition;
+      varying float vWaveHeight;
+
+      #include <common>
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+
+      // Gentle 4-component non-orthogonal harbor ocean swells (Direction 3: organic rolling sea!)
+      float harborSwell(vec2 p, float t) {
+        float w = 0.0;
+        w += sin(dot(p, vec2(0.19, 0.24)) + t * 1.15) * 0.068;
+        w += sin(dot(p, vec2(-0.27, 0.16)) + t * 1.42 + 1.3) * 0.052;
+        w += sin(dot(p, vec2(0.08, -0.38)) + t * 1.85 + 2.7) * 0.032;
+        w += sin(dot(p, vec2(0.41, 0.12)) - t * 2.10 + 0.5) * 0.020;
+        return w;
+      }
+
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        float distFade = 1.0 - smoothstep(140.0, 480.0, length(wp.xz));
+        float h = harborSwell(wp.xz, time) * distFade;
+        wp.y += h;
+        vWaveHeight = h;
+
+        worldPosition = wp;
+        mirrorCoord = textureMatrix * wp;
+        vec4 mvPosition = viewMatrix * wp;
+        gl_Position = projectionMatrix * mvPosition;
+
+        #include <logdepthbuf_vertex>
+        #include <fog_vertex>
+      }
+    `;
+
+    water.material.fragmentShader = /* glsl */`
+      uniform sampler2D mirrorSampler;
+      uniform float alpha;
+      uniform float time;
+      uniform float distortionScale;
+      uniform vec3 sunColor;
+      uniform vec3 sunDirection;
+      uniform vec3 eye;
+      uniform vec3 waterColor;
+
+      varying vec4 mirrorCoord;
+      varying vec4 worldPosition;
+      varying float vWaveHeight;
+
+      #include <common>
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+
+      // Smooth hash-based 2D value noise (zero periodic tiling!)
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      // Value noise + analytical gradient (df/dx, df/dy) for silky continuous water normals
+      vec3 noised(vec2 x) {
+        vec2 i = floor(x);
+        vec2 f = fract(x);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        vec2 du = 6.0 * f * (1.0 - f);
+
+        float a = hash21(i + vec2(0.0, 0.0));
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+
+        float k0 = a;
+        float k1 = b - a;
+        float k2 = c - a;
+        float k3 = a - b - c + d;
+
+        return vec3(
+          k0 + k1 * u.x + k2 * u.y + k3 * u.x * u.y,
+          du * (vec2(k1, k2) + k3 * u.yx)
+        );
+      }
+
+      // Multi-scale Ocean Normal: Long Organic Swells (Dir 3) + Darling Harbour Fine Horizontal Ripples (Dir 1)
+      vec3 computeOceanNormal(vec2 p, float t, float camDist) {
+        // 1) Long organic swell gradients matching vertex displacement (calm harbor rolling feel)
+        vec2 grad = vec2(0.0);
+        grad += vec2(0.19, 0.24) * cos(dot(p, vec2(0.19, 0.24)) + t * 1.15) * 0.075;
+        grad += vec2(-0.27, 0.16) * cos(dot(p, vec2(-0.27, 0.16)) + t * 1.42 + 1.3) * 0.058;
+        grad += vec2(0.08, -0.38) * cos(dot(p, vec2(0.08, -0.38)) + t * 1.85 + 2.7) * 0.036;
+        grad += vec2(0.41, 0.12) * cos(dot(p, vec2(0.41, 0.12)) - t * 2.10 + 0.5) * 0.022;
+
+        // Distance-based anti-aliasing to keep far horizon silky smooth with zero shimmer noise
+        float nearDetail = 1.0 - smoothstep(25.0, 260.0, camDist);
+        float fineDetail = 1.0 - smoothstep(10.0, 110.0, camDist);
+
+        // 2) Non-periodic organic fBm wind ripples (anisotropically stretched slightly wider along X
+        //    so Ferris wheel & harbor lights pull into vertical Darling-Harbour silk ribbons!)
+        mat2 rot1 = mat2(0.84, -0.54, 0.54, 0.84);
+        mat2 rot2 = mat2(0.62, 0.78, -0.78, 0.62);
+
+        vec2 p1 = vec2(p.x * 0.34, p.y * 0.82) + vec2(t * 0.32, -t * 0.52);
+        vec3 n1 = noised(p1);
+        grad += vec2(n1.y * 0.34, n1.z * 0.82) * 0.072 * (0.35 + 0.65 * nearDetail);
+
+        vec2 p2 = rot1 * vec2(p.x * 0.78, p.y * 1.55) + vec2(-t * 0.48, t * 0.76);
+        vec3 n2 = noised(p2);
+        vec2 g2 = n2.yz * rot1;
+        grad += vec2(g2.x * 0.78, g2.y * 1.55) * 0.042 * nearDetail;
+
+        vec2 p3 = rot2 * vec2(p.x * 1.85, p.y * 3.40) + vec2(t * 0.85, -t * 1.15);
+        vec3 n3 = noised(p3);
+        vec2 g3 = n3.yz * rot2;
+        grad += vec2(g3.x * 1.85, g3.y * 3.40) * 0.020 * fineDetail;
+
+        // Ultra-fine capillary shimmer ripples up close
+        vec2 p4 = vec2(p.x * 3.6, p.y * 6.8) + vec2(-t * 1.25, t * 1.65);
+        vec3 n4 = noised(p4);
+        grad += vec2(n4.y * 3.6, n4.z * 6.8) * 0.0085 * fineDetail;
+
+        return normalize(vec3(-grad.x, 1.0, -grad.y));
+      }
+
+      void main() {
+        #include <logdepthbuf_fragment>
+
+        vec3 worldToEye = eye - worldPosition.xyz;
+        float dist = length(worldToEye);
+        vec3 V = worldToEye / max(dist, 0.0001);
+
+        vec3 N = computeOceanNormal(worldPosition.xz, time, dist);
+
+        // Anisotropic Darling-Harbour reflection distortion:
+        // Tighter lateral wobble, richer vertical light-ribbon pull along view plane!
+        vec2 baseUV = mirrorCoord.xy / max(mirrorCoord.w, 0.0001);
+        float distFactor = (0.0022 + 0.52 / (dist + 6.0)) * distortionScale;
+        vec2 reflOffset = vec2(N.x * 0.58, N.z * 1.85) * distFactor;
+
+        // 3-tap silky vertical-ribbon reflection sampling (makes night harbor lights glide like satin!)
+        vec3 rCenter = texture2D(mirrorSampler, clamp(baseUV + reflOffset, 0.002, 0.998)).rgb;
+        vec3 rUp     = texture2D(mirrorSampler, clamp(baseUV + reflOffset * vec2(0.75, 1.55) + vec2(0.0, 0.0045), 0.002, 0.998)).rgb;
+        vec3 rDown   = texture2D(mirrorSampler, clamp(baseUV + reflOffset * vec2(0.75, 0.45) - vec2(0.0, 0.0045), 0.002, 0.998)).rgb;
+        vec3 reflection = rCenter * 0.50 + rUp * 0.25 + rDown * 0.25;
+
+        // Preserve vivid luminous city/Ferris/boat highlights in reflection while keeping dark sky calm!
+        float reflLuma = dot(reflection, vec3(0.299, 0.587, 0.114));
+        float highlightRibbon = smoothstep(0.32, 1.05, reflLuma);
+        reflection *= mix(0.86, 1.18, highlightRibbon);
+
+        // Physically-based Schlick Fresnel:
+        // - Steep look-down foreground -> deep obsidian-sapphire harbor water (Direction 1!)
+        // - Grazing horizon view -> smooth mirror reflection of twilight sky & landmarks!
+        float NdotV = max(dot(N, V), 0.0);
+        float fresnel = 0.04 + 0.96 * pow(1.0 - NdotV, 4.1);
+        // Let bright harbor lights still shimmer gracefully even at steeper foreground angles (Darling Harbour signature!)
+        float reflMix = clamp(fresnel * 0.88 + highlightRibbon * 0.36, 0.06, 0.95);
+
+        // Deep Obsidian-Sapphire Harbor Water Body + subtle cool teal subsurface lift on swell crests
+        vec3 deepObsidian = waterColor * 0.34;
+        vec3 swellCrestTint = waterColor * vec3(0.75, 1.05, 1.28) * clamp(vWaveHeight * 4.5 + 0.35, 0.0, 1.0) * 0.28;
+        vec3 bodyColor = deepObsidian + swellCrestTint * (1.0 - fresnel);
+
+        // Crisp twilight sun/horizon specular glints across micro-ripples
+        vec3 L = normalize(sunDirection);
+        vec3 R = reflect(-L, N);
+        float RdotV = max(dot(R, V), 0.0);
+        vec3 specGlint = sunColor * (pow(RdotV, 420.0) * 1.45 + pow(RdotV, 56.0) * 0.14);
+
+        vec3 color = mix(bodyColor, reflection, reflMix) + specGlint;
+        gl_FragColor = vec4(color, alpha);
+
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }
+    `;
+    water.material.needsUpdate = true;
+    scene.add(water);
+
+    const hemiLight = new THREE.HemisphereLight(0x4b74cc, 0x101830, TIME_PRESETS.blue.hemiIntensity);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(TIME_PRESETS.blue.sunLightColor, TIME_PRESETS.blue.sunLightIntensity);
+    sunLight.position.set(16, 18, -54);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 160;
+    sunLight.shadow.camera.left = -55; sunLight.shadow.camera.right = 45;
+    sunLight.shadow.camera.top = 38; sunLight.shadow.camera.bottom = -10;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0x88b4ff, 1.05);
+    fillLight.position.set(-22, 18, 38);
+    scene.add(fillLight);
+
+    [
+      [0, 3.6, 2.5, 22, 24],
+      [-10.5, 4.6, 15.0, 18, 22],
+      [-10.5, 4.8, 25.0, 20, 24],
+      [-26.0, 4.8, 2.0, 20, 26],
+      [-44.0, 4.8, 2.0, 20, 26]
+    ].forEach(([x, y, z, intensity, dist]) => {
+      const pl = new THREE.PointLight(0xffb86c, intensity, dist, 1.6);
+      pl.position.set(x, y, z);
+      scene.add(pl);
+    });
+
+    // =========================================================================
+    // 3. Zero-Clipping Connected 42.195 km Coastal-to-Bridge Marathon Loop (Scheme A)!
+    //    Separated Three-Arch Architecture:
+    //    - 0.000 km START Arch (West Boardwalk Entrance, X = -53.5, Cool Ice-Cyan)
+    //    - 21.0975 km HALFWAY Arch (Bridge Center Span Skywalk, X = +40.0, Warm Gold)
+    //    - 42.195 km GRAND FINISH Arch (Ferris Wheel Plaza Entrance, X = -12.4, Champagne Gold & Rose!)
+    // =========================================================================
+    const loopPts = [];
+    const DECK_EPS = 0.05;
+
+    // A. Start at 0.000 km START Arch (X = -53.5, Z = +2.65, heading West toward Ramp!)
+    loopPts.push(new THREE.Vector3(-53.5, 1.12 + DECK_EPS, 2.65));
+    loopPts.push(new THREE.Vector3(-56.0, 1.12 + DECK_EPS, 2.65));
+    // B. Outbound Smooth Sloped Ramp onto West Coast Promenade (X: -56.0 -> -62.0, Y: 1.12 -> 2.25)
+    for (let i = 1; i <= 4; i++) {
+      const k = i / 4;
+      loopPts.push(new THREE.Vector3(-56.0 - 6.0 * k, 1.12 + (PROMENADE_Y - 1.12) * k + DECK_EPS, 2.65));
+    }
+    // Gentle corner turn onto West Promenade (X: -63.7, Z: +0.5 -> -24.0)
+    loopPts.push(new THREE.Vector3(-63.7, PROMENADE_Y + DECK_EPS, 0.5));
+    for (let yBl = 6.0; yBl <= 24.0; yBl += 6.0) loopPts.push(new THREE.Vector3(-63.7, PROMENADE_Y + DECK_EPS, -yBl));
+    // C. Climb Dedicated 64m Elevated West Viaduct Ramp (X: -63.7, Y_bl: 30 -> 84)
+    for (let yBl = 30.0; yBl <= 84.0; yBl += 6.0) loopPts.push(new THREE.Vector3(-63.7, westRampY(yBl) + DECK_EPS, -yBl));
+    // Corner landing onto Cantilevered Bridge Skywalk
+    loopPts.push(new THREE.Vector3(-62.5, bridgeDeckY(-62.5) + DECK_EPS, -86.1));
+    // D. Outbound Ocean-Side Skywalk Lane across ENTIRE Bridge (passing 21.0975 km Arch at X = +40!)
+    for (let x = -55.0; x <= 135.0; x += 10.0) loopPts.push(new THREE.Vector3(x, bridgeDeckY(x) + DECK_EPS, -86.1));
+    // E. Smooth Circular U-Turn on East Turnaround Viewing Deck
+    const zEast = bridgeDeckY(136.0) + DECK_EPS;
+    loopPts.push(new THREE.Vector3(137.4, zEast, -86.3));
+    loopPts.push(new THREE.Vector3(138.0, zEast, -86.9));
+    loopPts.push(new THREE.Vector3(137.4, zEast, -87.5));
+    // F. Return Inner Skywalk Lane (X: +135 -> -62, Z: -87.7)
+    for (let x = 135.0; x >= -62.0; x -= 10.0) loopPts.push(new THREE.Vector3(x, bridgeDeckY(x) + DECK_EPS, -87.7));
+    loopPts.push(new THREE.Vector3(-65.2, bridgeDeckY(-65.2) + DECK_EPS, -86.5));
+    // G. Descend Elevated West Viaduct Ramp
+    for (let yBl = 82.0; yBl >= 24.0; yBl -= 6.0) loopPts.push(new THREE.Vector3(-65.2, westRampY(yBl) + DECK_EPS, -yBl));
+    // H. Return West Promenade & Sloped Ramp onto Boardwalk Final Sprint (Z: +1.35)
+    for (let yBl = 18.0; yBl >= 2.0; yBl -= 6.0) loopPts.push(new THREE.Vector3(-65.2, PROMENADE_Y + DECK_EPS, -yBl));
+    loopPts.push(new THREE.Vector3(-64.0, PROMENADE_Y + DECK_EPS, 1.35));
+    for (let i = 1; i <= 4; i++) {
+      const k = i / 4;
+      loopPts.push(new THREE.Vector3(-62.0 + 6.0 * k, PROMENADE_Y + (1.12 - PROMENADE_Y) * k + DECK_EPS, 1.35));
+    }
+    for (let x = -50.0; x <= -12.4; x += 7.52) loopPts.push(new THREE.Vector3(x, 1.12 + DECK_EPS, 1.35));
+    // I. Grand Finish Crossing at X=-12.4 -> Plaza Recovery U-turn -> Cool-Down Jog back to Start Arch (X=-53.5)
+    loopPts.push(new THREE.Vector3(-10.8, 1.12 + DECK_EPS, 2.0));
+    for (let x = -14.0; x >= -47.0; x -= 8.25) loopPts.push(new THREE.Vector3(x, 1.12 + DECK_EPS, 2.65));
+
+    const marathonCurve = new THREE.CatmullRomCurve3(loopPts, true, 'centripetal', 0.2);
+
+    // Dynamically locate exact curve parameters for Halfway Arch (X=+40 outbound) & Finish Arch (X=-12.4 return)!
+    let T_HALF = 0.28, T_FINISH = 0.90;
+    let bestHalfD = 1e9, bestFinD = 1e9;
+    const tmpScan = new THREE.Vector3();
+    for (let i = 0; i < 600; i++) {
+      const tt = i / 600;
+      marathonCurve.getPointAt(tt, tmpScan);
+      if (tmpScan.z < -85.5 && tmpScan.z > -86.6) {
+        const d = Math.abs(tmpScan.x - 40.0);
+        if (d < bestHalfD) { bestHalfD = d; T_HALF = tt; }
+      }
+      if (tmpScan.z > 0.8 && tmpScan.z < 1.8 && tt > 0.7) {
+        const d = Math.abs(tmpScan.x - (-12.4));
+        if (d < bestFinD) { bestFinD = d; T_FINISH = tt; }
+      }
+    }
+
+    // Split flush running lane ribbon dynamically by real annual running progress (RUN_PCT%)!
+    const totalSamples = 420;
+    const progressSplit = Math.max(8, Math.min(totalSamples - 4, Math.floor(totalSamples * (RUN_PCT / 100))));
+    const donePts = [];
+    const todoPts = [];
+    for (let i = 0; i <= totalSamples; i++) {
+      const p = marathonCurve.getPointAt(i / totalSamples);
+      if (i <= progressSplit) donePts.push(p);
+      if (i >= progressSplit) todoPts.push(p);
+    }
+    const doneGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(donePts), 240, 0.075, 5, false);
+    const doneMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+    const doneTrackMesh = new THREE.Mesh(doneGeo, doneMat);
+    doneTrackMesh.userData.landmarkId = 'runtrack';
+    scene.add(doneTrackMesh);
+
+    const todoGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(todoPts), 160, 0.055, 5, false);
+    const todoMat = new THREE.MeshBasicMaterial({ color: 0x7c93b8, transparent: true, opacity: 0.55 });
+    const todoTrackMesh = new THREE.Mesh(todoGeo, todoMat);
+    todoTrackMesh.userData.landmarkId = 'runtrack';
+    scene.add(todoTrackMesh);
+
+    // Crisp Double-Sided Illuminated Overhead Marquee Signs for All 3 Separated Arches!
+    function mountArchSign(x, y, z, w, h, thick, mainText, subText, gradA, gradB, borderCol, mainCol) {
+      const cv = document.createElement('canvas');
+      cv.width = 1024; cv.height = 224;
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 1024, 224);
+      g.addColorStop(0, gradA); g.addColorStop(1, gradB);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 224);
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(12, 12, 1000, 200);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = borderCol;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = mainCol;
+      ctx.font = '800 78px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.fillText(mainText, 512, 88);
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+      ctx.font = '600 36px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.fillText(subText, 512, 166);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      const geo = new THREE.PlaneGeometry(w, h);
+      // Both -X and +X faces (arches straddle Y in Blender -> Z in Three.js, facing along X!)
+      const mWest = new THREE.Mesh(geo, mat);
+      mWest.position.set(x - thick * 0.5 - 0.015, y, z);
+      mWest.rotation.y = -Math.PI * 0.5;
+      const mEast = new THREE.Mesh(geo, mat);
+      mEast.position.set(x + thick * 0.5 + 0.015, y, z);
+      mEast.rotation.y = Math.PI * 0.5;
+      mWest.userData.landmarkId = 'runtrack';
+      mEast.userData.landmarkId = 'runtrack';
+      scene.add(mWest, mEast);
+    }
+
+    // 1) 0.000 km START Arch Banner (X = -53.5, Cool Cyan)
+    mountArchSign(-53.5, 4.72, 2.0, 3.96, 0.72, 0.28,
+      'START · 0.000 KM', '西岸滨海起跑门 · 出发跨海',
+      '#08203a', '#0c3554', '#38bdf8', '#e0f2fe');
+    // 2) 21.0975 km HALFWAY Arch Banner (X = +40.0, Warm Gold)
+    mountArchSign(40.0, bridgeDeckY(40.0) + 4.48, -86.9, 2.94, 0.66, 0.30,
+      '21.0975 KM · HALFWAY', '跨海大桥半马折返点',
+      '#241808', '#3c260a', '#fbbf24', '#fef3c7');
+    // 3) 42.195 km GRAND FINISH Arch Banner (X = -12.4, Champagne Gold & Sunset Rose!)
+    mountArchSign(-12.4, 5.08, 2.0, 4.40, 0.88, 0.46,
+      '42.195 KM · FINISH', 'ENDLESSLIU 蓝调海湾终点冲刺门',
+      '#2a1026', '#3d1c10', '#f9a8d4', '#fef08a');
+
+    // Blender 5.3 Stylized Pixar 5-Head-Tall 3D Teen Marathon Runner (Rigged + Animated GLB!)
+    const runnerGroup = new THREE.Group();
+    let runnerMixer = null;
+    let runnerAction = null;
+    const runnerKeyLight = new THREE.PointLight(0xffe8cc, 3.8, 7.5, 1.6);
+    runnerKeyLight.position.set(0.3, 2.35, 1.25); // Warm front-top lighting on Pixar face & jersey (+Z is front!)
+    const runnerRimLight = new THREE.PointLight(0x7dd3fc, 2.4, 6.0, 1.7);
+    runnerRimLight.position.set(-0.4, 2.0, -1.1); // Cool blue-hour rim light on back & 408 bib!
+    runnerGroup.add(runnerKeyLight, runnerRimLight);
+    scene.add(runnerGroup);
+
+    // =========================================================================
+    // 4. Realistic Blender 5.3 Flowing Bridge Highway Traffic (Sedans, SUVs & Night Buses!)
+    //    Cloned from bridge_vehicles.glb with metallic clearcoat paint variants,
+    //    4 sculpted alloy wheels, tinted glass, LED headlights & full-width crimson taillights!
+    // =========================================================================
+    const CAR_COUNT = 28;
+    const cars = [];
+    const laneZOffsets = [1.7, 4.1, -1.7, -4.1]; // 2 eastbound (+X), 2 westbound (-X)
+    const CAR_PALETTE = [0xdce4f0, 0x9aa8bc, 0x1e3a66, 0x3b4454, 0xa82432, 0xc9aa78, 0xc84c1e, 0x2a6e7c];
+    for (let i = 0; i < CAR_COUNT; i++) {
+      const lane = i % 4;
+      const dir = lane < 2 ? 1 : -1;
+      const kind = (i % 7 === 0) ? 'Vehicle_Bus' : ((i % 3 === 1) ? 'Vehicle_SUV' : 'Vehicle_Sedan');
+      // Evenly space vehicles per lane so cars never overlap or rear-end!
+      const laneRank = Math.floor(i / 4);
+      const laneTotal = Math.ceil(CAR_COUNT / 4);
+      const baseSpeed = lane % 2 === 0 ? 14.5 : 11.2; // inner fast lane vs outer cruise lane
+      cars.push({
+        x: -130 + ((laneRank + (lane * 0.27)) % laneTotal) / laneTotal * 340,
+        z: BRIDGE_Z + laneZOffsets[lane],
+        dir,
+        kind,
+        colorHex: CAR_PALETTE[i % CAR_PALETTE.length],
+        speed: kind === 'Vehicle_Bus' ? 10.5 : baseSpeed,
+        mesh: null
+      });
+    }
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load('/harbor/assets/bridge_vehicles.glb', (vGltf) => {
+      const vRoot = vGltf.scene;
+      const proto = {
+        Vehicle_Sedan: vRoot.getObjectByName('Vehicle_Sedan'),
+        Vehicle_SUV:   vRoot.getObjectByName('Vehicle_SUV'),
+        Vehicle_Bus:   vRoot.getObjectByName('Vehicle_Bus')
+      };
+      cars.forEach((c) => {
+        const src = proto[c.kind];
+        if (!src) return;
+        const clone = src.clone(true);
+        const sc = c.kind === 'Vehicle_Bus' ? 0.68 : 0.72;
+        clone.scale.setScalar(sc);
+        clone.rotation.order = 'YXZ';
+        clone.traverse((child) => {
+          if (child.isMesh && child.material) {
+            if (child.material.name === 'Car_Paint_Sedan' || child.material.name === 'Car_Paint_SUV') {
+              const tinted = child.material.clone();
+              tinted.color.setHex(c.colorHex);
+              child.material = tinted;
+            } else if (child.material.name === 'Car_LED_Headlight') {
+              child.material.emissiveIntensity = 3.2;
+            } else if (child.material.name === 'Car_LED_Taillight') {
+              child.material.emissiveIntensity = 3.4;
+            } else if (child.material.name === 'Bus_Cabin_Window') {
+              child.material.emissiveIntensity = 1.65;
+            }
+          }
+        });
+        scene.add(clone);
+        c.mesh = clone;
+      });
+    });
+
+    // =========================================================================
+    // 5. Floating Bay Wish Lanterns (🏮 放许愿灯 linked to /guestbook/!)
+    // =========================================================================
+    const wishLanterns = [];
+    const lanternGeo = new THREE.BoxGeometry(0.46, 0.52, 0.46);
+    const lanternBaseGeo = new THREE.BoxGeometry(0.62, 0.08, 0.62);
+    const lanternBaseMat = new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.8 });
+
+    function spawnWishLantern(wishText, author, startX, startZ) {
+      const g = new THREE.Group();
+      const paperMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+      const body = new THREE.Mesh(lanternGeo, paperMat);
+      body.position.y = 0.30;
+      const base = new THREE.Mesh(lanternBaseGeo, lanternBaseMat);
+      base.position.y = 0.04;
+      const glow = new THREE.PointLight(0xffb454, 3.2, 6.5, 1.8);
+      glow.position.y = 0.45;
+      g.add(body, base, glow);
+
+      const lx = startX !== undefined ? startX : (-6.0 + Math.random() * 8.0);
+      const lz = startZ !== undefined ? startZ : (22.5 + Math.random() * 5.0);
+      g.position.set(lx, 0.06, lz);
+      const id = 'lantern_' + wishLanterns.length;
+      g.traverse((c) => { if (c.isMesh) { c.userData.lanternId = id; interactiveMeshes.push(c); } });
+      scene.add(g);
+
+      const entry = {
+        id, group: g, wish: wishText, author: author || '海湾访客',
+        vx: 0.22 + Math.random() * 0.22,
+        vz: -0.18 - Math.random() * 0.20,
+        phase: Math.random() * Math.PI * 2
+      };
+      wishLanterns.push(entry);
+      return entry;
+    }
+
+    // Seed 4 serene floating wish lanterns near the boardwalk overlook so the water glows softly from second 1!
+    const interactiveMeshes = [];
+    spawnWishLantern('祝 EndlessLiu 408 一战成硕，顺利上岸！', '夜跑同好', -3.5, 22.0);
+    spawnWishLantern('下一次半马稳稳冲进 1:25！', '操场跑友', 4.2, 19.5);
+    spawnWishLantern('这片蓝调海湾太治愈了，收藏当电子避风港。', '路过的旅人', -15.5, 16.0);
+    spawnWishLantern('人生和赛道一样，有起伏才精彩。', 'EndlessLiu', 9.5, 14.0);
+
+    // =========================================================================
+    // 6. Soft Volumetric Fog Lighthouse Beam (Zero hard cone edges!) + Sea Fireworks
+    // =========================================================================
+    let lighthousePivot = null;
+    const beamGeo = new THREE.ConeGeometry(8.2, 74, 36, 1, true);
+    beamGeo.translate(0, -37, 0);
+    beamGeo.rotateX(Math.PI / 2);
+    const beamMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0xffe6b0) },
+        uOpacity: { value: TIME_PRESETS.blue.beamOpacity }
+      },
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormalView = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */`
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewDir;
+        void main() {
+          // vUv.y = 1.0 at apex (lighthouse lantern), 0.0 at far cone end
+          float distFromOrigin = 1.0 - vUv.y;
+          float axialFade = smoothstep(0.0, 0.05, distFromOrigin) * pow(max(0.0, vUv.y), 2.35);
+          // Smooth volumetric Fresnel radial fade so cone edges NEVER look like a hard triangle!
+          float edgeSoft = pow(abs(dot(normalize(vNormalView), normalize(vViewDir))), 2.6);
+          float a = axialFade * edgeSoft * uOpacity * 1.45;
+          gl_FragColor = vec4(uColor, a);
+        }
+      `,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const lighthouseBeam = new THREE.Mesh(beamGeo, beamMat);
+
+    const fireworks = [];
+    function launchFirework(targetX, targetY, targetZ) {
+      const fx = targetX !== undefined ? targetX : (-15 + Math.random() * 90);
+      const fy = targetY !== undefined ? targetY : (28 + Math.random() * 16);
+      const fz = targetZ !== undefined ? targetZ : (-58 - Math.random() * 40);
+      const palette = [0xfde68a, 0xf9a8d4, 0x93c5fd, 0x5eead4, 0xfdba74];
+      const baseHex = palette[Math.floor(Math.random() * palette.length)];
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([fx, 0.5, fz]), 3));
+      const rMat = new THREE.PointsMaterial({ color: 0xfffbeb, size: 2.2, map: circleSprite, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const rocket = new THREE.Points(rGeo, rMat);
+      scene.add(rocket);
+      fireworks.push({ phase: 'rising', mesh: rocket, x: fx, y: 0.5, z: fz, targetY: fy, vy: 28 + Math.random() * 8, color: baseHex });
+    }
+    function explodeFirework(fw) {
+      scene.remove(fw.mesh); fw.mesh.geometry.dispose(); fw.mesh.material.dispose();
+      const N = 110;
+      const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), cols = new Float32Array(N * 3);
+      const cMain = new THREE.Color(fw.color), cAccent = new THREE.Color(0xffffff);
+      for (let i = 0; i < N; i++) {
+        pos[i * 3] = fw.x; pos[i * 3 + 1] = fw.y; pos[i * 3 + 2] = fw.z;
+        const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+        const spd = 8.5 + Math.random() * 11.5;
+        vel[i * 3] = s * Math.cos(th) * spd; vel[i * 3 + 1] = u * spd + 2.5; vel[i * 3 + 2] = s * Math.sin(th) * spd;
+        const mixC = i % 4 === 0 ? cAccent : cMain;
+        cols[i * 3] = mixC.r; cols[i * 3 + 1] = mixC.g; cols[i * 3 + 2] = mixC.b;
+      }
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      bGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      const bMat = new THREE.PointsMaterial({ size: 2.3, map: circleSprite, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const pts = new THREE.Points(bGeo, bMat);
+      scene.add(pts);
+      const flash = new THREE.PointLight(fw.color, 36, 95, 1.5);
+      flash.position.set(fw.x, fw.y, fw.z);
+      scene.add(flash);
+      fireworks.push({ phase: 'burst', mesh: pts, flash, vel, age: 0, maxAge: 2.2 });
+    }
+
+    // =========================================================================
+    // 7. Dual-Track Web Audio Mixer (Ocean Surf + Blue-Hour Piano Chimes!)
+    // =========================================================================
+    let audioCtx = null, audioPlaying = false, oceanGain = null, melodyGain = null, chimeTimer = null;
+    const volOceanSlider = document.getElementById('vol-ocean');
+    const volMelodySlider = document.getElementById('vol-melody');
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      oceanGain = audioCtx.createGain(); oceanGain.gain.value = 0.0001; oceanGain.connect(audioCtx.destination);
+      melodyGain = audioCtx.createGain(); melodyGain.gain.value = 0.0001; melodyGain.connect(audioCtx.destination);
+
+      const bufLen = audioCtx.sampleRate * 4;
+      const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for (let i = 0; i < bufLen; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759; b2 = 0.96900*b2 + w*0.1538520;
+        b3 = 0.86650*b3 + w*0.3104856; b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
+        data[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.04; b6 = w*0.115926;
+      }
+      const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+      const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.11;
+      const lfoG = audioCtx.createGain(); lfoG.gain.value = 210;
+      lfo.connect(lfoG); lfoG.connect(lp.frequency);
+      src.connect(lp); lp.connect(oceanGain);
+      src.start(); lfo.start();
+    }
+
+    function applyAudioVolumes() {
+      if (!audioCtx || !audioPlaying) return;
+      const ov = Math.max(0.0001, (Number(volOceanSlider.value) / 100) * 0.65);
+      const mv = Math.max(0.0001, (Number(volMelodySlider.value) / 100) * 0.55);
+      oceanGain.gain.setTargetAtTime(ov, audioCtx.currentTime, 0.15);
+      melodyGain.gain.setTargetAtTime(mv, audioCtx.currentTime, 0.15);
+    }
+
+    function toggleMusicPlayback() {
+      const btn = document.getElementById('btn-music-play');
+      const disc = document.getElementById('vinyl-disc');
+      if (!audioPlaying) {
+        initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioPlaying = true;
+        applyAudioVolumes();
+        btn.textContent = '⏸ 暂停蓝调音乐与海浪声';
+        disc.classList.add('is-spinning');
+        document.getElementById('btn-music-quick').classList.add('is-active');
+
+        // Gentle nostalgic Japanese blue-hour pentatonic progression
+        const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+        let step = 0;
+        const playNote = () => {
+          if (!audioPlaying || !audioCtx) return;
+          const f = scale[(step * 2 + Math.floor(Math.random() * 2)) % scale.length];
+          step++;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+          osc.connect(g); g.connect(melodyGain);
+          osc.start(); osc.stop(audioCtx.currentTime + 2.9);
+        };
+        playNote();
+        chimeTimer = setInterval(playNote, 1850);
+      } else {
+        audioPlaying = false;
+        clearInterval(chimeTimer);
+        if (audioCtx) {
+          oceanGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+          melodyGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+        }
+        btn.textContent = '▶ 开启蓝调海湾音乐 + 海浪声';
+        disc.classList.remove('is-spinning');
+        document.getElementById('btn-music-quick').classList.remove('is-active');
+      }
+    }
+    // Populate NetEase Cloud Music Tracklist ("鲸鱼yyyi喜欢的音乐")
+    const trackListEl = document.getElementById('music-track-list');
+    const neteaseBoxEl = document.getElementById('netease-player-box');
+    const neteaseOpenBtn = document.getElementById('btn-netease-open');
+    document.getElementById('music-pl-title').textContent = MUSIC_DATA.playlist_name || '鲸鱼yyyi喜欢的音乐';
+    let activeTrackIdx = -1;
+
+    function selectNeteaseTrack(idx) {
+      const tracks = MUSIC_DATA.tracks || [];
+      const tr = tracks[idx];
+      if (!tr) return;
+      activeTrackIdx = idx;
+      document.querySelectorAll('.track-row').forEach((el, i) => el.classList.toggle('is-playing', i === idx));
+      document.getElementById('vinyl-disc').classList.add('is-spinning');
+      document.getElementById('btn-music-quick').classList.add('is-active');
+      if (tr.netease_id) {
+        const songUrl = 'https://music.163.com/#/song?id=' + encodeURIComponent(tr.netease_id);
+        neteaseOpenBtn.href = songUrl;
+        neteaseBoxEl.innerHTML =
+          '<iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="100%" height="86" ' +
+          'src="https://music.163.com/outchain/player?type=2&id=' + encodeURIComponent(tr.netease_id) + '&auto=1&height=66" ' +
+          'allow="autoplay"></iframe>';
+      }
+      showToast('🎵 正在海边黑胶亭播放：' + tr.title + ' - ' + tr.artist);
+    }
+
+    (MUSIC_DATA.tracks || []).forEach((tr, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'track-row';
+      btn.innerHTML =
+        '<span class="track-no">' + (tr.no || String(idx + 1).padStart(2, '0')) + '</span>' +
+        '<div class="track-info"><div class="track-name">' + tr.title + '</div><div class="track-artist">' + tr.artist + '</div></div>' +
+        '<span class="track-dur">' + (tr.duration || '') + '</span>';
+      btn.addEventListener('click', () => selectNeteaseTrack(idx));
+      trackListEl.appendChild(btn);
+    });
+    if (MUSIC_DATA.playlist_id) {
+      neteaseOpenBtn.href = 'https://music.163.com/#/playlist?id=' + encodeURIComponent(MUSIC_DATA.playlist_id);
+    }
+
+    document.getElementById('btn-music-play').addEventListener('click', toggleMusicPlayback);
+    volOceanSlider.addEventListener('input', () => {
+      document.getElementById('vol-ocean-val').textContent = volOceanSlider.value + '%';
+      applyAudioVolumes();
+    });
+    volMelodySlider.addEventListener('input', () => {
+      document.getElementById('vol-melody-val').textContent = volMelodySlider.value + '%';
+      applyAudioVolumes();
+    });
+
+    // =========================================================================
+    // 8. Load Blender 4.5 Harbor GLB + Spawn the 6-Boat Harbor Fleet of Friends!
+    // =========================================================================
+    let wheelAssembly = null;
+    const capsulePivots = [];
+    const channelEntries = [];
+    const landmarkNodes = {};
+    const fleetBoats = []; // { spec, mesh, x, dir, wakePoints, wakeGeo }
+
+    gltfLoader.load('/harbor/assets/ferris_wheel.glb', (gltf) => {
+      const root = gltf.scene;
+      scene.add(root);
+
+      // Hide legacy low-poly coastal mound & boxy skyline Group cleanly (replaced by modular Blender 5.3 GLBs!)
+      const legacyCoast = root.getObjectByName('Harbor_Coast_And_Skyline');
+      if (legacyCoast) legacyCoast.visible = false;
+
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.material && obj.material.name === 'Panoramic_Glass') {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: new THREE.Color(0x9bc2f0), metalness: 0.14, roughness: 0.04,
+              clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 2.3,
+              transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide
+            });
+            obj.castShadow = false;
+          } else if (obj.material && obj.material.name === 'Pier_Glass_Rail') {
+            obj.material.transparent = true; obj.material.opacity = 0.26;
+            obj.material.depthWrite = false; obj.castShadow = false;
+          } else if (obj.material && obj.material.name === 'Sailboat_Sail_Glow') {
+            obj.material.transparent = true; obj.material.opacity = 0.88;
+            obj.material.side = THREE.DoubleSide;
+          } else if (obj.name === 'Harbor_Coast_And_Skyline') {
+            // Replaced by high-detail modular Blender 5.3 West CBD & East Mountain-Sea Park GLBs
+            obj.visible = false;
+            obj.castShadow = false; obj.receiveShadow = false;
+          } else if (obj.name === 'Harbor_Bridge') {
+            obj.castShadow = false; obj.receiveShadow = false;
+          }
+
+          if (obj.material && obj.material.name) {
+            const mn = obj.material.name;
+            if (mn === 'Distant_City_WarmWin' || mn === 'Distant_City_CoolWin') obj.material.emissiveIntensity = 1.45;
+            else if (mn === 'Spoke_Accent_LED') obj.material.emissiveIntensity = 0.85;
+            else if (mn === 'Rim_Node_LED') obj.material.emissiveIntensity = 2.0;
+            else if (mn === 'Boardwalk_Lamp_Globe') obj.material.emissiveIntensity = 2.6;
+            else if (mn === 'Bridge_Accent_Light') obj.material.emissiveIntensity = 1.65;
+            else if (mn === 'Lightbox_Posts_Face' || mn === 'Lightbox_Status_Face') obj.material.emissiveIntensity = 1.05;
+          }
+        }
+      });
+
+      wheelAssembly = root.getObjectByName('Wheel_Assembly');
+      lighthousePivot = root.getObjectByName('Lighthouse_Beacon_Pivot');
+      if (lighthousePivot) lighthousePivot.add(lighthouseBeam);
+
+      // Dynamically illuminate the 10 East-Headland 408 Study Progress Lighthouse Rings from status.yml (STUDY_PCT%)!
+      const exactLit = (STUDY_PCT / 100) * 10;
+      for (let ri = 0; ri < 10; ri++) {
+        const rNode = root.getObjectByName('Lighthouse_Ring_' + ri);
+        if (!rNode) continue;
+        rNode.traverse((c) => {
+          if (c.isMesh && c.material) {
+            const mat = c.material;
+            if (ri + 1 <= exactLit) {
+              mat.color.setRGB(0.64, 0.88, 1.0);
+              mat.emissive.setRGB(0.54, 0.84, 1.0);
+              mat.emissiveIntensity = 3.2;
+            } else if (ri < exactLit) {
+              const frac = exactLit - ri; // e.g., 25% -> ri=2 gets 0.50 fractional glow!
+              mat.color.setRGB(0.35 + 0.3 * frac, 0.55 + 0.3 * frac, 0.72 + 0.25 * frac);
+              mat.emissive.setRGB(0.45, 0.78, 1.0);
+              mat.emissiveIntensity = 0.8 + frac * 2.2;
+            } else {
+              mat.color.setRGB(0.14, 0.19, 0.28);
+              mat.emissive.setRGB(0, 0, 0);
+              mat.emissiveIntensity = 0.0;
+            }
+          }
+        });
+      }
+
+      // Spawn the 6-Boat Harbor Fleet of Friends from the 3 Blender boat prototypes!
+      const protoMap = {
+        Boat_Ferry: root.getObjectByName('Boat_Ferry'),
+        Boat_Sailboat: root.getObjectByName('Boat_Sailboat'),
+        Boat_WaterBus: root.getObjectByName('Boat_WaterBus')
+      };
+      Object.values(protoMap).forEach((p) => { if (p) p.visible = false; });
+
+      FRIEND_FLEET_SPEC.forEach((spec, idx) => {
+        const proto = protoMap[spec.type];
+        if (!proto) return;
+        const clone = proto.clone(true);
+        clone.visible = true;
+        clone.position.set(spec.startX, 0.0, spec.z);
+        clone.traverse((c) => {
+          if (c.isMesh) {
+            c.userData.fleetIndex = idx;
+            interactiveMeshes.push(c);
+          }
+        });
+        scene.add(clone);
+
+        // Soft glowing water wake behind each boat
+        const wN = 14;
+        const wGeo = new THREE.BufferGeometry();
+        wGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wN * 3), 3));
+        const wPts = new THREE.Points(wGeo, new THREE.PointsMaterial({
+          color: 0xbae6fd, size: spec.type === 'Boat_Ferry' ? 1.4 : 0.9,
+          map: circleSprite, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        scene.add(wPts);
+
+        fleetBoats.push({ spec, mesh: clone, x: spec.startX, dir: spec.dir, wakeGeo: wGeo, wakeCount: wN });
+      });
+
+      // Bind Interactive Landmarks
+      const bindLandmark = (objName, lmId) => {
+        const node = root.getObjectByName(objName);
+        if (!node) return;
+        landmarkNodes[lmId] = node;
+        node.traverse((c) => { if (c.isMesh) { c.userData.landmarkId = lmId; interactiveMeshes.push(c); } });
+      };
+      bindLandmark('Landmark_Telescope', 'telescope');
+      bindLandmark('Landmark_Music_Booth', 'music');
+      bindLandmark('Landmark_Lightbox_Posts', 'lightbox_posts');
+      bindLandmark('Landmark_Lightbox_Status', 'lightbox_status');
+      bindLandmark('Landmark_Guest_Mooring', 'mooring');
+      bindLandmark('Landmark_Lighthouse', 'lighthouse');
+      bindLandmark('Arch_Start_0km', 'runtrack');
+      bindLandmark('Arch_Halfway_21km', 'runtrack');
+      bindLandmark('Arch_Finish_42km', 'runtrack');
+      interactiveMeshes.push(doneTrackMesh, todoTrackMesh);
+
+      // Load Blender 5.3 Rigged & Animated Pixar 5-Head-Tall 3D Marathon Runner!
+      gltfLoader.load('/harbor/assets/runner_character.glb', (rGltf) => {
+        const model = rGltf.scene;
+        model.scale.setScalar(1.08);
+        model.traverse((c) => {
+          if (c.isMesh) {
+            c.castShadow = true;
+            c.receiveShadow = true;
+            c.userData.landmarkId = 'runtrack';
+            interactiveMeshes.push(c);
+          }
+        });
+        runnerGroup.add(model);
+        if (rGltf.animations && rGltf.animations.length > 0) {
+          runnerMixer = new THREE.AnimationMixer(model);
+          runnerAction = runnerMixer.clipAction(rGltf.animations[0]);
+          runnerAction.setLoop(THREE.LoopRepeat, Infinity);
+          runnerAction.play();
+        }
+      });
+
+      for (let i = 0; i < 16; i++) {
+        const pivot = root.getObjectByName('Capsule_Pivot_' + String(i).padStart(2, '0'));
+        if (pivot) capsulePivots.push(pivot);
+      }
+
+      CHANNELS.forEach((ch, idx) => {
+        const pivot = root.getObjectByName('Capsule_Pivot_' + String(ch.podIndex).padStart(2, '0'));
+        const podNode = root.getObjectByName('Capsule_Channel_' + String(idx).padStart(2, '0'));
+        let glowMat = null;
+        if (podNode) {
+          podNode.traverse((child) => {
+            if (child.isMesh) {
+              child.userData.channelIndex = idx;
+              interactiveMeshes.push(child);
+              if (child.material && child.material.name && child.material.name.startsWith('Channel_Glow_')) glowMat = child.material;
+            }
+          });
+        }
+        channelEntries.push({ ch, pivot, podNode, glowMat, baseEmissive: glowMat ? glowMat.emissiveIntensity : 4.2 });
+      });
+
+      loaderEl.classList.add('is-done');
+    });
+
+    // =========================================================================
+    // 8B. Ultra-Light Async Loading: West Lujiazui Twilight Skyline + East Mountain-Sea Park
+    //     Zero extra PointLights, receiveShadow=false & static matrix lock for silky 60 FPS!
+    // =========================================================================
+    const dynamicCityEmissives = []; // { mat, dusk, blue, night }
+    const aviationBeaconMats = [];
+    let bookhouseWarmMat = null;
+
+    gltfLoader.load('/harbor/assets/west_city_waterfront.glb?v=5', (wGltf) => {
+      const wRoot = wGltf.scene;
+      wRoot.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        obj.matrixAutoUpdate = false;
+        obj.updateMatrix();
+        if (obj.material && obj.material.name) {
+          const mn = obj.material.name;
+          if (mn === 'City_Lujiazui_Atlas') {
+            obj.material.envMapIntensity = 1.15;
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 0.78, blue: 1.08, night: 1.48 });
+          } else if (mn === 'West_Lamp_Warm') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 1.15, blue: 1.65, night: 2.0 });
+          } else if (mn === 'Bookhouse_Warm_Interior') {
+            bookhouseWarmMat = obj.material;
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 0.85, blue: 1.12, night: 1.48 });
+          } else if (mn === 'Bookhouse_Glass_Wall') {
+            obj.material.transparent = true;
+            obj.material.opacity = 0.28;
+            obj.material.depthWrite = false;
+          } else if (mn === 'Marathon_Aid_Cyan_Glow' || mn === 'Marathon_Aid_Gold_Glow') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 1.05, blue: 1.45, night: 1.85 });
+          } else if (mn === 'City_Aviation_Red') {
+            aviationBeaconMats.push(obj.material);
+          }
+        }
+      });
+
+      // Bind Phase 2 West Waterfront Interactive Landmarks (Progressive Disclosure - click & hover!)
+      const bkNode = wRoot.getObjectByName('Landmark_Riverside_Bookhouse');
+      if (bkNode) {
+        landmarkNodes['bookhouse'] = bkNode;
+        bkNode.traverse((c) => { if (c.isMesh) { c.userData.landmarkId = 'bookhouse'; interactiveMeshes.push(c); } });
+      }
+      const aidNode = wRoot.getObjectByName('Landmark_Marathon_Aid_Plaza');
+      if (aidNode) {
+        landmarkNodes['aid_plaza'] = aidNode;
+        aidNode.traverse((c) => { if (c.isMesh) { c.userData.landmarkId = 'aid_plaza'; interactiveMeshes.push(c); } });
+      }
+      scene.add(wRoot);
+    });
+
+    gltfLoader.load('/harbor/assets/east_headland_park.glb?v=5', (eGltf) => {
+      const eRoot = eGltf.scene;
+      eRoot.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        obj.matrixAutoUpdate = false;
+        obj.updateMatrix();
+        if (obj.material && obj.material.name) {
+          const mn = obj.material.name;
+          if (mn === 'East_Mountain_Terrain') {
+            obj.material.envMapIntensity = 0.90;
+            obj.material.roughness = 0.86;
+          } else if (mn === 'East_Warm_Window') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 0.75, blue: 1.02, night: 1.32 });
+          } else if (mn === 'East_Trail_Lantern') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 1.35, blue: 2.05, night: 2.55 });
+          } else if (mn === 'East_Tunnel_LED') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 1.25, blue: 1.85, night: 2.30 });
+          } else if (mn === 'East_Deck_Accent') {
+            dynamicCityEmissives.push({ mat: obj.material, dusk: 0.85, blue: 1.25, night: 1.65 });
+          } else if (mn === 'East_Beacon_Red') {
+            aviationBeaconMats.push(obj.material);
+          }
+        }
+      });
+
+      const sumNode = eRoot.getObjectByName('Landmark_East_Summit');
+      if (sumNode) {
+        landmarkNodes['east_summit'] = sumNode;
+        sumNode.traverse((c) => { if (c.isMesh) { c.userData.landmarkId = 'east_summit'; interactiveMeshes.push(c); } });
+      }
+      scene.add(eRoot);
+    });
+
+    // =========================================================================
+    // 9. Floating 3D Tags (Capsules + Landmarks + Fleet Boats) & Bottom Rail
+    // =========================================================================
+    const pinEls = new Map();
+    const railBtns = new Map();
+
+    CHANNELS.forEach((ch, idx) => {
+      const pin = document.createElement('div');
+      pin.className = 'cap-pin';
+      pin.style.setProperty('--cap-accent', ch.accent);
+      pin.innerHTML = '<div class="cap-tag"><span class="cap-dot"></span><span>' + ch.name + '</span></div><div class="cap-stem"></div>';
+      pin.addEventListener('mouseenter', () => { if (selectedIdx === null && rideIdx === null && !pacerActive) { hoveredIdx = idx; updateHighlightVisuals(); } });
+      pin.addEventListener('mouseleave', () => { if (hoveredIdx === idx) { hoveredIdx = null; updateHighlightVisuals(); } });
+      pin.addEventListener('click', (e) => { e.stopPropagation(); focusChannel(idx); });
+      pinLayer.appendChild(pin);
+      pinEls.set(ch.id, pin);
+
+      const rb = document.createElement('button');
+      rb.className = 'rail-btn';
+      rb.textContent = ch.name;
+      rb.addEventListener('click', () => focusChannel(idx));
+      bottomRail.appendChild(rb);
+      railBtns.set(ch.id, rb);
+    });
+
+    const LANDMARK_PINS = [
+      { id: 'telescope', label: '🔭 望远镜', accent: '#7dd3fc', yOff: 2.2 },
+      { id: 'music', label: '🎵 音乐灯箱', accent: '#c4b5fd', yOff: 3.1 },
+      { id: 'lightbox_posts', label: '📰 最新文章', accent: '#93c5fd', yOff: 3.1 },
+      { id: 'lightbox_status', label: '📡 状态灯箱', accent: '#f9a8d4', yOff: 3.1 },
+      { id: 'mooring', label: '⚓ 友链空泊位', accent: '#5eead4', yOff: 2.2 },
+      { id: 'lighthouse', label: '🗼 408进度灯塔 (' + STUDY_PCT + '%)', accent: '#7dd3fc', yOff: 19.2 },
+      { id: 'arch_start', label: '🟢 0km 起点拱门', accent: '#38bdf8', yOff: 6.2 },
+      { id: 'arch_finish', label: '🏆 42.195km 终点拱门', accent: '#f9a8d4', yOff: 6.7 },
+      { id: 'runtrack', label: '🏃 408 跑者 · 点击跟跑', accent: '#fde68a', yOff: 2.35 }
+    ];
+    const lmPinEls = new Map();
+    LANDMARK_PINS.forEach((lp) => {
+      const pin = document.createElement('div');
+      pin.className = 'cap-pin is-landmark';
+      pin.style.setProperty('--cap-accent', lp.accent);
+      pin.innerHTML = '<div class="cap-tag"><span>' + lp.label + '</span></div><div class="cap-stem"></div>';
+      pin.addEventListener('click', (e) => { e.stopPropagation(); openLandmark(lp.id); });
+      pinLayer.appendChild(pin);
+      lmPinEls.set(lp.id, pin);
+    });
+
+    // Subtle Boat Pins for the Harbor Fleet (shows friend blog name cleanly!)
+    const boatPinEls = FRIEND_FLEET_SPEC.map((sp, idx) => {
+      const pin = document.createElement('div');
+      pin.className = 'cap-pin is-boat is-compact';
+      pin.style.setProperty('--cap-accent', sp.accent);
+      const shortName = sp.name.split('·')[0].trim();
+      pin.innerHTML = '<div class="cap-tag"><span class="cap-dot"></span><span class="boat-label-text">' + (sp.type === 'Boat_Sailboat' ? '⛵ ' : '🚢 ') + shortName + '</span></div><div class="cap-stem"></div>';
+      pin.addEventListener('click', (e) => { e.stopPropagation(); openFriendBoat(idx); });
+      pinLayer.appendChild(pin);
+      return pin;
+    });
+
+    // Bottom Rail quick spots
+    const sepEl = document.createElement('div'); sepEl.className = 'ctrl-sep'; bottomRail.appendChild(sepEl);
+    [
+      { label: '📚 玻璃书房', fn: () => openLandmark('bookhouse') },
+      { label: '🥤 0km补给', fn: () => openLandmark('aid_plaza') },
+      { label: '🏔️ 山顶俯瞰', fn: () => openLandmark('east_summit') },
+      { label: '🔭 望远镜', fn: () => openLandmark('telescope') },
+      { label: '🎵 音乐灯箱', fn: () => openLandmark('music') },
+      { label: '⚓ 友链泊位', fn: () => openLandmark('mooring') },
+      { label: '🏮 许愿灯', fn: () => openLanternModal() }
+    ].forEach((s) => {
+      const b = document.createElement('button');
+      b.className = 'rail-btn is-spot';
+      b.textContent = s.label;
+      b.addEventListener('click', s.fn);
+      bottomRail.appendChild(b);
+    });
+
+    // =========================================================================
+    // 10. Interactive Mode Controllers
+    // =========================================================================
+    let wheelAngle = 0.14, wheelVel = 0.082, autoSpin = true;
+    let hoveredIdx = null, selectedIdx = null;
+    let rideIdx = null, rideInitialized = false;
+    const ridePrevWorld = new THREE.Vector3();
+    let pacerActive = false; // Follow Runner across Boardwalk -> Bridge Skywalk -> 21.0975km Arch!
+    let runnerT = 0.05;      // [0, 1) around the 42.195 km connected bay loop
+    let activeQuoteIdx = 0;
+
+    let currentTimeKey = 'blue', targetPreset = TIME_PRESETS.blue;
+    const fogCurColor = new THREE.Color(TIME_PRESETS.blue.fogColor), fogGoalColor = new THREE.Color(TIME_PRESETS.blue.fogColor);
+    const watCurColor = new THREE.Color(TIME_PRESETS.blue.waterColor), watGoalColor = new THREE.Color(TIME_PRESETS.blue.waterColor);
+    const sunCurColor = new THREE.Color(TIME_PRESETS.blue.sunColor), sunGoalColor = new THREE.Color(TIME_PRESETS.blue.sunColor);
+    const dirCurColor = new THREE.Color(TIME_PRESETS.blue.sunLightColor), dirGoalColor = new THREE.Color(TIME_PRESETS.blue.sunLightColor);
+
+    function setTimeOfDay(key) {
+      currentTimeKey = key; targetPreset = TIME_PRESETS[key];
+      fogGoalColor.setHex(targetPreset.fogColor); watGoalColor.setHex(targetPreset.waterColor);
+      sunGoalColor.setHex(targetPreset.sunColor); dirGoalColor.setHex(targetPreset.sunLightColor);
+      ['dusk', 'blue', 'night'].forEach((k) => document.getElementById('btn-time-' + k).classList.toggle('is-active', k === key));
+    }
+    document.getElementById('btn-time-dusk').addEventListener('click', () => setTimeOfDay('dusk'));
+    document.getElementById('btn-time-blue').addEventListener('click', () => setTimeOfDay('blue'));
+    document.getElementById('btn-time-night').addEventListener('click', () => setTimeOfDay('night'));
+
+    let flyActive = false;
+    const flyGoalPos = new THREE.Vector3(), flyGoalTarget = new THREE.Vector3();
+    function flyCameraTo(pos, target) { flyGoalPos.copy(pos); flyGoalTarget.copy(target); flyActive = true; }
+    controls.addEventListener('start', () => { flyActive = false; });
+
+    function closeAllModals() {
+      drawer.classList.add('is-hidden');
+      musicDrawer.classList.add('is-hidden');
+      lanternModal.classList.add('is-hidden');
+      telescopeModal.classList.add('is-hidden');
+    }
+
+    function showDrawer({ meta, title, desc, items, enterLabel, onEnter, specialLabel, onSpecial }) {
+      closeAllModals();
+      document.getElementById('cd-meta').textContent = meta;
+      document.getElementById('cd-title').textContent = title;
+      document.getElementById('cd-desc').textContent = desc;
+      document.getElementById('cd-items').innerHTML = items.map((it) => {
+        const valHtml = it.url
+          ? '<a href="' + it.url + '">' + it.v + ' ↗</a>'
+          : it.v;
+        return '<div class="drawer-item"><span>' + it.k + '</span><span>' + valHtml + '</span></div>';
+      }).join('');
+      const spBtn = document.getElementById('btn-special-action');
+      if (specialLabel) { spBtn.style.display = 'block'; spBtn.textContent = specialLabel; spBtn.onclick = onSpecial; }
+      else { spBtn.style.display = 'none'; }
+      const enterBtn = document.getElementById('btn-enter-page');
+      enterBtn.textContent = enterLabel || '进入页面 →';
+      enterBtn.onclick = onEnter;
+      drawer.classList.remove('is-hidden');
+    }
+
+    const tmpWorld = new THREE.Vector3();
+    function focusChannel(idx) {
+      exitSpecialModes(false);
+      const entry = channelEntries[idx];
+      if (!entry || !entry.pivot) return;
+      selectedIdx = idx; hoveredIdx = null;
+      entry.pivot.getWorldPosition(tmpWorld);
+      const sideSign = tmpWorld.x >= 0 ? 1 : -1;
+      controls.minDistance = 4.5; controls.maxPolarAngle = Math.PI * 0.494;
+      flyCameraTo(new THREE.Vector3(tmpWorld.x + sideSign * 4.2, Math.max(2.6, tmpWorld.y + 0.55), tmpWorld.z + 6.6), tmpWorld.clone());
+
+      const ch = entry.ch;
+      showDrawer({
+        meta: 'CAPSULE ' + ch.podNo + ' · ' + ch.stat + ' · ' + ch.route,
+        title: ch.name + '全景座舱', desc: ch.desc, items: ch.items,
+        specialLabel: '🎡 坐进这个玻璃座舱兜一圈（第一人称升空视角）',
+        onSpecial: () => startRideInside(idx),
+        enterLabel: '穿过玻璃窗进入 →',
+        onEnter: () => triggerPortalWarp(ch.route, '正在穿过「' + ch.name + '」座舱玻璃窗…')
+      });
+      updateHighlightVisuals();
+    }
+
+    function openFriendBoat(fIdx) {
+      exitSpecialModes(false);
+      const fb = fleetBoats[fIdx];
+      if (!fb) return;
+      selectedIdx = null; updateHighlightVisuals();
+      const pos = fb.mesh.position;
+      flyCameraTo(new THREE.Vector3(pos.x + 9.0, 5.2, pos.z + 16.0), pos.clone().add(new THREE.Vector3(0, 1.8, 0)));
+      showDrawer({
+        meta: 'HARBOR FLEET · 友链船只 #' + (fIdx + 1) + ' / ' + fleetBoats.length,
+        title: (fb.spec.type === 'Boat_Sailboat' ? '⛵ ' : '🚢 ') + fb.spec.name,
+        desc: fb.spec.desc,
+        items: [
+          { k: '船型级别', v: fb.spec.type === 'Boat_Ferry' ? '双层暖光游轮 (Featured)' : (fb.spec.type === 'Boat_Sailboat' ? '蓝调轻风帆船' : '海湾水上巴士') },
+          { k: '站点标签', v: fb.spec.tag },
+          { k: '动态绑定', v: 'Hexo 构建期自动按 friends.yml 生成船队' }
+        ],
+        specialLabel: '🚢 切换到下一艘在航友链船只',
+        onSpecial: () => openFriendBoat((fIdx + 1) % fleetBoats.length),
+        enterLabel: '拜访友链列表 /friends/ →',
+        onEnter: () => triggerPortalWarp('/friends/', '正在乘船拜访友链邻里…')
+      });
+    }
+
+    function openLandmark(lmId) {
+      exitSpecialModes(false);
+      selectedIdx = null; updateHighlightVisuals();
+
+      if (lmId === 'telescope') {
+        closeAllModals();
+        flyCameraTo(new THREE.Vector3(-11.5, 3.6, 29.0), new THREE.Vector3(-8.0, 2.7, 25.8));
+        setTimeout(() => { updateTelescopePhoto(); telescopeModal.classList.remove('is-hidden'); }, 350);
+        return;
+      }
+      if (lmId === 'music') {
+        closeAllModals();
+        flyCameraTo(new THREE.Vector3(-15.5, 3.4, 28.5), new THREE.Vector3(-13.2, 2.6, 23.6));
+        musicDrawer.classList.remove('is-hidden');
+        return;
+      }
+      if (lmId === 'lightbox_posts') {
+        flyCameraTo(new THREE.Vector3(-6.2, 3.2, 11.2), new THREE.Vector3(-5.4, 2.8, 4.3));
+        showDrawer({
+          meta: 'PIER LIGHTBOX A · 最新文章速递', title: '📰 码头文章公告灯箱',
+          desc: '回头客无需等待摩天轮旋转，直接在广场灯箱 1 秒直达最新博客文章。',
+          items: LATEST_POSTS.slice(0, 4).map((p) => ({ k: p.cat || '文章', v: p.title, url: p.url })),
+          enterLabel: '进入全部文章 /blog/ →',
+          onEnter: () => triggerPortalWarp('/blog/', '正在前往全部文章列表…')
+        });
+      } else if (lmId === 'lightbox_status') {
+        flyCameraTo(new THREE.Vector3(6.2, 3.2, 11.2), new THREE.Vector3(5.4, 2.8, 4.3));
+        showDrawer({
+          meta: 'PIER LIGHTBOX B · LIVE STATUS', title: '📡 此刻的 EndlessLiu',
+          desc: '来自 moments.yml 与 status.yml 的实时快照，同时驱动东岸 408 灯塔与跑道亮灯。',
+          items: [
+            { k: '最新动态', v: LATEST_MOMENT },
+            { k: '打卡连击', v: '连续记录 ' + STREAK_DAYS + ' 天 · 内置可玩贪吃蛇' },
+            { k: '408 考研', v: '总进度 ' + STUDY_PCT + '%（灯塔已点亮 ' + (STUDY_PCT / 10).toFixed(1) + '/10 层）' },
+            { k: '年度跑量', v: RUN_CUR + ' / ' + RUN_TAR + ' km（环湾跑道亮灯 ' + RUN_PCT + '%）' }
+          ],
+          specialLabel: '🎵 打开网易云音乐灯箱 & 海浪混音',
+          onSpecial: () => openLandmark('music'),
+          enterLabel: '打开实时状态看板 →',
+          onEnter: () => triggerPortalWarp('/status/', '正在打开 Nozoki 实时状态看板…')
+        });
+      } else if (lmId === 'mooring') {
+        flyCameraTo(new THREE.Vector3(21.5, 4.2, 12.5), new THREE.Vector3(15.5, 1.2, 2.2));
+        showDrawer({
+          meta: 'GUEST MOORING DOCK · 友链空泊位', title: '⚓ 等待下一艘友链靠岸',
+          desc: '每多交换一位独立博客友链，海湾就会多一艘亮着灯的船。欢迎把你的站点停靠在 EndlessLiu 的蓝调海湾！',
+          items: [
+            { k: '当前在航', v: fleetBoats.length + ' 艘友链船只（游轮 / 帆船 / 水上巴士）' },
+            { k: '申请方式', v: '前往 /friends/ 留言或提交 PR 即可入港' }
+          ],
+          enterLabel: '前往友链申请页 →',
+          onEnter: () => triggerPortalWarp('/friends/', '正在前往友链交换码头…')
+        });
+      } else if (lmId === 'lighthouse') {
+        flyCameraTo(new THREE.Vector3(76, 14.5, -28), new THREE.Vector3(104, 11.0, -64));
+        showDrawer({
+          meta: '408 STUDY PROGRESS LIGHTHOUSE · ' + STUDY_PCT + '% LIT', title: '🗼 东岸 408 考研进度灯塔',
+          desc: '灯塔塔身共 10 圈光环，严格按你的 status.yml 408 复习进度从底向上逐层点亮——目前已起步 ' + STUDY_PCT + '%，等复习到 100% 时整座灯塔通体璀璨！',
+          items: [
+            { k: '当前亮灯', v: '已点亮 ' + (STUDY_PCT / 10).toFixed(1) + ' / 10 层（总进度 ' + STUDY_PCT + '%）' },
+            ...STUDY_SUBJECTS.map((sb) => ({ k: sb.name, v: sb.pct + '%' + (sb.note ? ' · ' + sb.note : '') }))
+          ],
+          enterLabel: '查看完整学习雷达 →',
+          onEnter: () => triggerPortalWarp('/status/', '正在查看 408 进度与实时状态…')
+        });
+      } else if (lmId === 'bookhouse') {
+        flyCameraTo(new THREE.Vector3(-64.5, 6.4, -12.0), new THREE.Vector3(-82.5, 5.0, -22.0));
+        showDrawer({
+          meta: 'WEST WATERFRONT STUDY · 西岸临水玻璃书房',
+          title: '📚 EndlessLiu 的海边玻璃书房',
+          desc: '坐落在西岸陆家嘴天际线脚下的临水木构玻璃书房，推开落地窗就是跨海大桥与摩天轮。这里陈列着最新技术博客、课程设计作品与 408 书架进度。',
+          items: [
+            ...LATEST_POSTS.slice(0, 3).map((p) => ({ k: p.cat || '最新文章', v: p.title, url: p.url })),
+            { k: '408 书架', v: '当前复习进度 ' + STUDY_PCT + '%（' + STUDY_SUBJECTS.slice(0, 2).map((s) => s.name + ' ' + s.pct + '%').join(' · ') + '）' }
+          ],
+          specialLabel: '✨ 浏览项目作品展厅 /projects/',
+          onSpecial: () => triggerPortalWarp('/projects/', '正在前往项目作品展厅…'),
+          enterLabel: '进入全部文章 /blog/ →',
+          onEnter: () => triggerPortalWarp('/blog/', '正在步入玻璃书房 · 全部文章列表…')
+        });
+      } else if (lmId === 'aid_plaza') {
+        flyCameraTo(new THREE.Vector3(-61.5, 7.6, 17.5), new THREE.Vector3(-81.0, 3.8, 4.0));
+        showDrawer({
+          meta: '0.000 KM MARATHON BASECAMP · 热身补给广场',
+          title: '🥤 0km 滨海马拉松热身补给区',
+          desc: '紧邻 0km 起点拱门的塑胶热身跑道与夜间能量补给站——热身拉伸、抓一杯补给水，就可以沿着西岸高架冲上 42.195 km 跨海赛道！',
+          items: [
+            { k: '全马 / 半马 PB', v: FULL_PB + ' / ' + HALF_PB + '（COROS 真实同步）' },
+            { k: '年度跑量', v: RUN_CUR + ' / ' + RUN_TAR + ' km（环湾赛道点亮 ' + RUN_PCT + '%）' },
+            { k: '赛前补给', v: '3 泳道塑胶热身区 · 电解质补给亭 · 计时立柱' }
+          ],
+          specialLabel: '🏃 立刻从 0km 起跑门出发跨海跟跑！',
+          onSpecial: () => startPacerCam(),
+          enterLabel: '查看 COROS 完整跑步数据 →',
+          onEnter: () => triggerPortalWarp('/running/', '正在打开 COROS 跑步数据与配速页…')
+        });
+      } else if (lmId === 'east_summit') {
+        flyCameraTo(new THREE.Vector3(222.0, 44.5, -100.0), new THREE.Vector3(-26.0, 14.0, -60.0));
+        showDrawer({
+          meta: 'EAST SUMMIT OVERLOOK · 东岸山海观景台',
+          title: '🏔️ 山顶全景回望机位',
+          desc: '站在东岸山海灯塔半岛最高处的观景信号塔，将 408 进度灯塔、贯通跨海大桥、蓝调摩天轮与对岸陆家嘴晚霞天际线一镜尽收眼底！',
+          items: [
+            { k: '海拔视野', v: '东岸主峰观景层 · 约 46m 全景视角' },
+            { k: '脚下地标', v: '408 进度灯塔（已点亮 ' + STUDY_PCT + '%）· 东岸隧道口' },
+            { k: '摄影建议', v: '点击下方按钮隐藏全部 UI，一键导出高清明信片' }
+          ],
+          specialLabel: '📷 切换纯净明信片模式（隐藏全部 UI）',
+          onSpecial: () => togglePostcardMode(true),
+          enterLabel: '查看 408 实时状态 /status/ →',
+          onEnter: () => triggerPortalWarp('/status/', '正在打开实时状态看板…')
+        });
+      } else if (lmId === 'runtrack' || lmId === 'arch_start' || lmId === 'arch_finish') {
+        const focusP = lmId === 'arch_start'
+          ? new THREE.Vector3(-53.5, 2.8, 2.0)
+          : (lmId === 'arch_finish' ? new THREE.Vector3(-12.4, 3.0, 2.0) : runnerGroup.position.clone().add(new THREE.Vector3(0, 1.2, 0)));
+        flyCameraTo(new THREE.Vector3(focusP.x + (lmId === 'arch_start' ? 12 : -11), focusP.y + 3.2, focusP.z + 13), focusP);
+        showDrawer({
+          meta: '42.195 KM THREE-ARCH BAY MARATHON · ' + RUN_PCT + '% LIT', title: '🏃 环湾跨海马拉松三拱门赛道',
+          desc: '起终点完全分离：从西岸 0.000 km 冰蓝起点拱门发枪，经高架匝道冲上跨海大桥 21.0975 km 金色半马拱门折返，最后沿 44m 栈桥冲刺进入摩天轮广场 42.195 km 凯旋终点门（冲线自动绽放海上礼花）！',
+          items: [
+            { k: '🟢 起点门', v: '西岸滨海起跑区（0.000 km START）' },
+            { k: '🟡 半马门', v: '跨海大桥正中悬挑跑道（21.0975 km）' },
+            { k: '🏆 终点门', v: '摩天轮主广场入口（42.195 km FINISH）' },
+            { k: 'PB & 跑量', v: '全马 ' + FULL_PB + ' · 半马 ' + HALF_PB + ' · ' + RUN_CUR + '/' + RUN_TAR + ' km' }
+          ],
+          specialLabel: '🏃 切入「跟随 408 跑者跨海夜跑」Pacer 视角！',
+          onSpecial: () => startPacerCam(),
+          enterLabel: '查看 COROS 跑步数据 →',
+          onEnter: () => triggerPortalWarp('/running/', '正在进入跑步数据与配速曲线页…')
+        });
+      }
+    }
+
+    // Mode 1: First-Person Ride-Inside Ferris Wheel Capsule
+    function startRideInside(idx) {
+      exitSpecialModes(false);
+      closeAllModals();
+      const entry = channelEntries[idx];
+      if (!entry || !entry.pivot) return;
+      rideIdx = idx; selectedIdx = null; hoveredIdx = null;
+      modeBanner.classList.remove('is-hidden');
+      document.querySelector('.hint-box').style.opacity = '0';
+      document.querySelector('.hint-box').style.pointerEvents = 'none';
+      modeLabel.textContent = '🎡 正在「' + entry.ch.name + '」玻璃座舱升空观景 · 拖拽环顾大桥与海湾';
+      entry.pivot.getWorldPosition(tmpWorld);
+      ridePrevWorld.copy(tmpWorld);
+      rideInitialized = true;
+      flyActive = false;
+      controls.minDistance = 0.08; controls.maxDistance = 0.55; controls.maxPolarAngle = Math.PI * 0.72;
+      camera.position.set(tmpWorld.x, tmpWorld.y + 0.14, tmpWorld.z + 0.02);
+      controls.target.set(tmpWorld.x + 0.16, tmpWorld.y + 0.06, tmpWorld.z - 0.34);
+      controls.update();
+      updateHighlightVisuals();
+    }
+
+    // Mode 2: Pacer Cam Following Blender 5.3 Runner across Start Arch -> Bridge 21.0975km -> Finish Arch!
+    function startPacerCam() {
+      exitSpecialModes(false);
+      closeAllModals();
+      pacerActive = true;
+      flyActive = false;
+      // Start right at 0.000 km Start Arch approach so visitor sees the Start Arch & full climb!
+      if (runnerT > 0.96 || runnerT < 0.005) runnerT = 0.992;
+      modeBanner.classList.remove('is-hidden');
+      document.querySelector('.hint-box').style.opacity = '0';
+      document.querySelector('.hint-box').style.pointerEvents = 'none';
+      modeLabel.textContent = '🏃 跨海夜跑跟拍视角 · 0km 起点门 → 大桥 21.0975km → 42.195km 凯旋冲线';
+      document.getElementById('btn-pacer-cam').classList.add('is-active');
+      updateHighlightVisuals();
+    }
+
+    function exitSpecialModes(goBack) {
+      const wasActive = rideIdx !== null || pacerActive;
+      rideIdx = null; rideInitialized = false;
+      pacerActive = false;
+      modeBanner.classList.add('is-hidden');
+      document.querySelector('.hint-box').style.opacity = '1';
+      document.querySelector('.hint-box').style.pointerEvents = 'auto';
+      apexQuoteEl.classList.remove('is-visible');
+      document.getElementById('btn-pacer-cam').classList.remove('is-active');
+      controls.minDistance = 5.5; controls.maxDistance = 165; controls.maxPolarAngle = Math.PI * 0.494;
+      if (goBack && wasActive) resetView('pier');
+    }
+
+    // Wish Lantern Modal Logic
+    function openLanternModal() {
+      exitSpecialModes(false); closeAllModals();
+      document.getElementById('wish-input').value = '';
+      lanternModal.classList.remove('is-hidden');
+    }
+    document.querySelectorAll('.wish-preset').forEach((b) => {
+      b.addEventListener('click', () => { document.getElementById('wish-input').value = b.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim(); });
+    });
+    document.getElementById('btn-release-lantern').addEventListener('click', () => {
+      const txt = (document.getElementById('wish-input').value || '').trim() || '愿你在蓝调海湾与自己的赛道上，一路生风！';
+      lanternModal.classList.add('is-hidden');
+      const lt = spawnWishLantern(txt, '刚刚来访的你', -7.5 + Math.random() * 4, 24.5);
+      flyCameraTo(new THREE.Vector3(-12.5, 4.4, 33.5), lt.group.position.clone().add(new THREE.Vector3(2, 0.6, -2)));
+      showToast('🏮 许愿灯已点亮放入蓝调海湾，正随海波缓缓漂远！');
+    });
+    document.getElementById('btn-close-lantern').addEventListener('click', () => lanternModal.classList.add('is-hidden'));
+    document.getElementById('btn-wish-lantern').addEventListener('click', openLanternModal);
+
+    // Telescope Logic
+    let teleIdx = 0;
+    function updateTelescopePhoto() {
+      const p = GALLERY_PHOTOS[teleIdx];
+      document.getElementById('tele-img').src = p.src;
+      document.getElementById('tele-caption').textContent = p.title;
+      document.getElementById('tele-counter').textContent = (teleIdx + 1) + ' / ' + GALLERY_PHOTOS.length;
+    }
+    document.getElementById('tele-prev').addEventListener('click', () => { teleIdx = (teleIdx - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length; updateTelescopePhoto(); });
+    document.getElementById('tele-next').addEventListener('click', () => { teleIdx = (teleIdx + 1) % GALLERY_PHOTOS.length; updateTelescopePhoto(); });
+    document.getElementById('tele-close').addEventListener('click', () => { telescopeModal.classList.add('is-hidden'); resetView('pier'); });
+    document.getElementById('tele-go-wall').addEventListener('click', () => { telescopeModal.classList.add('is-hidden'); triggerPortalWarp('/photos/', '正在进入 264 张影像照片墙…'); });
+
+    function triggerPortalWarp(route, title) {
+      document.getElementById('portal-route').textContent = route;
+      document.getElementById('portal-title').textContent = title;
+      portalVeil.classList.add('is-active');
+      setTimeout(() => {
+        if (/^https?:\/\//i.test(route)) {
+          window.open(route, '_blank', 'noopener');
+          portalVeil.classList.remove('is-active');
+        } else {
+          window.location.href = route;
+        }
+      }, 420);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.style.opacity = '1';
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 3000);
+    }
+
+    function resetView(preset) {
+      exitSpecialModes(false);
+      closeAllModals();
+      selectedIdx = null; updateHighlightVisuals();
+      ['pier', 'skyline', 'bridge', 'fleet', 'lighthouse'].forEach((k) => {
+        const b = document.getElementById('btn-view-' + k);
+        if (b) b.classList.toggle('is-active', k === preset);
+      });
+      const mob = window.innerWidth < 680;
+      if (preset === 'skyline') {
+        boatPinEls.forEach((el) => el.classList.add('is-compact'));
+        flyCameraTo(new THREE.Vector3(mob ? 22 : 12.0, 17.5, mob ? 56 : 42.0), new THREE.Vector3(-102.0, 20.0, -68.0));
+      } else if (preset === 'bridge') {
+        boatPinEls.forEach((el) => el.classList.add('is-compact'));
+        flyCameraTo(new THREE.Vector3(48, 22, -24), new THREE.Vector3(36, 15.5, -96));
+      } else if (preset === 'fleet') {
+        boatPinEls.forEach((el) => el.classList.remove('is-compact'));
+        flyCameraTo(new THREE.Vector3(18, 16, 26), new THREE.Vector3(24, 2.0, -38));
+      } else if (preset === 'lighthouse') {
+        boatPinEls.forEach((el) => el.classList.add('is-compact'));
+        flyCameraTo(new THREE.Vector3(58, 16.5, -14), new THREE.Vector3(156, 14.5, -80));
+      } else {
+        boatPinEls.forEach((el) => el.classList.add('is-compact'));
+        flyCameraTo(new THREE.Vector3(mob ? -30 : -22.0, 6.8, mob ? 58 : 50.0), new THREE.Vector3(6.0, 12.2, -8.0));
+      }
+    }
+
+    function updateHighlightVisuals() {
+      channelEntries.forEach((entry, idx) => {
+        const isAct = idx === selectedIdx || idx === hoveredIdx;
+        const pin = pinEls.get(entry.ch.id);
+        const rb = railBtns.get(entry.ch.id);
+        if (pin) pin.classList.toggle('is-active', isAct);
+        if (rb) rb.classList.toggle('is-active', idx === selectedIdx || idx === rideIdx);
+      });
+    }
+
+    document.getElementById('btn-view-pier').addEventListener('click', () => resetView('pier'));
+    document.getElementById('btn-view-skyline').addEventListener('click', () => resetView('skyline'));
+    document.getElementById('btn-view-bridge').addEventListener('click', () => resetView('bridge'));
+    document.getElementById('btn-view-fleet').addEventListener('click', () => resetView('fleet'));
+    document.getElementById('btn-view-lighthouse').addEventListener('click', () => resetView('lighthouse'));
+    document.getElementById('btn-pacer-cam').addEventListener('click', () => { if (pacerActive) exitSpecialModes(true); else startPacerCam(); });
+    document.getElementById('btn-exit-mode').addEventListener('click', () => exitSpecialModes(true));
+    document.getElementById('btn-close-drawer').addEventListener('click', () => resetView('pier'));
+    document.getElementById('btn-back-view').addEventListener('click', () => resetView('pier'));
+    document.getElementById('btn-music-quick').addEventListener('click', () => openLandmark('music'));
+    document.getElementById('btn-close-music').addEventListener('click', () => musicDrawer.classList.add('is-hidden'));
+    document.getElementById('btn-firework').addEventListener('click', () => { launchFirework(); setTimeout(() => launchFirework(), 380); });
+
+    // Pure Postcard Mode (Toggle clean HUD-free view + 1-Click High-Res PNG Postcard Export!)
+    function togglePostcardMode(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('is-clean-mode');
+      if (next) closeAllModals();
+      document.body.classList.toggle('is-clean-mode', next);
+      document.getElementById('btn-postcard').classList.toggle('is-active', next);
+      if (next) showToast('📷 已进入纯净明信片视角 · 可自由构图并导出纪念图，按 H 退出');
+    }
+    document.getElementById('btn-postcard').addEventListener('click', () => togglePostcardMode());
+    document.getElementById('btn-exit-postcard').addEventListener('click', () => togglePostcardMode(false));
+    document.getElementById('btn-save-postcard').addEventListener('click', () => {
+      try {
+        composer.render();
+        const src = renderer.domElement;
+        const out = document.createElement('canvas');
+        out.width = src.width; out.height = src.height;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(src, 0, 0);
+        // Subtle elegant corner postcard stamp
+        const pad = Math.round(out.width * 0.022);
+        const fontSize = Math.max(14, Math.round(out.width * 0.014));
+        ctx.font = '600 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        const stamp = 'EndlessLiu · 蓝调海湾 42.195 km 世界';
+        const tw = ctx.measureText(stamp).width;
+        const bw = tw + 28, bh = fontSize + 18;
+        const bx = out.width - bw - pad, by = out.height - bh - pad;
+        ctx.fillStyle = 'rgba(8, 14, 32, 0.56)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 999);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.42)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stamp, bx + 14, by + bh * 0.5);
+        const link = document.createElement('a');
+        link.download = 'endlessliu-blue-hour-harbor.png';
+        link.href = out.toDataURL('image/png');
+        link.click();
+        showToast('📸 蓝调海湾高清纪念明信片已保存！');
+      } catch (err) {
+        showToast('导出失败：' + (err && err.message ? err.message : '浏览器限制'));
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'h' || e.key === 'H') togglePostcardMode();
+      else if (e.key === 'Escape' && document.body.classList.contains('is-clean-mode')) togglePostcardMode(false);
+    });
+
+    // Progressive-Disclosure Hover Tooltip for Phase 2 Landmarks
+    const hoverTipEl = document.getElementById('hover-tip');
+    const HOVER_TIPS = {
+      bookhouse: '📚 西岸临水玻璃书房 · 点击翻阅博文与书架',
+      aid_plaza: '🥤 0km 马拉松热身补给区 · 点击查看 COROS 数据',
+      east_summit: '🏔️ 东岸山顶观景台 · 点击俯瞰全湾全景'
+    };
+    let hoveredLandmarkId = null;
+
+    // Raycaster Click/Hover + Double-Click Sky Fireworks
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (selectedIdx !== null || rideIdx !== null || pacerActive || interactiveMeshes.length === 0) {
+        hoverTipEl.classList.remove('is-show');
+        return;
+      }
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        renderer.domElement.style.cursor = 'pointer';
+        if (ud.channelIndex !== undefined && ud.channelIndex !== hoveredIdx) { hoveredIdx = ud.channelIndex; updateHighlightVisuals(); }
+        if (ud.landmarkId && HOVER_TIPS[ud.landmarkId] && !document.body.classList.contains('is-clean-mode')) {
+          hoveredLandmarkId = ud.landmarkId;
+          hoverTipEl.textContent = HOVER_TIPS[ud.landmarkId];
+          hoverTipEl.style.left = e.clientX + 'px';
+          hoverTipEl.style.top = e.clientY + 'px';
+          hoverTipEl.classList.add('is-show');
+        } else {
+          hoveredLandmarkId = null;
+          hoverTipEl.classList.remove('is-show');
+        }
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hoveredLandmarkId = null;
+        hoverTipEl.classList.remove('is-show');
+        if (hoveredIdx !== null) { hoveredIdx = null; updateHighlightVisuals(); }
+      }
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (rideIdx !== null || pacerActive || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        if (ud.channelIndex !== undefined) focusChannel(ud.channelIndex);
+        else if (ud.fleetIndex !== undefined) openFriendBoat(ud.fleetIndex);
+        else if (ud.lanternId) {
+          const lt = wishLanterns.find((x) => x.id === ud.lanternId);
+          if (lt) showToast('🏮 「' + lt.wish + '」 —— ' + lt.author);
+        }
+        else if (ud.landmarkId) openLandmark(ud.landmarkId);
+      }
+    });
+    renderer.domElement.addEventListener('dblclick', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      launchFirework(nx * 75 + 15, 28 + Math.random() * 14, -68 - Math.random() * 25);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. Main Animation Loop
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const projVec = new THREE.Vector3();
+    const curRideWorld = new THREE.Vector3();
+    const rideDelta = new THREE.Vector3();
+    const dummy = new THREE.Object3D();
+    const runnerPos = new THREE.Vector3();
+    const runnerTan = new THREE.Vector3();
+    const pacerCamGoal = new THREE.Vector3();
+    const pacerLookGoal = new THREE.Vector3();
+    let runnerPhase = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.elapsedTime;
+
+      // Time-of-day smooth morphing
+      const mK = Math.min(1, dt * 3.2);
+      scene.backgroundIntensity += (targetPreset.bgIntensity - scene.backgroundIntensity) * mK;
+      scene.environmentIntensity += (targetPreset.envIntensity - scene.environmentIntensity) * mK;
+      renderer.toneMappingExposure += (targetPreset.exposure - renderer.toneMappingExposure) * mK;
+      fogCurColor.lerp(fogGoalColor, mK); scene.fog.color.copy(fogCurColor);
+      scene.fog.density += (targetPreset.fogDensity - scene.fog.density) * mK;
+      watCurColor.lerp(watGoalColor, mK); water.material.uniforms['waterColor'].value.copy(watCurColor);
+      sunCurColor.lerp(sunGoalColor, mK); water.material.uniforms['sunColor'].value.copy(sunCurColor);
+      dirCurColor.lerp(dirGoalColor, mK); sunLight.color.copy(dirCurColor);
+      sunLight.intensity += (targetPreset.sunLightIntensity - sunLight.intensity) * mK;
+      hemiLight.intensity += (targetPreset.hemiIntensity - hemiLight.intensity) * mK;
+      starMat.opacity += (targetPreset.starOpacity - starMat.opacity) * mK;
+      bloomPass.strength += (targetPreset.bloomStrength - bloomPass.strength) * mK;
+      beamMat.uniforms.uOpacity.value += (targetPreset.beamOpacity - beamMat.uniforms.uOpacity.value) * mK;
+
+      // Sync West CBD & East Park night-lighting intensity + realistic pulsing rooftop aviation beacons!
+      for (let i = 0; i < dynamicCityEmissives.length; i++) {
+        const dc = dynamicCityEmissives[i];
+        let goalE = dc[currentTimeKey] !== undefined ? dc[currentTimeKey] : dc.blue;
+        if (dc.mat === bookhouseWarmMat && hoveredLandmarkId === 'bookhouse') goalE *= 1.38;
+        dc.mat.emissiveIntensity += (goalE - dc.mat.emissiveIntensity) * mK;
+      }
+      const beaconPulse = 2.6 + 3.4 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 2.1), 2.0);
+      for (let i = 0; i < aviationBeaconMats.length; i++) {
+        aviationBeaconMats[i].emissiveIntensity = beaconPulse;
+      }
+
+      water.material.uniforms['time'].value += dt * 0.72;
+
+      // 1. Rotating Lighthouse Beam
+      if (lighthousePivot) lighthousePivot.rotation.y += dt * 0.30;
+
+      // 2. Realistic Blender 5.3 Bridge Highway Traffic (Sedans, SUVs & Panoramic Night Buses!)
+      for (let i = 0; i < cars.length; i++) {
+        const c = cars[i];
+        c.x += c.dir * c.speed * dt;
+        if (c.x > 212) c.x = -132;
+        if (c.x < -132) c.x = 212;
+        if (!c.mesh) continue;
+        const y = bridgeDeckY(c.x);
+        const yNext = bridgeDeckY(c.x + c.dir * 2.0);
+        const pitch = Math.atan2(yNext - y, 2.0);
+        c.mesh.position.set(c.x, y + 0.02, c.z);
+        c.mesh.rotation.set(0, c.dir > 0 ? 0 : Math.PI, pitch);
+      }
+
+      // 3. Harbor Fleet of Friends (6 Live Boats gliding with gentle sea bobbing & wakes!)
+      for (let i = 0; i < fleetBoats.length; i++) {
+        const fb = fleetBoats[i];
+        fb.x += fb.dir * fb.spec.speed * dt;
+        if (fb.x > fb.spec.xMax) fb.dir = -1;
+        if (fb.x < fb.spec.xMin) fb.dir = 1;
+        fb.mesh.position.set(fb.x, Math.sin(elapsed * 1.3 + i) * 0.08, fb.spec.z);
+        fb.mesh.rotation.y = fb.dir > 0 ? 0 : Math.PI;
+        fb.mesh.rotation.z = Math.sin(elapsed * 1.0 + i) * 0.03;
+        fb.mesh.rotation.x = Math.cos(elapsed * 1.2 + i) * 0.025;
+
+        const wp = fb.wakeGeo.attributes.position.array;
+        const sternOff = fb.spec.type === 'Boat_Ferry' ? 4.6 : 2.6;
+        for (let k = 0; k < fb.wakeCount; k++) {
+          wp[k * 3] = fb.x - fb.dir * (sternOff + k * 1.15);
+          wp[k * 3 + 1] = 0.12;
+          wp[k * 3 + 2] = fb.spec.z + Math.sin(elapsed * 2.8 - k * 0.5 + i) * (0.2 + k * 0.05);
+        }
+        fb.wakeGeo.attributes.position.needsUpdate = true;
+      }
+
+      // 4. Connected 42.195 km Three-Arch Marathon Loop + Blender 5.3 Rigged Runner + Pacer Cam!
+      const isCooldown = runnerT >= T_FINISH;
+      const runSpeed = (pacerActive ? 0.0155 : 0.009) * (isCooldown ? 0.72 : 1.0);
+      const prevRunnerT = runnerT;
+      runnerT = (runnerT + runSpeed * dt) % 1;
+      marathonCurve.getPointAt(runnerT, runnerPos);
+      marathonCurve.getTangentAt(runnerT, runnerTan);
+
+      // Update Blender 5.3 skeletal RunCycle animation!
+      if (runnerMixer) {
+        if (runnerAction) runnerAction.timeScale = (pacerActive ? 1.72 : 1.32) * (isCooldown ? 0.76 : 1.0);
+        runnerMixer.update(dt);
+      }
+
+      // Place runner feet cleanly on deck surface & orient +Z forward axis cleanly along path tangent!
+      runnerGroup.position.set(runnerPos.x, runnerPos.y - 0.02, runnerPos.z);
+      runnerGroup.rotation.y = Math.atan2(runnerTan.x, runnerTan.z);
+
+      // Trigger celebratory harbor fireworks above the Ferris Wheel whenever runner crosses 42.195 km FINISH Arch!
+      if (prevRunnerT < T_FINISH && runnerT >= T_FINISH) {
+        launchFirework(-6, 30, -14);
+        setTimeout(() => launchFirework(8, 33, -10), 260);
+        if (pacerActive) showToast('🏆 42.195 KM 冲线成功！摩天轮海上礼花为你绽放！');
+      }
+
+      if (pacerActive) {
+        if (runnerT < T_HALF) {
+          const kmNow = ((runnerT / T_HALF) * 21.0975).toFixed(2);
+          modeStat.textContent = kmNow + ' / 42.195 km · 海拔 ' + runnerPos.y.toFixed(1) + ' m';
+        } else if (runnerT < T_FINISH) {
+          const kmNow = (21.0975 + ((runnerT - T_HALF) / (T_FINISH - T_HALF)) * 21.0975).toFixed(2);
+          modeStat.textContent = kmNow + ' / 42.195 km · 海拔 ' + runnerPos.y.toFixed(1) + ' m';
+        } else {
+          modeStat.textContent = '🏆 42.195 km 完赛慢跑 · 返回 0km 起点';
+        }
+        // Cinematic 3/4 rear-side chase camera framing our Pixar 5-head teen runner + arches ahead!
+        const sideVec = new THREE.Vector3(-runnerTan.z, 0, runnerTan.x).normalize();
+        pacerCamGoal.copy(runnerPos)
+          .addScaledVector(runnerTan, -4.4)
+          .addScaledVector(sideVec, 1.35)
+          .add(new THREE.Vector3(0, 2.25, 0));
+        pacerLookGoal.copy(runnerPos).addScaledVector(runnerTan, 5.5).add(new THREE.Vector3(0, 1.35, 0));
+        camera.position.lerp(pacerCamGoal, Math.min(1, dt * 6.5));
+        controls.target.lerp(pacerLookGoal, Math.min(1, dt * 7.0));
+
+        // Contextual arch celebration banners!
+        if (Math.abs(runnerPos.x - 40.0) < 13.0 && runnerPos.z < -80.0) {
+          apexTag.textContent = '🟡 21.0975 KM · 跨海大桥半马折返点';
+          apexQuoteText.textContent = '“半马 PB 1:27:34 —— 站在大桥最高处迎着海风，你已经跑完了一半！”';
+          apexQuoteEl.classList.add('is-visible');
+        } else if (Math.abs(runnerPos.x - (-12.4)) < 11.0 && runnerPos.z > 0.5 && runnerT > 0.80) {
+          apexTag.textContent = '🏆 42.195 KM · 摩天轮广场凯旋终点';
+          apexQuoteText.textContent = '“冲过 42.195 km 凯旋门 —— 每一次坚持，都会在蓝调海湾绽放花火！”';
+          apexQuoteEl.classList.add('is-visible');
+        } else if (Math.abs(runnerPos.x - (-53.5)) < 9.0 && runnerPos.z > 2.0 && (runnerT < 0.04 || runnerT > 0.96)) {
+          apexTag.textContent = '🟢 0.000 KM · 西岸滨海起跑拱门';
+          apexQuoteText.textContent = '“发枪起跑！沿着海风栈桥冲上跨海大桥，去拥抱今晚的 42.195 km。”';
+          apexQuoteEl.classList.add('is-visible');
+        } else {
+          apexQuoteEl.classList.remove('is-visible');
+        }
+      }
+
+      // 5. Drifting Bay Wish Lanterns
+      for (let i = 0; i < wishLanterns.length; i++) {
+        const lt = wishLanterns[i];
+        lt.group.position.x += lt.vx * dt;
+        lt.group.position.z += lt.vz * dt;
+        lt.group.position.y = 0.06 + Math.sin(elapsed * 1.8 + lt.phase) * 0.04;
+        lt.group.rotation.y += dt * 0.25;
+        if (lt.group.position.x > 60 || lt.group.position.z < -35) {
+          lt.group.position.set(-10 + Math.random() * 14, 0.06, 22 + Math.random() * 6);
+        }
+      }
+
+      // 6. 3D Sea Fireworks Physics
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        if (fw.phase === 'rising') {
+          fw.y += fw.vy * dt;
+          fw.mesh.geometry.attributes.position.array[1] = fw.y;
+          fw.mesh.geometry.attributes.position.needsUpdate = true;
+          if (fw.y >= fw.targetY) { fireworks.splice(i, 1); explodeFirework(fw); }
+        } else {
+          fw.age += dt;
+          const posArr = fw.mesh.geometry.attributes.position.array;
+          for (let j = 0; j < posArr.length; j += 3) {
+            fw.vel[j] *= 0.982; fw.vel[j + 1] = fw.vel[j + 1] * 0.982 - 5.2 * dt; fw.vel[j + 2] *= 0.982;
+            posArr[j] += fw.vel[j] * dt; posArr[j + 1] += fw.vel[j + 1] * dt; posArr[j + 2] += fw.vel[j + 2] * dt;
+          }
+          fw.mesh.geometry.attributes.position.needsUpdate = true;
+          const fade = Math.max(0, 1 - fw.age / fw.maxAge);
+          fw.mesh.material.opacity = fade; fw.flash.intensity = fade * fade * 32;
+          if (fw.age >= fw.maxAge) {
+            scene.remove(fw.mesh); scene.remove(fw.flash);
+            fw.mesh.geometry.dispose(); fw.mesh.material.dispose();
+            fireworks.splice(i, 1);
+          }
+        }
+      }
+
+      // 7. Ferris Wheel Rotation & Ride-Inside Tracking
+      const shouldPause = (selectedIdx !== null && rideIdx === null) || hoveredIdx !== null || !autoSpin;
+      const targetVel = shouldPause ? 0 : (rideIdx !== null ? 0.12 : 0.082);
+      wheelVel += (targetVel - wheelVel) * Math.min(1, dt * 4.0);
+      wheelAngle += wheelVel * dt;
+
+      if (wheelAssembly) {
+        wheelAssembly.rotation.z = wheelAngle;
+        for (let i = 0; i < capsulePivots.length; i++) capsulePivots[i].rotation.z = -wheelAngle;
+        wheelAssembly.updateMatrixWorld(true);
+      }
+
+      if (rideIdx !== null && rideInitialized) {
+        const rEntry = channelEntries[rideIdx];
+        if (rEntry && rEntry.pivot) {
+          rEntry.pivot.getWorldPosition(curRideWorld);
+          rideDelta.subVectors(curRideWorld, ridePrevWorld);
+          camera.position.add(rideDelta);
+          controls.target.add(rideDelta);
+          ridePrevWorld.copy(curRideWorld);
+          modeStat.textContent = '海拔 ' + curRideWorld.y.toFixed(1) + ' m';
+          if (curRideWorld.y > 22.5) {
+            if (!apexQuoteEl.classList.contains('is-visible')) {
+              apexTag.textContent = '✦ 28m 高空视野彩蛋';
+              apexQuoteText.textContent = APEX_QUOTES[activeQuoteIdx % APEX_QUOTES.length];
+              activeQuoteIdx++;
+              apexQuoteEl.classList.add('is-visible');
+            }
+          } else {
+            apexQuoteEl.classList.remove('is-visible');
+          }
+        }
+      }
+
+      channelEntries.forEach((entry, idx) => {
+        if (!entry.glowMat) return;
+        const targetGlow = (idx === selectedIdx || idx === hoveredIdx) ? 10.5 : (currentTimeKey === 'night' ? 6.2 : entry.baseEmissive);
+        entry.glowMat.emissiveIntensity += (targetGlow - entry.glowMat.emissiveIntensity) * Math.min(1, dt * 6.5);
+      });
+
+      if (flyActive && rideIdx === null && !pacerActive) {
+        const k = Math.min(1, dt * 4.4);
+        camera.position.lerp(flyGoalPos, k);
+        controls.target.lerp(flyGoalTarget, k);
+        if (camera.position.distanceTo(flyGoalPos) < 0.06 && controls.target.distanceTo(flyGoalTarget) < 0.06) flyActive = false;
+      }
+      controls.update();
+
+      // 8. Project Floating HTML Tags (Capsules + Landmarks + Harbor Fleet!)
+      const hideAll = rideIdx !== null || pacerActive || !telescopeModal.classList.contains('is-hidden');
+      const projectPin = (el, worldPos, baseOpacity) => {
+        projVec.copy(worldPos).project(camera);
+        if (projVec.z > 1 || projVec.x < -1.05 || projVec.x > 1.05 || projVec.y < -1.05 || projVec.y > 1.05) {
+          el.style.opacity = '0'; return;
+        }
+        const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+        el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        el.style.opacity = String(baseOpacity);
+        el.style.zIndex = String(Math.round((1 - projVec.z) * 1000));
+      };
+
+      channelEntries.forEach((entry, idx) => {
+        const pin = pinEls.get(entry.ch.id);
+        if (!pin || !entry.pivot) return;
+        if (hideAll) { pin.style.opacity = '0'; return; }
+        entry.pivot.getWorldPosition(tmpWorld);
+        tmpWorld.y += 1.18;
+        projectPin(pin, tmpWorld, selectedIdx !== null && selectedIdx !== idx ? 0.16 : 0.95);
+      });
+
+      LANDMARK_PINS.forEach((lp) => {
+        const pin = lmPinEls.get(lp.id);
+        if (!pin) return;
+        if (hideAll || selectedIdx !== null) { pin.style.opacity = '0'; return; }
+        if (lp.id === 'runtrack') tmpWorld.copy(runnerGroup.position);
+        else if (lp.id === 'arch_start') tmpWorld.set(-53.5, 0.0, 2.0);
+        else if (lp.id === 'arch_finish') tmpWorld.set(-12.4, 0.0, 2.0);
+        else if (lp.id === 'lighthouse') tmpWorld.set(104.0, 0.0, -64.0);
+        else if (lp.id === 'mooring') tmpWorld.set(15.5, 0.6, 2.2);
+        else {
+          const node = landmarkNodes[lp.id];
+          if (!node) { pin.style.opacity = '0'; return; }
+          node.getWorldPosition(tmpWorld);
+        }
+        tmpWorld.y += lp.yOff;
+        projectPin(pin, tmpWorld, 0.92);
+      });
+
+      fleetBoats.forEach((fb, idx) => {
+        const pin = boatPinEls[idx];
+        if (!pin) return;
+        if (hideAll || selectedIdx !== null) { pin.style.opacity = '0'; return; }
+        tmpWorld.copy(fb.mesh.position);
+        tmpWorld.y += fb.spec.type === 'Boat_Sailboat' ? 6.6 : (fb.spec.type === 'Boat_Ferry' ? 4.8 : 2.8);
+        projectPin(pin, tmpWorld, 0.85);
+      });
+
+      composer.render();
+    }
+
+    const urlPacer = new URLSearchParams(window.location.search).get('pacer');
+    if (urlPacer !== null) {
+      runnerT = parseFloat(urlPacer) || 0.25;
+      pacerActive = true;
+      modeBanner.classList.remove('is-hidden');
+      document.querySelector('.hint-box').style.opacity = '0';
+      document.querySelector('.hint-box').style.pointerEvents = 'none';
+      modeLabel.textContent = '🏃 跨海夜跑跟拍视角 · 0km 起点门 → 大桥 21.0975km → 42.195km 凯旋冲线';
+      marathonCurve.getPointAt(runnerT, runnerPos);
+      marathonCurve.getTangentAt(runnerT, runnerTan);
+      const sv = new THREE.Vector3(-runnerTan.z, 0, runnerTan.x).normalize();
+      camera.position.copy(runnerPos).addScaledVector(runnerTan, -4.4).addScaledVector(sv, 1.35).add(new THREE.Vector3(0, 2.25, 0));
+      controls.target.copy(runnerPos).addScaledVector(runnerTan, 5.5).add(new THREE.Vector3(0, 1.35, 0));
+      controls.update();
+    }
+
+    if (new URLSearchParams(window.location.search).get('music') === '1') {
+      musicDrawer.classList.remove('is-hidden');
+    }
+
+    animate();
+  </script>
+</body>
+</html>
