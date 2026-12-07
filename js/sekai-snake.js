@@ -87,6 +87,15 @@
     var recordCard = document.getElementById('mj-record-card');
     var dataScript = document.getElementById('mj-bootstrap-data');
 
+    // 将两类弹窗 Portal 到 document.body，彻底规避 #page 的 backdrop-filter / #content-inner 层叠上下文导致 fixed 定位错位与撑满整页
+    var portaledNodes = [];
+    [modal, recordModal].forEach(function (node) {
+      if (node && node.parentNode !== document.body) {
+        document.body.appendChild(node);
+        portaledNodes.push(node);
+      }
+    });
+
     var momentsList = [];
     var momentsMap = {};
     if (dataScript) {
@@ -354,28 +363,23 @@
     function openRecordModal(score, length, prevRecord) {
       if (!recordModal || !recordCard) return;
       var modeLabel = game.wrapWalls ? '穿墙休闲' : '有墙经典';
-      var nick = getActiveNick();
       var subLine = prevRecord > 0
-        ? ('成功刷新此前 ' + prevRecord + ' 分的最高纪录！')
-        : '恭喜创下首位游客最高纪录！';
+        ? (score + ' 分 · ' + length + ' 节 · ' + modeLabel + '（刷新此前 ' + prevRecord + ' 分）')
+        : (score + ' 分 · ' + length + ' 节 · ' + modeLabel + '（首位纪录）');
 
       recordCard.innerHTML =
-        '<div class="mj-rec-trophy">🏆</div>' +
-        '<div class="mj-rec-kicker">NEW VISITOR HIGH SCORE</div>' +
-        '<h3 class="mj-rec-title">您已成为游客最高纪录！</h3>' +
-        '<p class="mj-rec-sub">' + esc(subLine) + '</p>' +
-        '<div class="mj-rec-metrics">' +
-          '<span>最终得分 <b>' + esc(score) + '</b></span>' +
-          '<span>蛇身长度 <b>' + esc(length) + ' 节</b></span>' +
-          '<span>模式 <b>' + esc(modeLabel) + '</b></span>' +
+        '<div class="mj-rec-head">' +
+          '<span class="mj-rec-pill">🏆 NEW RECORD</span>' +
+          '<button type="button" class="mj-rec-x" id="mj-rec-close" aria-label="关闭">✕</button>' +
         '</div>' +
-        '<div class="mj-nick-row" style="margin:14px 0 16px;">' +
-          '<input type="text" class="mj-nick-input" id="mj-rec-nick" maxlength="16" value="' + esc(savedNick || '') + '" placeholder="签上你的游客昵称留名..." aria-label="纪录保持者昵称" />' +
+        '<div class="mj-rec-body">' +
+          '<h3 class="mj-rec-title">您已成为游客最高纪录！</h3>' +
+          '<p class="mj-rec-sub">' + esc(subLine) + '</p>' +
         '</div>' +
-        '<div class="mj-rec-actions">' +
-          '<button type="button" class="mj-btn is-primary" id="mj-rec-copy">📋 复制战绩去评论区打榜</button>' +
+        '<div class="mj-rec-form">' +
+          '<input type="text" class="mj-nick-input" id="mj-rec-nick" maxlength="16" value="' + esc(savedNick || '') + '" placeholder="留个昵称记入榜单..." aria-label="纪录保持者昵称" />' +
+          '<button type="button" class="mj-btn is-primary" id="mj-rec-copy">📋 复制打榜</button>' +
           '<button type="button" class="mj-btn" id="mj-rec-again">↻ 再来一局</button>' +
-          '<button type="button" class="mj-btn" id="mj-rec-close">关闭</button>' +
         '</div>';
 
       recordModal.classList.add('is-open');
@@ -402,15 +406,14 @@
           var txt = '🏆 贪吃蛇新纪录｜昵称：' + finalNick + '｜得分：' + score + ' 分（蛇长 ' + length + ' 节 · ' + modeLabel + '）';
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(txt).then(function () {
-              recCopy.textContent = '✓ 已复制！贴到下方评论区即可打榜';
-              closeRecordModal();
+              recCopy.textContent = '✓ 已复制';
               var cmt = document.getElementById('post-comment');
-              if (cmt) setTimeout(function () { cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 320);
+              if (cmt) setTimeout(function () { closeRecordModal(); cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 360);
             }).catch(function () {
-              recCopy.textContent = '战绩：' + finalNick + ' ' + score + ' 分';
+              recCopy.textContent = score + ' 分';
             });
           } else {
-            recCopy.textContent = '战绩：' + finalNick + ' ' + score + ' 分';
+            recCopy.textContent = score + ' 分';
           }
         });
       }
@@ -858,6 +861,11 @@
       if (observer) observer.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', resizeSnake);
+      portaledNodes.forEach(function (node) {
+        if (node && node.parentNode === document.body) {
+          document.body.removeChild(node);
+        }
+      });
     };
   }
 
