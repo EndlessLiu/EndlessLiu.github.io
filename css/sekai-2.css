@@ -1,0 +1,1400 @@
+/* ==========================================================================
+   EndlessLiu · SEKAI 2.0 统一视觉与零留白架构样式层
+   --------------------------------------------------------------------------
+   基于 Nekro's SEKAI 设计体系 × EndlessLiu 个人定位重构：
+     - 动态单色相体系（默认 --accent-hue: 346 樱云拂晓粉，联动外观色相滑块）
+     - 悬浮毛玻璃胶囊顶栏 + 3 层 SVG 水波纹动漫横幅
+     - 首页顶部 1360px 4 格 Bento 仪表带
+     - 全局 2 栏等高齐底布局（左 272px + 右宽幅多列主区，彻底消灭底部留白）
+     - 全宽 1360px 4 列 Bento 页脚
+     - 每日动态（EndlessSnake 贪吃蛇画布 + 双列瀑布流）、项目展示、生活奔跑专页样式
+   ========================================================================== */
+
+:root {
+  --accent-hue: 346;
+  --sk-primary: hsl(var(--accent-hue), 68%, 64%);
+  --sk-primary-strong: hsl(var(--accent-hue), 58%, 54%);
+  --sk-primary-soft: hsla(var(--accent-hue), 72%, 64%, 0.12);
+  --sk-primary-mid: hsla(var(--accent-hue), 68%, 64%, 0.24);
+  --sk-primary-border: hsla(var(--accent-hue), 64%, 58%, 0.22);
+  --sk-primary-text: hsl(var(--accent-hue), 52%, 44%);
+
+  --sk-page-bg: hsl(var(--accent-hue), 32%, 96%);
+  --sk-card-bg: #ffffff;
+  --sk-card-sub: hsl(var(--accent-hue), 28%, 98%);
+  --sk-card-border: hsla(var(--accent-hue), 52%, 52%, 0.11);
+  --sk-card-shadow: 0 2px 14px hsla(var(--accent-hue), 45%, 38%, 0.06), 0 1px 2px rgba(0, 0, 0, 0.025);
+
+  --sk-nav-bg: rgba(255, 255, 255, 0.78);
+  --sk-nav-border: rgba(255, 255, 255, 0.82);
+  --sk-nav-shadow: 0 6px 24px rgba(45, 20, 35, 0.09);
+
+  --sk-text: #2d2328;
+  --sk-text-sub: #5c4e55;
+  --sk-text-mute: #8a7a82;
+  --sk-divider: rgba(45, 35, 40, 0.085);
+
+  --sk-run: #10b981;
+  --sk-run-soft: rgba(16, 185, 129, 0.12);
+  --sk-code: #6366f1;
+  --sk-code-soft: rgba(99, 102, 241, 0.12);
+  --sk-amber: #f59e0b;
+  --sk-amber-soft: rgba(245, 158, 11, 0.14);
+
+  --sk-radius: 16px;
+  --sk-max-w: 1360px;
+}
+
+html[data-theme="dark"] {
+  --sk-primary: hsl(var(--accent-hue), 74%, 72%);
+  --sk-primary-strong: hsl(var(--accent-hue), 76%, 78%);
+  --sk-primary-soft: hsla(var(--accent-hue), 72%, 68%, 0.16);
+  --sk-primary-mid: hsla(var(--accent-hue), 72%, 68%, 0.28);
+  --sk-primary-border: hsla(var(--accent-hue), 72%, 68%, 0.28);
+  --sk-primary-text: hsl(var(--accent-hue), 78%, 78%);
+
+  --sk-page-bg: hsl(var(--accent-hue), 14%, 11%);
+  --sk-card-bg: hsl(var(--accent-hue), 13%, 15%);
+  --sk-card-sub: hsl(var(--accent-hue), 13%, 13%);
+  --sk-card-border: rgba(255, 255, 255, 0.08);
+  --sk-card-shadow: 0 4px 18px rgba(0, 0, 0, 0.30);
+
+  --sk-nav-bg: rgba(25, 19, 23, 0.76);
+  --sk-nav-border: rgba(255, 255, 255, 0.10);
+  --sk-nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.34);
+
+  --sk-text: #f3eaee;
+  --sk-text-sub: #cbbdc3;
+  --sk-text-mute: #97858e;
+  --sk-divider: rgba(255, 255, 255, 0.09);
+
+  --sk-run-soft: rgba(16, 185, 129, 0.18);
+  --sk-code-soft: rgba(99, 102, 241, 0.20);
+  --sk-amber-soft: rgba(245, 158, 11, 0.18);
+}
+
+/* ---------- 1. 画布净化：清透纯色画布 + 隐藏旧版冗余视觉层 ---------- */
+html, body {
+  background: var(--sk-page-bg) !important;
+  color: var(--sk-text) !important;
+  overflow-x: clip;
+}
+
+#web_bg {
+  background: var(--sk-page-bg) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+
+.el-bg-layer,
+.el-beam,
+.el-hero-dashboard,
+.el-explore,
+#el-mascot {
+  display: none !important;
+}
+
+/* ---------- 2. 悬浮毛玻璃胶囊导航栏 ---------- */
+#nav {
+  position: fixed !important;
+  top: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 32px) !important;
+  max-width: var(--sk-max-w) !important;
+  height: 58px !important;
+  padding: 0 20px !important;
+  border-radius: 16px !important;
+  background: var(--sk-nav-bg) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid var(--sk-nav-border) !important;
+  box-shadow: var(--sk-nav-shadow) !important;
+  z-index: 90 !important;
+  transition: background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#nav a,
+#nav .site-name,
+#nav .site-page {
+  color: var(--sk-text) !important;
+  text-shadow: none !important;
+}
+
+#nav #blog-info .site-name {
+  font-weight: 800 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.01em;
+}
+
+#nav .menus_items {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#nav .menus_items .menus_item > a.site-page {
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+#nav .menus_items .menus_item > a.site-page:hover {
+  background: var(--sk-primary-soft) !important;
+  color: var(--sk-primary-text) !important;
+}
+
+#nav .menus_items .menus_item > a.site-page::after {
+  display: none !important;
+}
+
+#nav .menus_item_child {
+  margin-top: 8px !important;
+  border-radius: 14px !important;
+  background: var(--sk-card-bg) !important;
+  border: 1px solid var(--sk-primary-border) !important;
+  box-shadow: 0 12px 32px rgba(32, 16, 26, 0.14) !important;
+  padding: 6px !important;
+}
+
+#nav .menus_item_child li a {
+  border-radius: 9px !important;
+  padding: 7px 14px !important;
+  color: var(--sk-text) !important;
+  font-size: 13px !important;
+}
+
+#nav .menus_item_child li a:hover {
+  background: var(--sk-primary-soft) !important;
+  color: var(--sk-primary-text) !important;
+}
+
+/* ---------- 3. 动漫横幅头图 + 3 层 SVG 水波纹 ---------- */
+#page-header {
+  position: relative !important;
+  background-position: center 26% !important;
+  background-size: cover !important;
+  background-attachment: scroll !important;
+  overflow: hidden !important;
+}
+
+#page-header.full_page {
+  height: 54vh !important;
+  min-height: 400px !important;
+  max-height: 520px !important;
+}
+
+#page-header.not-home-page,
+#page-header.post-bg {
+  height: 32vh !important;
+  min-height: 245px !important;
+  max-height: 320px !important;
+}
+
+#page-header::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 14, 22, 0.16) 0%,
+    rgba(24, 14, 22, 0.14) 50%,
+    rgba(24, 14, 22, 0.34) 100%
+  ) !important;
+}
+
+html[data-theme="dark"] #page-header::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 11, 14, 0.34) 0%,
+    rgba(16, 11, 14, 0.30) 55%,
+    rgba(28, 22, 26, 0.65) 100%
+  ) !important;
+}
+
+#page-header.full_page #site-info {
+  position: relative !important;
+  top: auto !important;
+  z-index: 4 !important;
+  height: 100%;
+  max-width: 920px !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 58px !important;
+}
+
+#page-header.full_page #site-info::before,
+#page-header.full_page #site-info::after {
+  display: none !important;
+}
+
+#page-header #site-title {
+  font-size: clamp(30px, 4.2vw, 46px) !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.015em;
+  text-shadow: 0 4px 24px rgba(42, 16, 30, 0.48), 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+#page-header #site-subtitle {
+  margin-top: 8px !important;
+  font-size: 16px !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  text-shadow: 0 2px 12px rgba(42, 16, 30, 0.55) !important;
+}
+
+#page-header #scroll-down {
+  display: none !important;
+}
+
+#page-header.not-home-page #page-site-info,
+#page-header.post-bg #post-info {
+  position: relative !important;
+  z-index: 4 !important;
+  top: 52% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  text-align: center !important;
+  padding: 0 24px !important;
+}
+
+#page-header.post-bg #post-info .post-title,
+#page-header.not-home-page #page-site-info h1.site-title {
+  color: #ffffff !important;
+  text-shadow: 0 4px 20px rgba(32, 14, 24, 0.52) !important;
+  font-weight: 800 !important;
+}
+
+.sekai-hero-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 70px;
+  z-index: 5;
+  pointer-events: none;
+  display: block;
+}
+
+/* ---------- 4. 首页顶部 1360px 4 格 Bento 仪表带 ---------- */
+.sekai-top-strip {
+  position: relative;
+  z-index: 12;
+  max-width: var(--sk-max-w);
+  margin: -18px auto 16px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+}
+
+.sekai-strip-card {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: 15px;
+  padding: 13px 16px;
+  box-shadow: var(--sk-card-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-decoration: none !important;
+  color: var(--sk-text) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sekai-strip-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px hsla(var(--accent-hue), 45%, 38%, 0.10);
+}
+
+.sekai-strip-card.is-moment {
+  background: linear-gradient(125deg, var(--sk-card-bg), var(--sk-primary-soft));
+  border-color: var(--sk-primary-border);
+}
+
+.sekai-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  margin-bottom: 5px;
+}
+
+.sekai-pill-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--sk-primary);
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sekai-strip-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sk-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sekai-strip-sub {
+  font-size: 11px;
+  color: var(--sk-text-mute);
+  margin-top: 4px;
+}
+
+.sekai-bar-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--sk-primary-soft);
+  overflow: hidden;
+}
+
+.sekai-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sk-primary);
+}
+
+.sekai-bar-fill.is-run {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.sekai-bar-fill.is-code {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+}
+
+/* ---------- 5. 全局 2 栏等高齐底容器（彻底消除底部空白） ---------- */
+#content-inner.layout {
+  max-width: var(--sk-max-w) !important;
+  width: 100% !important;
+  margin: 0 auto 20px !important;
+  padding: 10px 16px 0 !important;
+  display: grid !important;
+  grid-template-columns: 272px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+}
+
+#content-inner.layout.hide-aside {
+  display: block !important;
+  max-width: var(--sk-max-w) !important;
+}
+
+/* 覆盖 Butterfly 原生 order/width 规则 */
+#aside-content {
+  order: 1 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  height: 100% !important;
+}
+
+#recent-posts,
+#post,
+#page,
+#archive,
+#category,
+#tag {
+  order: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* 左侧栏卡片统一 SEKAI 2.0 质感 + 末卡自适应齐底 */
+#aside-content .card-widget {
+  margin: 0 !important;
+  padding: 18px !important;
+  border-radius: var(--sk-radius) !important;
+  background: var(--sk-card-bg) !important;
+  border: 1px solid var(--sk-card-border) !important;
+  box-shadow: var(--sk-card-shadow) !important;
+  backdrop-filter: none !important;
+}
+
+#aside-content .sticky_layout {
+  position: sticky !important;
+  top: 82px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  flex: 1 !important;
+}
+
+#aside-content .sticky_layout > .card-widget:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 归档 / 分类 / 标签页精简左侧栏冗余重复卡片，彻底消灭右侧主区下方大片空白 */
+#content-inner:has(#archive) #aside-content .card-recent-post,
+#content-inner:has(#archive) #aside-content .card-tags,
+#content-inner:has(#archive) #aside-content .card-archives,
+#content-inner:has(#category) #aside-content .card-recent-post,
+#content-inner:has(#category) #aside-content .card-tags,
+#content-inner:has(#tag) #aside-content .card-recent-post,
+#content-inner:has(#tag) #aside-content .card-archives {
+  display: none !important;
+}
+
+#content-inner:has(#archive) #archive,
+#content-inner:has(#category) #category,
+#content-inner:has(#tag) #tag {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 标志性左竖线标题 */
+#aside-content .item-headline,
+.sekai-heading {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: var(--sk-text) !important;
+  margin-bottom: 12px !important;
+  padding: 0 !important;
+}
+
+#aside-content .item-headline::before,
+.sekai-heading::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--sk-primary);
+  flex-shrink: 0;
+}
+
+#aside-content .item-headline i {
+  display: none !important;
+}
+
+/* 左侧作者名片升级 */
+#aside-content .card-info .avatar-img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px !important;
+  border: 2px solid var(--sk-primary-soft) !important;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+#aside-content .card-info .avatar-img img {
+  border-radius: 12px !important;
+}
+
+#aside-content .card-info .author-info__name {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: var(--sk-text) !important;
+}
+
+#aside-content .card-info .author-info__description {
+  font-size: 12.5px !important;
+  color: var(--sk-text-mute) !important;
+  margin-top: 4px !important;
+}
+
+#aside-content .card-info .site-data {
+  margin: 14px 0 12px !important;
+  gap: 8px;
+}
+
+#aside-content .card-info .site-data > a {
+  background: var(--sk-card-sub);
+  border-radius: 10px;
+  padding: 7px 4px;
+}
+
+#aside-content .card-info .card-info-social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#aside-content .card-info .card-info-social-icons .social-icon,
+#aside-content .card-info .card-info-social-icons a {
+  width: 33px;
+  height: 33px;
+  margin: 0 !important;
+  border-radius: 50%;
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px !important;
+}
+
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-github,
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-tiktok,
+html[data-theme="dark"] #aside-content .card-info .card-info-social-icons a i.fa-x-twitter {
+  color: #f4eef8 !important;
+}
+
+#aside-content .card-info .card-info-social-icons a:hover {
+  background: var(--sk-primary);
+  color: #ffffff !important;
+}
+
+#aside-content #card-info-btn {
+  border-radius: 11px !important;
+  background: var(--sk-primary) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* 左侧日历微件 */
+.sekai-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 11.5px;
+}
+
+.sekai-cal-dow {
+  color: var(--sk-text-mute);
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.sekai-cal-day {
+  height: 26px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sk-text-sub);
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.sekai-cal-day.is-today {
+  background: var(--sk-primary-soft);
+  border: 1.5px solid var(--sk-primary);
+  color: var(--sk-primary-text);
+  font-weight: 800;
+}
+
+.sekai-cal-day.has-dot::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sk-primary);
+}
+
+/* 标签云胶囊化 */
+#aside-content .card-tag-cloud a {
+  display: inline-flex !important;
+  align-items: center;
+  padding: 3px 10px !important;
+  margin: 3px !important;
+  border-radius: 8px !important;
+  background: var(--sk-primary-soft) !important;
+  color: var(--sk-primary-text) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+#aside-content .card-tag-cloud a:hover {
+  background: var(--sk-primary) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- 6. 首页右侧宽幅主区（分类条 + 置顶宽卡 + 2 列文章网格） ---------- */
+.sekai-cat-bar {
+  grid-column: 1 / -1;
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: 14px;
+  box-shadow: var(--sk-card-shadow);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sekai-cat-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sekai-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-card-sub);
+  color: var(--sk-text-sub) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.16s ease;
+}
+
+.sekai-cat-pill:hover,
+.sekai-cat-pill.is-active {
+  background: var(--sk-primary);
+  border-color: var(--sk-primary);
+  color: #ffffff !important;
+}
+
+.sekai-cat-pill span {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+#recent-posts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+
+#recent-posts .recent-post-items {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100% !important;
+  align-content: start !important;
+}
+
+#recent-posts .recent-post-items > .recent-post-item {
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  border-radius: var(--sk-radius) !important;
+  background: var(--sk-card-bg) !important;
+  border: 1px solid var(--sk-card-border) !important;
+  box-shadow: var(--sk-card-shadow) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#recent-posts .recent-post-items > .recent-post-item:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 10px 26px hsla(var(--accent-hue), 45%, 38%, 0.11) !important;
+}
+
+/* 第 1 篇文章：通栏置顶精选横卡 */
+#recent-posts .recent-post-items > .recent-post-item:first-of-type {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+}
+
+#recent-posts .recent-post-items > .recent-post-item:first-of-type .post_cover {
+  order: 2 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 230px !important;
+  max-height: 270px !important;
+  float: none !important;
+}
+
+#recent-posts .recent-post-items > .recent-post-item:first-of-type .recent-post-info {
+  order: 1 !important;
+  width: 100% !important;
+  padding: 22px 24px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 其余文章：标准 2 列卡片 */
+#recent-posts .recent-post-items > .recent-post-item:not(:first-of-type) .post_cover {
+  width: 100% !important;
+  height: 176px !important;
+  float: none !important;
+  order: 1 !important;
+}
+
+#recent-posts .recent-post-items > .recent-post-item:not(:first-of-type) .recent-post-info {
+  width: 100% !important;
+  padding: 16px 18px 18px !important;
+  order: 2 !important;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+#recent-posts .recent-post-items > .recent-post-item:first-of-type .article-title {
+  font-size: 21px !important;
+}
+
+#recent-posts .recent-post-item .article-title {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 1.38 !important;
+  color: var(--sk-text) !important;
+  margin-bottom: 8px !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+#recent-posts > .recent-post-item:first-of-type .article-title {
+  font-size: 21px !important;
+}
+
+#recent-posts .recent-post-item .article-title::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--sk-primary);
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+#recent-posts .recent-post-item .article-meta-wrap {
+  font-size: 12px !important;
+  color: var(--sk-text-mute) !important;
+  margin: 0 0 8px !important;
+}
+
+#recent-posts .recent-post-item .content {
+  font-size: 13px !important;
+  color: var(--sk-text-sub) !important;
+  line-height: 1.68 !important;
+  -webkit-line-clamp: 2 !important;
+  margin-top: 0 !important;
+}
+
+#recent-posts #pagination {
+  grid-column: 1 / -1 !important;
+  margin-top: 2px !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
+  background: var(--sk-card-bg) !important;
+  border: 1px solid var(--sk-card-border) !important;
+  box-shadow: var(--sk-card-shadow) !important;
+}
+
+/* ---------- 7. 文章详情页 / 归档 / 分类 / 独立页统一卡片化 ---------- */
+#post,
+#page,
+#archive,
+#category,
+#tag {
+  background: var(--sk-card-bg) !important;
+  border: 1px solid var(--sk-card-border) !important;
+  border-radius: var(--sk-radius) !important;
+  box-shadow: var(--sk-card-shadow) !important;
+  padding: 26px 30px !important;
+}
+
+/* 自定义宽幅独立页面去除外层白框重复包裹 */
+body.is-sekai-wide #page {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#article-container h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800 !important;
+  color: var(--sk-text) !important;
+}
+
+#article-container h2::before {
+  content: "" !important;
+  position: static !important;
+  width: 4px !important;
+  height: 18px !important;
+  border-radius: 99px !important;
+  background: var(--sk-primary) !important;
+  flex-shrink: 0;
+}
+
+#article-container blockquote {
+  border-left: 4px solid var(--sk-primary) !important;
+  background: var(--sk-primary-soft) !important;
+  border-radius: 0 12px 12px 0 !important;
+  color: var(--sk-text) !important;
+}
+
+/* ---------- 8. 全宽 1360px 4 列 Bento 页脚（取代窄底栏） ---------- */
+#footer {
+  background: transparent !important;
+  margin-top: 0 !important;
+  padding: 0 16px 32px !important;
+}
+
+#footer::before {
+  display: none !important;
+}
+
+#footer > :not(.sekai-bento-footer) {
+  display: none !important;
+}
+
+.sekai-bento-footer {
+  max-width: var(--sk-max-w);
+  margin: 0 auto;
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: 18px;
+  box-shadow: var(--sk-card-shadow);
+  padding: 26px 28px 18px;
+  text-align: left;
+  color: var(--sk-text);
+}
+
+.sekai-bf-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.25fr 1.1fr;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--sk-divider);
+}
+
+.sekai-bf-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 12.5px;
+}
+
+.sekai-bf-nav a {
+  color: var(--sk-text-sub) !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease;
+}
+
+.sekai-bf-nav a:hover {
+  color: var(--sk-primary-text) !important;
+}
+
+.sekai-bf-moment {
+  display: block;
+  background: var(--sk-card-sub);
+  border: 1px solid var(--sk-card-border);
+  border-radius: 11px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--sk-text-sub) !important;
+  line-height: 1.5;
+  text-decoration: none !important;
+}
+
+.sekai-bf-moment:last-child { margin-bottom: 0; }
+
+.sekai-bf-bottom {
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--sk-text-mute);
+}
+
+.sekai-bf-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- 9. 每日动态页（EndlessSnake 贪吃蛇画布 + 2 栏瀑布流） ---------- */
+.sk-snake-card {
+  background: linear-gradient(135deg, #251b26 0%, #2f2033 52%, #1f2235 100%);
+  border: 1px solid rgba(238, 130, 170, 0.28);
+  border-radius: 20px;
+  padding: 20px 24px 18px;
+  color: #f8eff4;
+  box-shadow: 0 14px 36px rgba(32, 16, 30, 0.20);
+  margin-bottom: 18px;
+}
+
+.sk-snake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sk-snake-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-hud-btn {
+  padding: 6px 13px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sk-hud-btn:hover { transform: translateY(-1px); }
+
+.sk-hud-btn.is-auto {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.50);
+  color: #6ee7b7;
+}
+
+.sk-hud-btn.is-play {
+  background: linear-gradient(90deg, #e06b96, #9370f5);
+  border-color: transparent;
+}
+
+.sk-snake-arena {
+  background: rgba(15, 11, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  position: relative;
+}
+
+.sk-snake-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+
+.sk-snake-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  font-size: 12px;
+  color: #f8eff4;
+}
+
+.sk-snake-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: rgba(248, 239, 244, 0.78);
+}
+
+.sk-lg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.sk-mobile-dpad {
+  display: none;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sk-dpad-btn {
+  width: 42px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 宽幅 2 栏等高专用网格（用于 动态 / 项目 / 生活） */
+.sk-wide-2col {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.sk-wide-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.sk-wide-left > .sk-card:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sk-card {
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: var(--sk-radius);
+  padding: 18px;
+  box-shadow: var(--sk-card-shadow);
+}
+
+/* 真双列瀑布流（彻底消灭动态页 / 生活奔跑页高矮卡片之间的空白空洞） */
+.sk-moments-masonry {
+  display: block;
+  column-count: 2;
+  column-gap: 16px;
+}
+
+.sk-moment-card {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 16px 0;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: var(--sk-radius);
+  padding: 17px 19px;
+  box-shadow: var(--sk-card-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sk-moment-card:hover {
+  transform: translateY(-2px);
+}
+
+.sk-moment-card.is-hidden {
+  display: none !important;
+}
+
+.sk-moment-imgs {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.sk-moment-imgs.n-1 { grid-template-columns: 1fr; }
+.sk-moment-imgs.n-2 { grid-template-columns: 1fr 1fr; }
+.sk-moment-imgs.n-3 { grid-template-columns: repeat(3, 1fr); }
+
+.sk-moment-imgs img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 11px;
+  border: 1px solid var(--sk-card-border);
+}
+
+.sk-moment-imgs.n-1 img { height: 220px; }
+.sk-moment-imgs.n-3 img { height: 116px; }
+
+.sk-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.sk-metric-chip {
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--sk-run-soft);
+  color: #0e875f;
+}
+
+.sk-metric-chip.is-study {
+  background: var(--sk-code-soft);
+  color: #4a4fd6;
+}
+
+.sk-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-card-sub);
+  color: var(--sk-text-sub);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sk-react-btn.is-liked {
+  background: var(--sk-primary-soft);
+  border-color: var(--sk-primary-border);
+  color: var(--sk-primary-text);
+}
+
+/* ---------- 10. 项目展示 3 列宽幅作品卡 ---------- */
+.sk-proj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sk-proj-card {
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: var(--sk-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--sk-card-shadow);
+  transition: transform 0.2s ease;
+}
+
+.sk-proj-card:hover { transform: translateY(-3px); }
+.sk-proj-card.is-hidden { display: none !important; }
+
+.sk-proj-preview {
+  height: 146px;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--sk-primary-soft), var(--sk-code-soft));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sk-proj-win {
+  background: var(--sk-card-bg);
+  border: 1px solid var(--sk-card-border);
+  border-radius: 10px;
+  padding: 10px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.sk-proj-body {
+  padding: 15px 17px 17px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sk-proj-actions {
+  display: grid;
+  grid-template-columns: 1fr 38px;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sk-btn-main {
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sk-primary-soft);
+  color: var(--sk-primary-text) !important;
+  font-weight: 700;
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+}
+
+.sk-btn-main:hover,
+.sk-btn-main.is-solid {
+  background: var(--sk-primary);
+  color: #ffffff !important;
+}
+
+/* ---------- 11. 生活与奔跑 KPI & 柱状图 ---------- */
+.sk-life-hero {
+  background: linear-gradient(125deg, hsl(var(--accent-hue), 66%, 60%), #b97be8);
+  border-radius: 16px;
+  padding: 20px 24px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.sk-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sk-run-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  align-items: end;
+  height: 114px;
+  margin-top: 12px;
+}
+
+.sk-run-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+}
+
+.sk-run-bar-pill {
+  width: 100%;
+  max-width: 38px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, var(--sk-primary), hsla(var(--accent-hue), 72%, 78%, 0.7));
+}
+
+.sk-run-bar-pill.is-peak {
+  background: linear-gradient(180deg, #10b981, #5eead4);
+}
+
+/* ---------- 12. 响应式多端适配（Tablet & Mobile 零横向溢出） ---------- */
+@media (max-width: 1180px) {
+  .sekai-top-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sk-proj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sekai-bf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  #content-inner.layout,
+  .sk-wide-2col {
+    grid-template-columns: 1fr !important;
+  }
+  #aside-content {
+    order: 2 !important;
+  }
+  #recent-posts,
+  #post,
+  #page,
+  #archive,
+  #category,
+  #tag {
+    order: 1 !important;
+  }
+  #aside-content .sticky_layout {
+    position: static !important;
+  }
+  .sk-moments-masonry {
+    column-count: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  #nav {
+    top: 8px !important;
+    width: calc(100% - 20px) !important;
+    height: 52px !important;
+    padding: 0 14px !important;
+  }
+  #page-header.full_page {
+    height: 44vh !important;
+    min-height: 300px !important;
+  }
+  .sekai-top-strip {
+    grid-template-columns: 1fr;
+    margin-top: -12px;
+  }
+  #recent-posts .recent-post-items {
+    grid-template-columns: 1fr !important;
+  }
+  #recent-posts .recent-post-items > .recent-post-item:first-of-type {
+    grid-template-columns: 1fr !important;
+  }
+  #recent-posts .recent-post-items > .recent-post-item:first-of-type .post_cover {
+    order: 1 !important;
+    min-height: 180px !important;
+  }
+  #recent-posts .recent-post-items > .recent-post-item:first-of-type .recent-post-info {
+    order: 2 !important;
+    padding: 16px !important;
+  }
+  #post, #page, #archive, #category, #tag {
+    padding: 18px 16px !important;
+  }
+  .sk-proj-grid,
+  .sk-kpi-grid,
+  .sekai-bf-grid {
+    grid-template-columns: 1fr;
+  }
+  .sk-mobile-dpad.is-visible {
+    display: flex;
+  }
+  .sekai-bento-footer {
+    padding: 20px 18px 16px;
+  }
+}

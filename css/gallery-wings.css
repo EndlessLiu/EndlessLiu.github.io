@@ -1,0 +1,1430 @@
+/* ==========================================================================
+   EndlessLiu · 一馆七厅（Midnight Anime Gallery 全站统一壳层）
+   --------------------------------------------------------------------------
+   与根路径 / 深夜次元画廊（source/gallery/template.html）共享同一视觉血脉：
+     - 默认「深夜微光展厅」（#060a16 + 暖黄铜 #fde68a + 星光冰蓝 #93c5fd）
+     - 一键切换「晨光美术馆」（#f6f1ea + 古铜金 #9a631f + 雾蓝 #4466cc）
+     - 三段分离悬浮胶囊顶栏（消灭双层套娃、严格防折行）+ 左上角七厅楼层导览
+     - /blog/ 策展双幕橱窗（可切换二次元藏画 + Ambient 动态氛围溢光）
+     - 文章详情页左目录（#card-toc）+ 一键收起宽屏专注阅读 + 无 404 文首铭牌
+     - 02~07 专页紧凑展厅门牌头 + 全量既有业务内容 100% 无损兼容
+   ========================================================================== */
+
+/* ---------- 1. 全站双态画廊令牌（统一覆盖 --sk-* 与 --el-*） ---------- */
+:root,
+html[data-theme="dark"] {
+  --gw-bg: #060a16;
+  --gw-surface: rgba(12, 18, 36, 0.78);
+  --gw-surface-solid: #0d1428;
+  --gw-surface-sub: rgba(255, 255, 255, 0.048);
+  --gw-border: rgba(186, 230, 253, 0.14);
+  --gw-border-brass: rgba(232, 195, 142, 0.44);
+  --gw-brass: #fde68a;
+  --gw-brass-deep: #e8c38e;
+  --gw-brass-soft: rgba(253, 230, 138, 0.14);
+  --gw-ice: #93c5fd;
+  --gw-ice-soft: rgba(147, 197, 253, 0.14);
+  --gw-mint: #34d399;
+  --gw-text: #f8fafc;
+  --gw-text-sub: #cbd5e1;
+  --gw-text-mute: #94a3b8;
+  --gw-divider: rgba(255, 255, 255, 0.085);
+  --gw-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+  --gw-ambient-filter: blur(56px) brightness(0.34) saturate(1.32);
+  --gw-ambient-op: 0.78;
+
+  /* 同步 SEKAI 2.0 令牌（覆盖全站 Bento/动态/项目/跑步/页脚） */
+  --sk-page-bg: var(--gw-bg);
+  --sk-card-bg: var(--gw-surface);
+  --sk-card-sub: var(--gw-surface-sub);
+  --sk-card-border: var(--gw-border);
+  --sk-card-shadow: var(--gw-shadow);
+  --sk-nav-bg: rgba(10, 16, 32, 0.78);
+  --sk-nav-border: var(--gw-border);
+  --sk-nav-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+  --sk-text: var(--gw-text);
+  --sk-text-sub: var(--gw-text-sub);
+  --sk-text-mute: var(--gw-text-mute);
+  --sk-divider: var(--gw-divider);
+  --sk-primary: var(--gw-brass-deep);
+  --sk-primary-strong: var(--gw-brass);
+  --sk-primary-soft: var(--gw-brass-soft);
+  --sk-primary-mid: rgba(253, 230, 138, 0.24);
+  --sk-primary-border: var(--gw-border-brass);
+  --sk-primary-text: var(--gw-brass);
+
+  /* 同步 custom.css / friends / about / photo-wall 消费的 --el-* 令牌 */
+  --el-surface: var(--gw-bg);
+  --el-glass-bg: var(--gw-surface);
+  --el-glass-bg-soft: rgba(12, 18, 36, 0.62);
+  --el-glass-bg-strong: rgba(13, 20, 40, 0.92);
+  --el-glass-border: var(--gw-border);
+  --el-glass-border-dim: var(--gw-border);
+  --el-text: var(--gw-text);
+  --el-text-soft: var(--gw-text-sub);
+  --el-text-mute: var(--gw-text-mute);
+  --el-hairline: var(--gw-divider);
+  --el-accent-ink: var(--gw-brass);
+  --font-color: #cbd5e1;
+  --text-highlight-color: #f8fafc;
+  --card-bg: var(--gw-surface);
+}
+
+html[data-theme="light"] {
+  --gw-bg: #f6f1ea;
+  --gw-surface: rgba(255, 252, 247, 0.86);
+  --gw-surface-solid: #fffcf7;
+  --gw-surface-sub: rgba(74, 52, 34, 0.045);
+  --gw-border: rgba(126, 96, 68, 0.15);
+  --gw-border-brass: rgba(186, 134, 68, 0.44);
+  --gw-brass: #9a631f;
+  --gw-brass-deep: #b87e34;
+  --gw-brass-soft: rgba(186, 134, 68, 0.13);
+  --gw-ice: #4466cc;
+  --gw-ice-soft: rgba(68, 102, 204, 0.11);
+  --gw-mint: #0e8f65;
+  --gw-text: #241c17;
+  --gw-text-sub: #584a40;
+  --gw-text-mute: #88776b;
+  --gw-divider: rgba(74, 52, 34, 0.095);
+  --gw-shadow: 0 8px 26px rgba(72, 48, 28, 0.07);
+  --gw-ambient-filter: blur(56px) brightness(1.06) saturate(0.88);
+  --gw-ambient-op: 0.24;
+
+  --sk-page-bg: var(--gw-bg);
+  --sk-card-bg: var(--gw-surface);
+  --sk-card-sub: var(--gw-surface-sub);
+  --sk-card-border: var(--gw-border);
+  --sk-card-shadow: var(--gw-shadow);
+  --sk-nav-bg: rgba(255, 252, 247, 0.84);
+  --sk-nav-border: rgba(186, 134, 68, 0.24);
+  --sk-nav-shadow: 0 8px 24px rgba(72, 48, 28, 0.09);
+  --sk-text: var(--gw-text);
+  --sk-text-sub: var(--gw-text-sub);
+  --sk-text-mute: var(--gw-text-mute);
+  --sk-divider: var(--gw-divider);
+  --sk-primary: var(--gw-brass-deep);
+  --sk-primary-strong: var(--gw-brass);
+  --sk-primary-soft: var(--gw-brass-soft);
+  --sk-primary-mid: rgba(186, 134, 68, 0.24);
+  --sk-primary-border: var(--gw-border-brass);
+  --sk-primary-text: var(--gw-brass);
+
+  --el-surface: var(--gw-bg);
+  --el-glass-bg: var(--gw-surface);
+  --el-glass-bg-soft: rgba(255, 252, 247, 0.72);
+  --el-glass-bg-strong: rgba(255, 252, 247, 0.94);
+  --el-glass-border: rgba(186, 134, 68, 0.22);
+  --el-glass-border-dim: rgba(126, 96, 68, 0.14);
+  --el-text: var(--gw-text);
+  --el-text-soft: var(--gw-text-sub);
+  --el-text-mute: var(--gw-text-mute);
+  --el-hairline: var(--gw-divider);
+  --el-accent-ink: var(--gw-brass);
+  --font-color: #4a3f38;
+  --text-highlight-color: #241c17;
+  --card-bg: var(--gw-surface);
+}
+
+/* ---------- 2. 清理旧视觉冲突层 & Ambient 氛围溢光背景 ---------- */
+html,
+body {
+  background: var(--gw-bg) !important;
+  color: var(--gw-text) !important;
+}
+
+#web_bg,
+.el-bg,
+.el-bg-overlay,
+.el-hero-media,
+.el-hero-scrim,
+.el-hero-waves,
+.sekai-hero-waves,
+.el-hero-hud,
+.el-hero-actions,
+#page-header #site_social_icons,
+#page-header #scroll-down,
+#page-header::before,
+#page-header::after,
+#nav::before {
+  display: none !important;
+}
+
+/* 解除 body 的 overflow-y:scroll 与 html overflow-x:clip 组合导致的非视口滚动容器，恢复全站 position:sticky（文章左目录 #card-toc 与侧栏吸顶） */
+html {
+  overflow-x: clip !important;
+  overflow-y: scroll !important;
+}
+
+body {
+  overflow: visible !important;
+}
+
+#body-wrap {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+.gw-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.gw-ambient-art {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -80px;
+  height: 760px;
+  background-size: cover;
+  background-position: center 26%;
+  background-image: url("/img/二次元/9.jpg");
+  filter: var(--gw-ambient-filter);
+  opacity: var(--gw-ambient-op);
+  transition: background-image 0.7s ease, filter 0.55s ease, opacity 0.5s ease;
+}
+
+.gw-ambient-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 22, 0.24) 0%,
+    rgba(6, 10, 22, 0.68) 42%,
+    var(--gw-bg) 78%
+  );
+  transition: background 0.45s ease;
+}
+
+html[data-theme="light"] .gw-ambient-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 241, 234, 0.24) 0%,
+    rgba(246, 241, 234, 0.76) 44%,
+    var(--gw-bg) 78%
+  );
+}
+
+/* 确保页面主体全部浮在 Ambient 层之上；#page-header 提升层叠上下文，防止 #nav 被下方 .sekai-top-strip / #content-inner 遮挡 */
+#page-header {
+  position: relative;
+  z-index: 60 !important;
+}
+
+.sekai-top-strip,
+#content-inner,
+#footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- 3. 三段分离悬浮胶囊顶栏（消灭套娃 + 严格防折行） ---------- */
+#nav {
+  position: fixed !important;
+  top: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 32px) !important;
+  max-width: 1360px !important;
+  height: 46px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  z-index: 90 !important;
+}
+
+/* 三段胶囊共用质感 */
+#nav #blog-info,
+#nav #menus,
+#nav .gw-nav-tools {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  height: 44px !important;
+  border-radius: 999px !important;
+  background: var(--sk-nav-bg) !important;
+  border: 1px solid var(--sk-nav-border) !important;
+  box-shadow: var(--sk-nav-shadow) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* 左胶囊：品牌 + 七厅楼层导览触发器 */
+#nav #blog-info {
+  padding: 0 10px 0 15px !important;
+  gap: 10px !important;
+  flex: 0 0 auto !important;
+}
+
+#nav #blog-info .nav-site-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+#nav #blog-info .nav-site-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gw-brass);
+  box-shadow: 0 0 12px var(--gw-brass);
+  flex-shrink: 0;
+}
+
+#nav #blog-info .site-name {
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--gw-text) !important;
+  color: var(--gw-text) !important;
+  white-space: nowrap !important;
+}
+
+.gw-wing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gw-border-brass);
+  background: var(--gw-brass-soft);
+  color: var(--gw-brass);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.gw-wing-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(253, 230, 138, 0.22);
+}
+
+.gw-wing-btn__chev {
+  font-size: 10px;
+  opacity: 0.85;
+  transition: transform 0.22s ease;
+}
+
+.gw-wing-btn[aria-expanded="true"] .gw-wing-btn__chev {
+  transform: rotate(180deg);
+}
+
+/* 中胶囊：精简 5 项导航（严格 nowrap 防竖排折行） */
+#nav #menus {
+  padding: 0 8px !important;
+  gap: 2px !important;
+}
+
+#nav #menus .menus_items {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
+}
+
+#nav #menus .menus_item {
+  padding: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+#nav #menus .menus_item > .site-page {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--gw-text-sub) !important;
+  border: 1px solid transparent !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+/* 顶栏一级菜单（含下拉分组 span.site-page.group）去掉多余前缀小图标，保留下拉箭头 */
+#nav #menus .menus_item > .site-page > i.fa-fw:not(.fa-chevron-down) {
+  display: none !important;
+}
+
+#nav #menus .menus_item > .site-page:hover {
+  background: var(--gw-surface-sub) !important;
+  color: var(--gw-text) !important;
+}
+
+#nav #menus .menus_item.is-current > .site-page,
+#nav #menus .menus_item > .site-page.is-active {
+  background: var(--gw-brass-soft) !important;
+  border-color: var(--gw-border-brass) !important;
+  color: var(--gw-brass) !important;
+  font-weight: 700 !important;
+}
+
+#nav #menus .menus_item.is-current > a::after {
+  display: none !important;
+}
+
+#nav .menus_item_child {
+  margin-top: 10px !important;
+  min-width: 152px !important;
+  border-radius: 16px !important;
+  background: var(--gw-surface-solid) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38) !important;
+  padding: 6px !important;
+}
+
+#nav .menus_item_child li a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 12.5px !important;
+  color: var(--gw-text-sub) !important;
+  white-space: nowrap !important;
+}
+
+#nav .menus_item_child li a:hover {
+  background: var(--gw-brass-soft) !important;
+  color: var(--gw-brass) !important;
+}
+
+/* 右胶囊：⌘K + 氛围色相 + 点亮晨光/深夜开关（彻底抛弃 right: calc 绝对定位） */
+#nav .gw-nav-tools {
+  padding: 0 7px !important;
+  gap: 6px !important;
+}
+
+#nav #el-dock-btn {
+  display: none !important;
+}
+
+#nav .gw-cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--gw-border);
+  background: var(--gw-surface-sub);
+  color: var(--gw-text-sub);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+#nav .gw-cmd-btn:hover {
+  border-color: var(--gw-border-brass);
+  color: var(--gw-brass);
+}
+
+#nav .gw-nav-tools #el-palette {
+  position: relative !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  width: 30px !important;
+  height: 30px !important;
+  flex-shrink: 0 !important;
+}
+
+#nav .gw-nav-tools #el-palette .el-palette__core {
+  width: 30px !important;
+  height: 30px !important;
+  border-color: var(--gw-border) !important;
+  background: var(--gw-surface-sub) !important;
+  box-shadow: none !important;
+}
+
+#nav .gw-nav-tools #el-palette .el-palette__ball {
+  inset: 5px !important;
+}
+
+#nav .gw-nav-tools #el-nav-theme {
+  position: static !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  width: auto !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  background: var(--gw-brass-soft) !important;
+  color: var(--gw-brass) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+
+#nav .gw-nav-tools #el-nav-theme:hover {
+  transform: none !important;
+  background: rgba(253, 230, 138, 0.24) !important;
+}
+
+.gw-theme-label {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 移动端汉堡键 */
+#nav #toggle-menu {
+  padding: 0 6px !important;
+}
+
+#nav #toggle-menu .site-page {
+  color: var(--gw-brass) !important;
+}
+
+/* ---------- 4. 七大展厅楼层导览弹出面板（挂载于 body 避免裁切） ---------- */
+.gw-floor-map {
+  position: fixed;
+  top: 66px;
+  left: max(16px, calc((100vw - 1360px) / 2));
+  width: min(368px, calc(100vw - 32px));
+  z-index: 120;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--gw-surface-solid);
+  border: 1px solid var(--gw-border-brass);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.97);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+}
+
+.gw-floor-map.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.gw-floor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gw-divider);
+  font-size: 11.5px;
+}
+
+.gw-floor-head strong {
+  color: var(--gw-brass);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.gw-floor-head span {
+  color: var(--gw-text-mute);
+  font-size: 10.5px;
+}
+
+.gw-floor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gw-floor-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 9px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  text-decoration: none !important;
+  color: var(--gw-text) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.gw-floor-item:hover {
+  background: var(--gw-surface-sub);
+  border-color: var(--gw-border);
+  transform: translateX(2px);
+}
+
+.gw-floor-item.is-active {
+  background: var(--gw-brass-soft);
+  border-color: var(--gw-border-brass);
+}
+
+.gw-floor-thumb {
+  width: 46px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--gw-border);
+  flex-shrink: 0;
+}
+
+.gw-floor-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.gw-floor-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gw-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gw-floor-item.is-active .gw-floor-title {
+  color: var(--gw-brass);
+}
+
+.gw-floor-sub {
+  font-size: 10.5px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  color: var(--gw-text-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gw-floor-stat {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gw-surface-sub);
+  color: var(--gw-text-sub);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gw-floor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 8px 2px;
+  border-top: 1px solid var(--gw-divider);
+  font-size: 11px;
+}
+
+.gw-floor-foot a {
+  color: var(--gw-ice) !important;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+
+.gw-floor-foot a:hover {
+  color: var(--gw-brass) !important;
+}
+
+/* ---------- 5. /blog/ 策展双幕橱窗 Hero（无 404 大图压字） ---------- */
+#page-header {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  overflow: visible !important;
+}
+
+#page-header.full_page {
+  display: block !important;
+  padding: 76px 16px 14px !important;
+}
+
+#page-header.full_page #site-info {
+  position: relative !important;
+  top: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 26px 32px !important;
+  border-radius: 24px !important;
+  background: var(--gw-surface) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  box-shadow: var(--gw-shadow) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important;
+  gap: 28px !important;
+  align-items: center !important;
+  text-align: left !important;
+  animation: none !important;
+}
+
+.gw-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.gw-hero-eyebrow {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gw-ice);
+}
+
+.gw-hero-eyebrow b {
+  color: var(--gw-brass);
+}
+
+#page-header.full_page #site-title {
+  margin: 0 !important;
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif !important;
+  font-size: clamp(30px, 3.6vw, 46px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  line-height: 1.18 !important;
+  color: var(--gw-text) !important;
+  background: linear-gradient(180deg, var(--gw-text) 22%, var(--gw-brass) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+  animation: none !important;
+}
+
+#page-header.full_page #site-subtitle,
+#page-header.full_page #subtitle {
+  margin: 0 !important;
+  font-family: "Noto Serif SC", "Songti SC", serif !important;
+  font-size: 16px !important;
+  color: var(--gw-text-sub) !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+
+.gw-hero-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--gw-text-mute);
+  max-width: 520px;
+}
+
+.gw-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.gw-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gw-border);
+  background: var(--gw-surface-sub);
+  color: var(--gw-text-sub) !important;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gw-hero-chip:hover {
+  border-color: var(--gw-border-brass);
+  color: var(--gw-brass) !important;
+  transform: translateY(-1px);
+}
+
+.gw-hero-chip.is-gold {
+  background: var(--gw-brass-soft);
+  border-color: var(--gw-border-brass);
+  color: var(--gw-brass) !important;
+  font-weight: 700;
+}
+
+/* 右侧黄铜细框二次元藏画橱窗 */
+.gw-hero-right {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.gw-exhibit-frame {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 248px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--gw-border-brass);
+  background: var(--gw-surface-solid);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), 0 0 32px rgba(253, 230, 138, 0.10);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] .gw-exhibit-frame {
+  box-shadow: 0 18px 40px rgba(72, 48, 28, 0.16);
+}
+
+.gw-exhibit-frame:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+}
+
+.gw-exhibit-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  display: block;
+  transition: opacity 0.35s ease, transform 0.6s ease;
+}
+
+.gw-exhibit-frame:hover .gw-exhibit-img {
+  transform: scale(1.03);
+}
+
+.gw-exhibit-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.16) 0%, transparent 45%, rgba(6, 10, 22, 0.78) 100%);
+}
+
+.gw-exhibit-no {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(6, 10, 22, 0.68);
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fde68a;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.gw-exhibit-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gw-exhibit-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(6, 10, 22, 0.68);
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.gw-exhibit-btn:hover {
+  background: rgba(253, 230, 138, 0.24);
+  transform: scale(1.04);
+}
+
+.gw-exhibit-cap {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.gw-exhibit-title {
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.gw-exhibit-file {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.78);
+  margin-top: 2px;
+}
+
+.gw-exhibit-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 3px;
+}
+
+.gw-exhibit-dots i {
+  display: block;
+  height: 5px;
+  width: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.36);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.gw-exhibit-dots i.is-on {
+  width: 18px;
+  background: #fde68a;
+}
+
+/* 4 格顶部 Bento 仪表带同步间距（取消负 margin 叠压） */
+.sekai-top-strip {
+  margin: 0 auto 16px !important;
+}
+
+.sekai-strip-card {
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+/* ---------- 6. 文章详情页（无 404 文首铭牌 + 左侧可折叠目录 TOC） ---------- */
+#page-header.post-bg {
+  padding: 76px 16px 14px !important;
+}
+
+#page-header.post-bg #post-info {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 26px 32px !important;
+  border-radius: 24px !important;
+  background: var(--gw-surface) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  box-shadow: var(--gw-shadow) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  text-align: left !important;
+  animation: none !important;
+}
+
+.gw-post-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.gw-post-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gw-back-pill,
+.gw-toc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.gw-back-pill {
+  background: var(--gw-brass-soft);
+  border: 1px solid var(--gw-border-brass);
+  color: var(--gw-brass) !important;
+}
+
+.gw-toc-pill {
+  background: var(--gw-surface-sub);
+  border: 1px solid var(--gw-border);
+  color: var(--gw-text-sub) !important;
+}
+
+.gw-toc-pill:hover,
+.gw-back-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--gw-border-brass);
+  color: var(--gw-brass) !important;
+}
+
+#page-header.post-bg #post-info .post-title {
+  font-family: "Noto Serif SC", "Source Han Serif SC", Georgia, serif !important;
+  font-size: clamp(24px, 3vw, 36px) !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+  color: var(--gw-text) !important;
+  text-shadow: none !important;
+  margin: 0 0 12px !important;
+}
+
+#page-header.post-bg #post-meta,
+#page-header.post-bg #post-meta a {
+  color: var(--gw-text-mute) !important;
+  font-size: 12.5px !important;
+  text-shadow: none !important;
+}
+
+/* 侧栏卡片禁止被 site-fx.js .el-reveal 隐藏在首屏之外，并修复 .sticky_layout 被 flex:1 撑满导致无法吸顶 */
+#aside-content .card-widget,
+#aside-content .card-widget.el-reveal,
+#aside-content #card-toc,
+#aside-content #card-toc.el-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+#aside-content .sticky_layout {
+  position: sticky !important;
+  top: 74px !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+#aside-content .sticky_layout > .card-widget:last-child {
+  flex: 0 0 auto !important;
+}
+
+/* 文章详情页左栏布局优化：压缩作者卡为紧凑首屏名片，并将 #card-toc 置顶于 .sticky_layout 第一张，打开文章即见左侧目录且全程吸顶 */
+#content-inner:has(#post) #aside-content .card-info {
+  padding: 14px 16px !important;
+  text-align: left !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .avatar-img {
+  width: 52px !important;
+  height: 52px !important;
+  float: left !important;
+  margin: 0 12px 10px 0 !important;
+  border-radius: 12px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .author-info-name {
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+  margin-top: 2px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .author-info-description {
+  font-size: 12px !important;
+  margin: 3px 0 8px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .site-data {
+  clear: both !important;
+  margin: 10px 0 6px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .site-data > a {
+  padding: 6px 4px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .el-aside-status {
+  margin-top: 8px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .card-info-social-icons {
+  margin-top: 10px !important;
+  gap: 6px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-info .card-info-social-icons .social-icon {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+#content-inner:has(#post) #aside-content .card-announcement {
+  padding: 12px 16px !important;
+}
+
+#content-inner:has(#post) #aside-content .sticky_layout #card-toc {
+  order: -1 !important;
+}
+
+/* 文章页左目录卡片精修 + 宽屏专注折叠态 */
+#aside-content #card-toc .toc-content .toc-link {
+  border-radius: 9px;
+  padding: 5px 9px;
+  color: var(--gw-text-sub) !important;
+  border-left: 2px solid transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+#aside-content #card-toc .toc-content .toc-link:hover {
+  background: var(--gw-surface-sub);
+  color: var(--gw-text) !important;
+}
+
+#aside-content #card-toc .toc-content .toc-link.active {
+  background: var(--gw-brass-soft) !important;
+  border-left-color: var(--gw-brass) !important;
+  color: var(--gw-brass) !important;
+  font-weight: 700;
+}
+
+.gw-toc-mini-btn {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--gw-border);
+  background: var(--gw-surface-sub);
+  color: var(--gw-text-mute);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gw-toc-mini-btn:hover {
+  border-color: var(--gw-border-brass);
+  color: var(--gw-brass);
+}
+
+body.gw-toc-collapsed #content-inner.layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: 980px !important;
+}
+
+body.gw-toc-collapsed #aside-content {
+  display: none !important;
+}
+
+/* ---------- 7. 02~07 功能展页紧凑展厅门牌头（零删除原页业务内容） ---------- */
+#page-header.not-home-page {
+  padding: 76px 16px 12px !important;
+}
+
+#page-header.not-home-page #page-site-info {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 20px 26px !important;
+  border-radius: 22px !important;
+  background: var(--gw-surface) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  box-shadow: var(--gw-shadow) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  text-align: left !important;
+  animation: none !important;
+}
+
+#page-header.not-home-page #page-site-info h1.site-title {
+  font-family: "Noto Serif SC", Georgia, serif !important;
+  font-size: clamp(22px, 2.6vw, 30px) !important;
+  font-weight: 700 !important;
+  color: var(--gw-text) !important;
+  text-shadow: none !important;
+  margin: 4px 0 0 !important;
+}
+
+.gw-plaque-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gw-plaque-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gw-ice);
+}
+
+.gw-plaque-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gw-brass-soft);
+  border: 1px solid var(--gw-border-brass);
+  color: var(--gw-brass);
+}
+
+.gw-plaque-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gw-text-sub);
+  line-height: 1.6;
+}
+
+.gw-plaque-thumb {
+  width: 112px;
+  height: 70px;
+  border-radius: 13px;
+  object-fit: cover;
+  border: 1px solid var(--gw-border-brass);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  flex-shrink: 0;
+}
+
+/* /photos/ 使用 top_img: false（.not-top-img），保留它原有的 #photo-wall 头部，只给顶栏留净空 */
+#page-header.not-top-img {
+  height: 68px !important;
+  min-height: 68px !important;
+  padding: 0 !important;
+}
+
+/* ---------- 8. 既有卡片、侧边栏与内页对比度统一增强 ---------- */
+#aside-content .card-widget,
+#recent-posts .recent-post-items > .recent-post-item,
+#post,
+#page,
+#archive,
+#category,
+#tag,
+.sekai-bento-footer,
+.sk-card,
+.sk-moment-card,
+.sk-proj-card {
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+}
+
+/* 归档/标签/正文链接可读性 */
+#article-container a,
+.article-sort-item-title:hover {
+  color: var(--gw-brass) !important;
+}
+
+/* 左侧栏与主页文章区社交图标深浅双态清晰可见 */
+#aside-content .card-info .card-info-social-icons a {
+  background: var(--gw-brass-soft) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  color: var(--gw-brass) !important;
+}
+
+#aside-content .card-info .card-info-social-icons a i {
+  color: inherit !important;
+}
+
+#aside-content .card-info .card-info-social-icons a:hover {
+  background: var(--gw-brass-deep) !important;
+  color: #0b1020 !important;
+}
+
+/* 右下角返回顶部钮：画廊深浅同源，与左下角胡桃木唱机左右对称 */
+.el-to-top {
+  right: 20px !important;
+  bottom: 20px !important;
+  background: var(--sk-nav-bg) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+  color: var(--gw-brass) !important;
+  box-shadow: var(--gw-shadow) !important;
+}
+
+/* 避免自定义跑步页顶部渐变卡在暗色下过刺眼，保留全部结构与数据 */
+html[data-theme="dark"] .sk-run-hero,
+html[data-theme="dark"] .sk-life-hero {
+  background: linear-gradient(130deg, rgba(16, 26, 52, 0.92), rgba(14, 72, 64, 0.85)) !important;
+  border: 1px solid var(--gw-border-brass) !important;
+}
+
+/* ---------- 9. 响应式多端防折行与零溢出 ---------- */
+@media (min-width: 961px) {
+  /* 阻止 Butterfly main.js adjustMenu 在宽屏下把三段顶栏误判折叠成汉堡按钮 */
+  #nav.hide-menu #menus .menus_items,
+  #nav #menus .menus_items {
+    display: inline-flex !important;
+  }
+  #nav.hide-menu #toggle-menu,
+  #nav #toggle-menu {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  #nav #menus .menus_item > .site-page {
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+  }
+  .gw-theme-label {
+    display: none;
+  }
+  #nav .gw-nav-tools #el-nav-theme {
+    padding: 0 8px !important;
+  }
+  .gw-cmd-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  /* 中小屏：隐藏中间横排菜单，保留 Butterfly 原生汉堡菜单在右胶囊内，绝不折行 */
+  #nav #menus {
+    padding: 0 4px !important;
+  }
+  #nav #menus .menus_items {
+    display: none !important;
+  }
+  #nav #toggle-menu {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  #page-header.full_page {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #page-header.full_page #site-info {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    grid-template-columns: 1fr !important;
+    padding: 20px !important;
+    gap: 18px !important;
+  }
+  .gw-hero-right {
+    justify-content: flex-start;
+  }
+  .gw-exhibit-frame {
+    max-width: none;
+    height: 210px;
+  }
+  .gw-toc-pill,
+  .gw-toc-mini-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 覆盖 sekai-2.css @media (max-width: 768px) 里的固定 44vh 高度与 52px 顶栏，彻底消除移动端 Hero 裁切 */
+  #nav {
+    height: 46px !important;
+    padding: 0 !important;
+  }
+  #page-header.full_page {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #page-header.full_page #site-info {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .sekai-top-strip {
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #nav {
+    top: 8px !important;
+    width: calc(100% - 16px) !important;
+    gap: 6px !important;
+  }
+  #nav #blog-info {
+    padding: 0 8px 0 12px !important;
+    gap: 7px !important;
+  }
+  #nav #blog-info .site-name {
+    font-size: 13.5px !important;
+  }
+  .gw-wing-btn {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  #nav .gw-cmd-btn {
+    display: none !important;
+  }
+  #page-header.full_page,
+  #page-header.post-bg,
+  #page-header.not-home-page {
+    padding: 66px 12px 10px !important;
+  }
+  #page-header.post-bg #post-info,
+  #page-header.not-home-page #page-site-info {
+    padding: 16px 18px !important;
+  }
+  .gw-plaque-thumb {
+    display: none;
+  }
+  .gw-floor-map {
+    top: 58px;
+    left: 8px;
+    width: calc(100vw - 16px);
+  }
+}

@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>EndlessLiu · 阅己·越己·悦己</title>
+  <link rel="icon" href="/img/favicon.ico" />
+  <style>
+    :root {
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --glass: rgba(8, 14, 32, 0.62);
+      --border: rgba(186, 230, 253, 0.22);
+      --warm: #fde68a;
+      --blue: #93c5fd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #040711; color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none; -webkit-user-select: none;
+    }
+
+    /* Dynamic Exhibit Ambient Aurora */
+    .ambient-art {
+      position: fixed; inset: -8%; z-index: 0;
+      background-size: cover; background-position: center;
+      filter: blur(52px) brightness(0.18) saturate(1.1);
+      transition: background-image 0.75s ease, filter 0.95s ease;
+    }
+    body.is-lit .ambient-art { filter: blur(48px) brightness(0.46) saturate(1.38); }
+    .ambient-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, transparent 10%, rgba(3, 6, 16, 0.92) 86%),
+        linear-gradient(180deg, rgba(3, 6, 16, 0.72) 0%, transparent 22%, transparent 74%, rgba(3, 6, 16, 0.94) 100%);
+    }
+    #lantern-overlay {
+      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      background: radial-gradient(circle 340px at var(--lx, 50%) var(--ly, 44%), rgba(253, 230, 138, 0.14), rgba(147, 197, 253, 0.04) 45%, transparent 72%);
+      opacity: 1; transition: opacity 0.9s ease;
+    }
+    body.is-lit #lantern-overlay { opacity: 0.25; }
+    #climate-canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+
+    /* Top Minimal Bar */
+    .topbar {
+      position: fixed; top: 16px; left: 24px; right: 24px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      text-decoration: none; color: #fff; font-size: 13.5px; font-weight: 700;
+      transition: border-color 0.25s ease;
+    }
+    .brand:hover { border-color: rgba(253, 230, 138, 0.5); }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--blue); box-shadow: 0 0 12px var(--blue);
+      transition: all 0.45s ease;
+    }
+    body.is-lit .brand-dot { background: var(--warm); box-shadow: 0 0 14px var(--warm); }
+    .brand span.sub {
+      font-size: 11px; color: #94a3b8; padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16); font-weight: 500;
+    }
+
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: #e2e8f0; font-size: 12.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer; font-family: inherit; white-space: nowrap;
+      transition: all 0.24s ease;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.42); }
+    .pill.is-warm { border-color: rgba(253, 230, 138, 0.52); color: #fef3c7; }
+    body.is-lit .pill.is-warm {
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #0f172a; border-color: #fef3c7; font-weight: 700;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.4);
+    }
+
+    /* === UPPER 76%: Pure Unobstructed Full-Width 3D Gallery Wall (Zero Overlap on Any Laptop!) === */
+    .stage-wrap {
+      position: relative; z-index: 15; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: clamp(50px, 7vh, 68px) 16px clamp(124px, 17.5vh, 148px);
+      gap: clamp(5px, 1.1vh, 12px);
+    }
+    .stage-title { text-align: center; flex-shrink: 0; }
+    .stage-k {
+      font-size: 10px; letter-spacing: 0.30em; color: rgba(147, 197, 253, 0.85);
+      font-weight: 600; margin-bottom: 5px;
+    }
+    .stage-title h1 {
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(22px, 3.2vh, 36px);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      background: linear-gradient(180deg, #ffffff 18%, #f4e4c1 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    .stage-title p {
+      font-family: "Noto Serif SC", "Songti SC", "PingFang SC", "Microsoft YaHei", serif;
+      font-size: clamp(11.5px, 1.45vh, 13px);
+      color: rgba(203, 213, 225, 0.78);
+      letter-spacing: 0.10em;
+      margin-top: 5px;
+    }
+
+    /* 3D Curved Perspective Gallery Deck */
+    .deck-viewport {
+      position: relative; width: 100%; max-width: 1380px;
+      height: clamp(276px, 46vh, 424px);
+      perspective: 1650px; display: flex; align-items: center; justify-content: center;
+      touch-action: pan-y; flex-shrink: 0;
+    }
+    .portal-card {
+      position: absolute;
+      height: clamp(258px, 42vh, 388px);
+      width: clamp(188px, 29vh, 274px);
+      border-radius: clamp(18px, 2.5vh, 24px);
+      overflow: hidden; cursor: pointer;
+      background: #0a1124; border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 32px 76px rgba(0, 0, 0, 0.72);
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(.22, 1, .36, 1), opacity 0.5s ease, filter 0.55s ease, border-color 0.4s ease, box-shadow 0.45s ease;
+    }
+    .portal-card.is-active {
+      border-color: rgba(253, 230, 138, 0.68);
+      box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.28), 0 40px 96px rgba(0, 0, 0, 0.82), 0 0 54px rgba(147, 197, 253, 0.22);
+    }
+    body.is-lit .portal-card.is-active {
+      border-color: rgba(253, 230, 138, 0.88);
+      box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.38), 0 40px 96px rgba(0, 0, 0, 0.82), 0 0 64px rgba(251, 191, 36, 0.24);
+    }
+    .pc-media { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .pc-img, .pc-gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .portal-card.is-active .pc-img { opacity: 0; }
+    .pc-holo {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, transparent 32%, transparent 66%, rgba(253, 230, 138, 0.16) 100%);
+      opacity: 0.42; transition: opacity 0.4s;
+    }
+    body.is-lit .portal-card.is-active .pc-holo { opacity: 0.85; }
+    .pc-grad {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(5, 10, 24, 0.28) 0%, transparent 36%, rgba(5, 10, 24, 0.74) 76%, rgba(5, 10, 24, 0.94) 100%);
+    }
+    .pc-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+    .pc-num {
+      font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; color: #fde68a;
+      padding: 3px 9px; border-radius: 999px; background: rgba(6, 11, 26, 0.7); backdrop-filter: blur(10px);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+    }
+    .pc-stat {
+      font-family: Consolas, monospace; font-size: 10.5px; color: #bae6fd;
+      padding: 3px 9px; border-radius: 999px; background: rgba(6, 11, 26, 0.7); backdrop-filter: blur(10px);
+    }
+    .pc-body { position: absolute; left: 15px; right: 15px; bottom: 14px; }
+    .pc-en { font-size: 9.5px; letter-spacing: 0.22em; color: #93c5fd; font-weight: 700; margin-bottom: 3px; }
+    .pc-name { font-size: clamp(18px, 2.6vh, 24px); font-weight: 800; color: #fff; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .pc-desc { font-size: clamp(10.5px, 1.3vh, 11.5px); color: #cbd5e1; line-height: 1.5; margin-bottom: clamp(8px, 1.2vh, 12px); }
+    .pc-foot { display: flex; align-items: center; gap: 8px; }
+    .pc-enter {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(253, 230, 138, 0.18); border: 1px solid rgba(253, 230, 138, 0.52);
+      color: #fde68a; font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.24s;
+    }
+    .portal-card.is-active .pc-enter { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #0f172a; border-color: #fef3c7; }
+
+    /* Inline Compact Deck Controls + Breathing Ignite CTA */
+    .bottom-center {
+      display: flex; flex-direction: row; align-items: center; justify-content: center;
+      gap: 10px; flex-shrink: 0; margin-top: 2px;
+    }
+    .ignite-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 16px; border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.65); background: rgba(10, 17, 38, 0.78); backdrop-filter: blur(16px);
+      color: #fef3c7; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+      animation: galleryPulse 2.8s ease-in-out infinite; transition: all 0.25s;
+    }
+    .ignite-pill:hover { transform: translateY(-2px); background: rgba(245, 158, 11, 0.24); }
+    .ignite-pill.is-hidden { display: none; }
+    @keyframes galleryPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.36), 0 10px 26px rgba(0, 0, 0, 0.5); }
+      50%      { box-shadow: 0 0 0 9px rgba(251, 191, 36, 0), 0 10px 26px rgba(0, 0, 0, 0.5); }
+    }
+    .deck-ctrl {
+      display: flex; align-items: center; gap: 10px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(7, 12, 26, 0.68); border: 1px solid rgba(186, 230, 253, 0.22); backdrop-filter: blur(18px);
+    }
+    .d-arrow {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06); color: #fff; cursor: pointer; font-size: 12px;
+    }
+    .d-arrow:hover { background: rgba(147, 197, 253, 0.24); }
+    .d-dots { display: flex; align-items: center; gap: 6px; }
+    .d-dot { width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0; cursor: pointer; background: rgba(255, 255, 255, 0.28); transition: all 0.28s; }
+    .d-dot.is-active { width: 22px; background: linear-gradient(90deg, #fde68a, #93c5fd); }
+
+    /* Micro-Climate Pill (Bottom-Left) */
+    .corner-left { position: fixed; left: 22px; bottom: 18px; z-index: 42; }
+    .climate-pill {
+      padding: 6px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: all 0.22s;
+    }
+    .climate-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.38); }
+    .climate-pill.is-active { border-color: rgba(147, 197, 253, 0.6); color: #fff; background: rgba(56, 189, 248, 0.18); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* === GROUNDED BOTTOM PLINTH: Midnight Smoked-Walnut & Brass Listening Console === */
+    #listening-console {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 40;
+      width: min(1020px, calc(100vw - 260px));
+      height: 104px;
+      padding: 0 22px;
+      border-radius: 22px 22px 0 0;
+      background:
+        radial-gradient(ellipse 46% 120% at 84% 55%, rgba(217, 152, 82, 0.16), transparent 72%),
+        linear-gradient(180deg, rgba(22, 18, 22, 0.86) 0%, rgba(10, 11, 20, 0.96) 100%);
+      border: 1px solid rgba(232, 195, 142, 0.28);
+      border-bottom: none;
+      backdrop-filter: blur(24px) saturate(135%); -webkit-backdrop-filter: blur(24px) saturate(135%);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 195, 0.20), 0 -16px 48px rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .lc-divider {
+      width: 1px; height: 64px; flex-shrink: 0;
+      background: linear-gradient(180deg, transparent, rgba(232, 195, 142, 0.28), transparent);
+    }
+
+    /* Left: Horizontal Physical Vinyl Record Slot Rack */
+    .lc-rack-zone {
+      display: flex; align-items: flex-end; gap: 10px; flex: 1; min-width: 0; height: 100%;
+      padding-bottom: 10px;
+    }
+    .lc-swap-col {
+      display: flex; flex-direction: column; justify-content: space-between; height: 74px; flex-shrink: 0;
+      margin-right: 4px;
+    }
+    .lc-rack-k { font-size: 9px; letter-spacing: 0.18em; color: rgba(232, 195, 142, 0.72); font-weight: 700; line-height: 1.3; }
+    .lc-swap-btn {
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255, 240, 215, 0.06); border: 1px solid rgba(232, 195, 142, 0.30);
+      color: #e8c38e; font-size: 10.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .lc-swap-btn:hover { background: rgba(232, 195, 142, 0.20); color: #fff; border-color: #fde68a; }
+
+    .lc-slots {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+      flex: 1; min-width: 0; align-items: end;
+    }
+    .c-slot {
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; padding-top: 2px; min-width: 0;
+    }
+    .c-disc-well {
+      position: relative; width: 64px; height: 46px;
+      display: flex; align-items: flex-end; justify-content: center; overflow: visible;
+    }
+    .c-disc-well::after {
+      content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 3px; border-radius: 99px;
+      background: linear-gradient(90deg, transparent, rgba(232, 195, 142, 0.42), transparent); z-index: 4;
+    }
+    .c-disc-mask {
+      position: relative; width: 62px; height: 64px; overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: center; margin-bottom: 1px;
+    }
+    .c-disc {
+      position: relative; width: 58px; height: 58px; border-radius: 50%;
+      transform: translateY(20px);
+      background:
+        conic-gradient(from -25deg,
+          rgba(255, 224, 178, 0.42) 0deg, rgba(255, 232, 198, 0.08) 32deg, transparent 62deg,
+          transparent 155deg, rgba(255, 220, 170, 0.30) 188deg, transparent 245deg,
+          rgba(255, 224, 178, 0.26) 338deg, rgba(255, 224, 178, 0.42) 360deg),
+        repeating-radial-gradient(circle, #0a0908 0px, #0a0908 1.8px, #24201c 2.5px, #0a0908 3.2px);
+      border: 1px solid rgba(253, 230, 138, 0.40);
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.34s cubic-bezier(.22, 1, .36, 1), border-color 0.25s, box-shadow 0.28s, opacity 0.28s;
+    }
+    .c-disc-lbl {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 32%, #fdf6e7, #e4cfa9 75%, #c5a373 100%);
+      border: 1.5px solid var(--disc-accent, #f59e0b);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Consolas, monospace; font-size: 6.5px; font-weight: 900; color: #2b1b10;
+    }
+    .c-slot:hover .c-disc {
+      transform: translateY(2px) rotate(24deg) scale(1.06);
+      border-color: rgba(253, 230, 138, 0.90);
+      box-shadow: 0 -6px 20px rgba(251, 191, 36, 0.28), 0 8px 18px rgba(0, 0, 0, 0.8);
+    }
+    .c-slot.is-mounted .c-disc {
+      opacity: 0.16; border-style: dashed; transform: translateY(24px) scale(0.92); box-shadow: none;
+    }
+    .c-slot-name {
+      margin-top: 5px; font-size: 11px; font-weight: 600; color: #e2e8f0;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+      transition: color 0.2s;
+    }
+    .c-slot:hover .c-slot-name, .c-slot.is-mounted .c-slot-name { color: #fde68a; }
+    .c-slot-art { font-size: 9px; color: #94a3b8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-slot.is-mounted .c-slot-art { color: #e8c38e; }
+
+    /* Right: Grounded Smoked-Walnut & Brass Flat Vintage Turntable */
+    .lc-turntable-zone { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .g-deck {
+      position: relative; width: 116px; height: 84px; border-radius: 12px; flex-shrink: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 32% 14%, rgba(255, 214, 156, 0.18), transparent 62%),
+        linear-gradient(155deg, #3c2e25 0%, #241b16 48%, #141010 100%);
+      border: 1px solid rgba(235, 198, 142, 0.45);
+      box-shadow: inset 0 1px 1px rgba(255, 232, 198, 0.22), 0 8px 22px rgba(0, 0, 0, 0.65);
+    }
+    .g-well {
+      position: absolute; left: 8px; top: 7px; width: 70px; height: 70px; border-radius: 50%;
+      background: radial-gradient(circle, #171310 0%, #0b0908 80%, #44362b 96%, #c8a477 100%);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      transition: box-shadow 0.32s ease;
+    }
+    .g-well.is-welcoming { box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 22px rgba(253, 230, 138, 0.72); }
+    .g-spindle {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 50%, #475569 100%);
+      pointer-events: none;
+    }
+    #g-disc {
+      position: relative; z-index: 5; width: 66px; height: 66px; border-radius: 50%;
+      background:
+        conic-gradient(from -35deg,
+          rgba(255, 224, 178, 0.38) 0deg, rgba(255, 232, 198, 0.08) 28deg, transparent 58deg,
+          transparent 148deg, rgba(255, 220, 170, 0.32) 182deg, transparent 245deg,
+          rgba(255, 224, 178, 0.24) 340deg, rgba(255, 224, 178, 0.38) 360deg),
+        repeating-radial-gradient(circle, #090807 0px, #090807 1.5px, #1e1a17 2.2px, #0a0908 2.8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 228, 190, 0.20);
+      opacity: 0; transform: scale(0.9); transition: opacity 0.2s, transform 0.25s;
+    }
+    #g-disc.is-mounted { opacity: 1; transform: scale(1); }
+    #g-disc .g-spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 4.0s linear infinite; animation-play-state: paused; }
+    body.rt-playing #g-disc .g-spin { animation-play-state: running; }
+    .g-paper {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 32%, #fdf6e7, #e4cfa9 75%, #c5a373 100%);
+      border: 1.5px solid var(--rt-accent, #d97706);
+    }
+
+    #g-tonearm {
+      position: absolute; right: 6px; top: 7px; width: 32px; height: 68px; z-index: 16;
+      transform-origin: 21px 10px; transform: rotate(-10deg);
+      transition: transform 0.72s cubic-bezier(.22, 1, .36, 1); pointer-events: none;
+    }
+    body.rt-arm-down #g-tonearm { transform: rotate(24deg); }
+    .g-pwr-led {
+      position: absolute; right: 11px; bottom: 8px; width: 5px; height: 5px; border-radius: 50%;
+      background: #47382b; transition: all 0.4s;
+    }
+    body.rt-playing .g-pwr-led { background: #fbbf24; box-shadow: 0 0 8px #f59e0b; }
+
+    .g-meta { width: 176px; display: flex; flex-direction: column; gap: 6px; }
+    .g-meta-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .g-info { min-width: 0; flex: 1; }
+    .g-song { font-size: 12.5px; font-weight: 700; color: #fef6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-sub { font-size: 10px; color: #c4ab8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .g-knob {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle at 32% 28%, #f8fafc, #b8a898 48%, #4b3d32 100%);
+      border: 1.2px solid rgba(255, 240, 215, 0.62);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+      cursor: pointer; color: #1f1610; font-size: 10px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s;
+    }
+    .g-knob:hover { transform: scale(1.08); }
+    .g-prog { display: flex; align-items: center; gap: 6px; }
+    .g-time { font-family: Consolas, monospace; font-size: 9.5px; color: #b99e7e; }
+    .g-bar { flex: 1; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); cursor: pointer; overflow: hidden; }
+    .g-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde68a); border-radius: 999px; }
+
+    /* Sweeping Low-Altitude Parabolic Flying Vinyl Disc */
+    #console-flying-disc {
+      position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none;
+      width: 66px; height: 66px; border-radius: 50%;
+      background:
+        conic-gradient(from -35deg, rgba(255, 224, 178, 0.44) 0deg, transparent 48deg, transparent 152deg, rgba(255, 220, 170, 0.36) 186deg, transparent 248deg),
+        repeating-radial-gradient(circle, #090807 0px, #090807 1.5px, #1f1b18 2.2px, #0a0908 2.8px);
+      border: 1.5px solid rgba(253, 230, 138, 0.68);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85), 0 0 22px rgba(251, 191, 36, 0.32);
+      opacity: 0; will-change: transform, opacity;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #console-flying-disc .cfd-lbl {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 32%, #fdf6e7, #e4cfa9 75%, #c5a373 100%);
+      border: 1.5px solid var(--fly-accent, #f59e0b);
+    }
+
+    /* Seamless Portal Warp Overlay */
+    #portal-warp {
+      position: fixed; inset: 0; z-index: 100; pointer-events: none;
+      background: radial-gradient(circle at center, rgba(147, 197, 253, 0.25), #040711 72%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; color: #fde68a; letter-spacing: 0.08em;
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    #portal-warp.is-show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 1120px) {
+      #listening-console { width: calc(100vw - 24px); padding: 0 14px; gap: 12px; }
+      .corner-left { display: none; }
+    }
+    @media (max-width: 768px) {
+      .topbar { top: 12px; left: 12px; right: 12px; }
+      .brand { padding: 7px 12px; font-size: 12.5px; }
+      .brand span.sub { display: none; }
+      .pill { padding: 7px 10px; font-size: 11.5px; }
+      .stage-wrap { padding: 56px 10px 116px; gap: 8px; }
+      .stage-title p { font-size: 11px; }
+      .deck-viewport { height: clamp(320px, 47vh, 390px); }
+      .portal-card { width: 246px; height: clamp(300px, 44vh, 366px); border-radius: 22px; }
+      .bottom-center { flex-direction: column; gap: 6px; }
+      #listening-console {
+        width: 100vw; border-radius: 18px 18px 0 0; height: 92px;
+        padding: 0 12px; gap: 10px; border-left: none; border-right: none;
+      }
+      .lc-rack-zone { padding-bottom: 8px; gap: 6px; }
+      .lc-swap-col { height: 64px; margin-right: 0; }
+      .lc-rack-k { display: none; }
+      .lc-slots { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .c-slot:nth-child(n+4) { display: none; }
+      .c-disc-well { width: 52px; height: 38px; }
+      .c-disc-mask { width: 50px; height: 52px; }
+      .c-disc { width: 46px; height: 46px; transform: translateY(16px); }
+      .c-disc-lbl { width: 17px; height: 17px; font-size: 5.5px; }
+      .c-slot-art { display: none; }
+      .c-slot-name { font-size: 10px; margin-top: 3px; }
+      .lc-divider { height: 54px; }
+      .lc-turntable-zone { gap: 8px; }
+      .g-deck { width: 88px; height: 66px; border-radius: 10px; }
+      .g-well { left: 6px; top: 6px; width: 54px; height: 54px; }
+      #g-disc { width: 50px; height: 50px; }
+      .g-paper { width: 18px; height: 18px; }
+      #g-tonearm { right: 4px; top: 5px; width: 24px; height: 52px; transform-origin: 16px 8px; }
+      .g-meta { width: auto; }
+      .g-meta .g-info, .g-meta .g-prog { display: none; }
+    }
+  </style>
+  <script>window.GALLERY_DATA={"postCount":11,"photoCount":486,"projectCount":6,"friendCount":3,"fullPb":"3:05:49","halfPb":"1:26:57","runCur":2269,"studyPct":25,"music":{"playlist_name":"深夜抖音热歌 · 黑胶电台","playlist_id":"","tracks":[{"no":"01","title":"如果呢","artist":"郑润泽","duration":"4:08","netease_id":"1842728629"},{"no":"02","title":"海屿你","artist":"马也_Crabbit","duration":"4:45","netease_id":"1973665667"},{"no":"03","title":"还是会想你","artist":"林达浪 / h3R3","duration":"3:04","netease_id":"1827600686"},{"no":"04","title":"罗生门（Follow）","artist":"梨冻紧 / Wiz_H张子豪","duration":"3:56","netease_id":"1456890009"},{"no":"05","title":"嗜好","artist":"颜人中","duration":"4:35","netease_id":"1391891631"},{"no":"06","title":"阿拉斯加海湾","artist":"蓝心羽","duration":"3:54","netease_id":"1500569811"},{"no":"07","title":"于是","artist":"郑润泽","duration":"3:46","netease_id":"1303464858"},{"no":"08","title":"忘不掉的你","artist":"h3R3","duration":"2:47","netease_id":"1851652156"},{"no":"09","title":"过","artist":"王嘉尔 / 林俊杰","duration":"3:18","netease_id":"1804879213"},{"no":"10","title":"星星在唱歌","artist":"司南","duration":"5:37","netease_id":"1807381939"},{"no":"11","title":"万拒（吉他版）","artist":"就是南方凯","duration":"3:35","netease_id":"1812225658"},{"no":"12","title":"三号线（吉他版）","artist":"刘大壮","duration":"3:28","netease_id":"1497799734"}]}};</script>
+</head>
+<body>
+  <div class="ambient-art" id="ambient-art"></div>
+  <div class="ambient-vignette"></div>
+  <canvas id="climate-canvas"></canvas>
+  <div id="lantern-overlay"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/about/">
+      <span class="brand-dot"></span>
+      <span>EndlessLiu</span>
+      <span class="sub">雪落山静の普通人</span>
+    </a>
+    <div class="actions">
+      <button class="pill is-warm" id="lit-btn" type="button">💡 开启展厅灯光</button>
+      <a class="pill" href="/harbor/" title="进入 3D 蓝调海湾彩蛋空间">🌊 3D 特展厅</a>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="stage-title">
+      <div class="stage-k">ENDLESSLIU · ZHENJIANG</div>
+      <h1>阅己 · 越己 · 悦己</h1>
+      <p>幸福就像是隐藏在电影里的彩蛋</p>
+    </div>
+
+    <div class="deck-viewport" id="deck"></div>
+
+    <div class="bottom-center">
+      <button class="ignite-pill" id="ignite-pill" type="button">💡 点亮展厅灯光</button>
+      <div class="deck-ctrl">
+        <button class="d-arrow" id="prev-btn" type="button" aria-label="上一幅展品">←</button>
+        <div class="d-dots" id="dots"></div>
+        <button class="d-arrow" id="next-btn" type="button" aria-label="下一幅展品">→</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="corner-left">
+    <button class="climate-pill" id="climate-btn" type="button">✨ 随展切换氛围</button>
+  </div>
+
+  <!-- GROUNDED BOTTOM LISTENING CONSOLE: Left Physical Vinyl Slots -> Parabolic Flight -> Right Vintage Turntable -->
+  <section id="listening-console" aria-label="展厅落地黑胶听音展台">
+    <div class="lc-rack-zone">
+      <div class="lc-swap-col">
+        <div class="lc-rack-k">VINYL<br/>CRATE</div>
+        <button class="lc-swap-btn" id="lc-swap" type="button">↻ 1/2</button>
+      </div>
+      <div class="lc-slots" id="lc-slots"></div>
+    </div>
+
+    <div class="lc-divider" aria-hidden="true"></div>
+
+    <div class="lc-turntable-zone">
+      <div class="g-deck">
+        <div class="g-well" id="g-well">
+          <div id="g-disc">
+            <div class="g-spin"><div class="g-paper" id="g-paper"></div></div>
+          </div>
+          <div class="g-spindle"></div>
+        </div>
+        <svg id="g-tonearm" viewBox="0 0 32 68" fill="none">
+          <defs>
+            <linearGradient id="gArm" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#c2b29f"/>
+              <stop offset="100%" stop-color="#5c4d3e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="21" cy="10" r="5.5" fill="#261e18" stroke="#e8c38e" stroke-width="1.2"/>
+          <circle cx="21" cy="10" r="2.2" fill="url(#gArm)"/>
+          <path d="M21 13 L20 40 C20 47, 16 52, 9.5 57.5" stroke="url(#gArm)" stroke-width="2.2" stroke-linecap="round"/>
+          <g transform="translate(9 57.5) rotate(34)">
+            <rect x="-3.4" y="-1" width="6.8" height="10" rx="1.6" fill="#1a1410" stroke="#e8c38e" stroke-width="0.9"/>
+            <rect x="-1.6" y="6" width="3.2" height="2.6" rx="0.5" fill="#ef4444"/>
+          </g>
+        </svg>
+        <span class="g-pwr-led"></span>
+      </div>
+
+      <div class="g-meta">
+        <div class="g-meta-top">
+          <div class="g-info">
+            <div class="g-song" id="g-song">点击左侧碟片装盘</div>
+            <div class="g-sub" id="g-sub">12 首完整版抖音热曲</div>
+          </div>
+          <button class="g-knob" id="g-knob" type="button" title="落针播放 / 抬臂暂停">▶</button>
+        </div>
+        <div class="g-prog">
+          <span class="g-time" id="g-cur">00:00</span>
+          <div class="g-bar" id="g-bar"><div class="g-fill" id="g-fill"></div></div>
+          <span class="g-time" id="g-dur">00:00</span>
+        </div>
+      </div>
+    </div>
+    <audio id="g-audio" preload="none"></audio>
+  </section>
+
+  <div id="console-flying-disc"><div class="cfd-lbl"></div></div>
+  <div id="portal-warp">正在穿过画框进入…</div>
+
+  <script>
+    (function () {
+      const GD = window.GALLERY_DATA || {};
+      const POST_COUNT = GD.postCount || 11;
+      const PHOTO_COUNT = GD.photoCount || 486;
+      const PROJECT_COUNT = GD.projectCount || 6;
+      const FRIEND_COUNT = GD.friendCount || 6;
+      const FULL_PB = GD.fullPb || '3:05:49';
+      const HALF_PB = GD.halfPb || '1:26:57';
+      const RUN_CUR = GD.runCur || 2269;
+      const STUDY_PCT = typeof GD.studyPct === 'number' ? GD.studyPct : 25;
+      const MUSIC = GD.music || { playlist_name: '深夜抖音热歌 · 黑胶电台', tracks: [] };
+      const tracks = Array.isArray(MUSIC.tracks) ? MUSIC.tracks : [];
+
+      const EXHIBITS = [
+        {
+          no: '01', en: 'ARTICLES', name: '技术文章', stat: POST_COUNT + ' 篇精选',
+          desc: '操作系统、数据库课设、AI 工具实践与深夜随笔。',
+          route: '/blog/', climate: 'dust',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/9.jpg', depth: '/gallery/depth/depth_9.jpg', waterY: 0.86
+        },
+        {
+          no: '02', en: 'GALLERY', name: '影像照片墙', stat: PHOTO_COUNT + ' 张实拍',
+          desc: '横跨旅游、运动、生活、美食、游戏 9 大分类的真实光影记忆。',
+          route: '/photos/', climate: 'bokeh',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/Camera_XHS_1790510745902notes_pre_post_1040g3k83.jpg', depth: '/gallery/depth/depth_bocchi.jpg', waterY: 0.85
+        },
+        {
+          no: '03', en: 'MARATHON', name: '42.195 km', stat: 'PB ' + FULL_PB,
+          desc: 'COROS 真实跑力、半马 ' + HALF_PB + ' 与年度 ' + RUN_CUR + ' km 奔跑轨迹。',
+          route: '/running/', climate: 'stars',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/5.jpg', depth: '/gallery/depth/depth_5.jpg', waterY: 0.72
+        },
+        {
+          no: '04', en: 'PROJECTS', name: '项目作品', stat: PROJECT_COUNT + ' 个作品',
+          desc: '从课程设计 GUI 系统到个人数字空间的前端工程作品集。',
+          route: '/projects/', climate: 'stars',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/10.jpg', depth: '/gallery/depth/depth_10.jpg', waterY: 0.62
+        },
+        {
+          no: '05', en: 'FRIENDS', name: '友链邻里', stat: FRIEND_COUNT + ' 位同行',
+          desc: '独立博客、开源同好与互访友链传送门。',
+          route: '/friends/', climate: 'sakura',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/7.jpg', depth: '/gallery/depth/depth_7.jpg', waterY: 0.90
+        },
+        {
+          no: '06', en: 'SNOWFALL', name: '关于我', stat: '408 · ' + STUDY_PCT + '%',
+          desc: '镇江 CS 本科生 · 雪落山静の普通人 · 408 考研实时状态。',
+          route: '/about/', climate: 'snow',
+          img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/girl.webp', depth: '/gallery/depth/depth_girl.jpg', waterY: 0.78
+        }
+      ];
+
+      // Compact In-Frame WebGL 2.5D Depth-Map Displacement + Relighting Engine
+      function createFrameDepthGL(canvas) {
+        const gl = canvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: true });
+        if (!gl) return { setImage() {}, setLit() {}, setMotion() {} };
+        const vs = 'attribute vec2 p; varying vec2 v; void main(){ v=p*.5+.5; v.y=1.-v.y; gl_Position=vec4(p,0,1); }';
+        const fs = `
+          precision highp float;
+          varying vec2 v;
+          uniform sampler2D uI, uD;
+          uniform vec2 uR, uIR, uM, uP;
+          uniform float uT, uLit, uWY;
+          vec2 cov(vec2 uv){
+            float sr=uR.x/max(1.,uR.y), ir=uIR.x/max(1.,uIR.y);
+            vec2 s=sr>ir ? vec2(1., ir/sr) : vec2(sr/ir, 1.);
+            return (uv-.5)*s+.5;
+          }
+          void main(){
+            vec2 c=cov((v-.5)*.92+.5);
+            float d=texture2D(uD,c).r;
+            vec2 sway=vec2(sin(uT*.65)*.16, cos(uT*.48)*.10);
+            vec2 off=-(uM+sway)*.032*(d-.36);
+            if(c.y>uWY){
+              float wt=(c.y-uWY)/max(.05,1.-uWY);
+              off.x+=sin(c.y*48.-uT*2.0+c.x*12.)*.0022*wt;
+            }
+            vec3 col=texture2D(uI, clamp(c+off,.003,.997)).rgb;
+            float dist=length((v-uP)*vec2(uR.x/max(1.,uR.y),1.));
+            float spot=exp(-dist*dist*4.8)*(1.-uLit*.55);
+            vec3 dimC=col*vec3(.44,.50,.68)+vec3(.02,.03,.07);
+            vec3 litC=col*vec3(1.04,1.02,1.02);
+            vec3 outC=mix(dimC, litC, clamp(uLit+spot*.92*(.65+.5*d),0.,1.));
+            outC+=vec3(1.,.86,.56)*spot*.14;
+            float lum=dot(col,vec3(.299,.587,.114));
+            float sp=smoothstep(.74,.98,lum)*(.5+.5*sin(uT*2.4+c.x*10.+c.y*8.));
+            outC+=vec3(.82,.92,1.)*sp*(.06+.14*uLit);
+            gl_FragColor=vec4(outC,1.);
+          }
+        `;
+        const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+        const pr = gl.createProgram();
+        gl.attachShader(pr, comp(gl.VERTEX_SHADER, vs));
+        gl.attachShader(pr, comp(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(pr); gl.useProgram(pr);
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
+        const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+        const u = {}; ['uI','uD','uR','uIR','uM','uP','uT','uLit','uWY'].forEach(k => u[k] = gl.getUniformLocation(pr, k));
+        const mk = (unit) => {
+          const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14,22,42,255]));
+          return t;
+        };
+        const tI = mk(0), tD = mk(1);
+        gl.uniform1i(u.uI, 0); gl.uniform1i(u.uD, 1);
+        const st = { iw: 1920, ih: 1080, wy: 0.72, mx: 0, my: 0, px: 0.52, py: 0.44, lit: 0, litG: 0 };
+        const loadTex = (tex, unit, url, isMain) => {
+          const im = new Image(); im.crossOrigin = 'anonymous';
+          im.onload = () => {
+            gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+            if (isMain) { st.iw = im.naturalWidth || 1920; st.ih = im.naturalHeight || 1080; }
+          };
+          im.src = url;
+        };
+        function syncSize() {
+          const w = Math.max(2, Math.floor(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2)));
+          const h = Math.max(2, Math.floor(canvas.clientHeight * Math.min(window.devicePixelRatio || 1, 2)));
+          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+        }
+        let t0 = performance.now();
+        function loop(now) {
+          syncSize();
+          st.lit += (st.litG - st.lit) * 0.08;
+          gl.uniform2f(u.uR, canvas.width, canvas.height);
+          gl.uniform2f(u.uIR, st.iw, st.ih);
+          gl.uniform2f(u.uM, st.mx, st.my);
+          gl.uniform2f(u.uP, st.px, st.py);
+          gl.uniform1f(u.uT, (now - t0) * 0.001);
+          gl.uniform1f(u.uLit, st.lit);
+          gl.uniform1f(u.uWY, st.wy);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+        return {
+          setImage(img, depth, wy) { st.wy = wy || 0.72; loadTex(tI, 0, img, true); loadTex(tD, 1, depth, false); },
+          setLit(f, instant) { st.litG = f ? 1 : 0; if (instant) st.lit = st.litG; },
+          setMotion(mx, my, px, py) { st.mx = mx; st.my = my; st.px = px; st.py = py; }
+        };
+      }
+
+      function playGalleryChime(turningOn) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.028), ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = turningOn ? 2200 : 1400;
+          const g0 = ctx.createGain(); g0.gain.value = 0.22;
+          src.connect(flt); flt.connect(g0); g0.connect(ctx.destination); src.start();
+          if (turningOn) {
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+              const osc = ctx.createOscillator(); const g = ctx.createGain();
+              osc.type = 'sine'; osc.frequency.value = freq;
+              const t0 = ctx.currentTime + 0.06 + idx * 0.12;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.04, t0 + 0.05);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2);
+              osc.connect(g); g.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 1.25);
+            });
+          }
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 2000);
+        } catch (e) {}
+      }
+
+      function playVinylCrackle() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const len = Math.floor(ctx.sampleRate * 0.24);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = Math.sin((i / len) * Math.PI);
+            const pop = Math.random() > 0.988 ? (Math.random() * 2 - 1) * 0.95 : (Math.random() * 2 - 1) * 0.12;
+            ch[i] = pop * env;
+          }
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1650;
+          const g = ctx.createGain(); g.gain.value = 0.22;
+          src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start();
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 500);
+        } catch (e) {}
+      }
+
+      function fmtSec(s) {
+        if (!isFinite(s) || s < 0) return '00:00';
+        const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+        return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+
+      const deck = document.getElementById('deck');
+      const dotsEl = document.getElementById('dots');
+      const amb = document.getElementById('ambient-art');
+      const lanternOverlay = document.getElementById('lantern-overlay');
+      const warpEl = document.getElementById('portal-warp');
+
+      let active = 2; // GATE 03 · 42.195 km
+      let isLit = false;
+      let lockSnow = false;
+      let curMx = 0, curMy = 0;
+
+      const glCanvas = document.createElement('canvas');
+      glCanvas.className = 'pc-gl';
+      const frameGL = createFrameDepthGL(glCanvas);
+
+      function enterGate(route, name) {
+        warpEl.textContent = '正在穿过「' + name + '」画框…';
+        warpEl.classList.add('is-show');
+        setTimeout(() => { window.location.href = route; }, 320);
+      }
+
+      const cards = EXHIBITS.map((ex, i) => {
+        const el = document.createElement('article');
+        el.className = 'portal-card';
+        el.innerHTML = `
+          <div class="pc-media"><img class="pc-img" src="${ex.img}" alt="${ex.name}" /></div>
+          <div class="pc-holo"></div>
+          <div class="pc-grad"></div>
+          <div class="pc-top"><span class="pc-num">GATE ${ex.no}</span><span class="pc-stat">${ex.stat}</span></div>
+          <div class="pc-body">
+            <div class="pc-en">${ex.en}</div>
+            <div class="pc-name">${ex.name}</div>
+            <div class="pc-desc">${ex.desc}</div>
+            <div class="pc-foot"><a class="pc-enter" href="${ex.route}">穿过画框进入 ↗</a></div>
+          </div>
+        `;
+        el.addEventListener('click', (e) => {
+          const link = e.target.closest('.pc-enter');
+          if (i !== active) { e.preventDefault(); setActive(i); return; }
+          if (link) { e.preventDefault(); enterGate(ex.route, ex.name); }
+        });
+        deck.appendChild(el);
+
+        const dot = document.createElement('button');
+        dot.className = 'd-dot';
+        dot.setAttribute('aria-label', ex.name);
+        dot.addEventListener('click', () => setActive(i));
+        dotsEl.appendChild(dot);
+        return { el, media: el.querySelector('.pc-media'), dot };
+      });
+
+      function attachGLToActive() {
+        const ex = EXHIBITS[active];
+        cards[active].media.appendChild(glCanvas);
+        frameGL.setImage(ex.img, ex.depth, ex.waterY);
+      }
+
+      function layout() {
+        const ex = EXHIBITS[active];
+        amb.style.backgroundImage = `url('${ex.img}')`;
+        const isMob = window.innerWidth <= 768;
+        const xStep = isMob ? 190 : Math.min(260, Math.max(210, window.innerWidth * 0.185));
+        cards.forEach((c, i) => {
+          const diff = i - active;
+          const abs = Math.abs(diff);
+          const isAct = diff === 0;
+          const x = diff * xStep - Math.sign(diff) * Math.max(0, abs - 1) * (isMob ? 30 : 42);
+          const z = isAct ? 95 : (-abs * (isMob ? 120 : 150));
+          const rotY = diff * (isMob ? -18 : -21) + (isAct ? curMx * 7.5 : 0);
+          const rotX = isAct ? -curMy * 5.5 : 0;
+          const sc = isAct ? (isMob ? 1.02 : 1.08) : Math.max(0.72, 0.96 - abs * 0.11);
+          c.el.style.transform = `translate3d(${x}px, ${abs * 10}px, ${z}px) rotateY(${rotY}deg) rotateX(${rotX}deg) scale(${sc})`;
+          c.el.style.opacity = abs > (isMob ? 1 : 2) ? '0' : String(isAct ? 1 : (abs === 1 ? (isLit ? 0.84 : 0.62) : (isLit ? 0.52 : 0.34)));
+          c.el.style.filter = isAct ? 'none' : `brightness(${isLit ? 0.72 - abs * 0.12 : 0.45 - abs * 0.08})`;
+          c.el.style.zIndex = String(24 - abs * 4);
+          c.el.classList.toggle('is-active', isAct);
+          c.dot.classList.toggle('is-active', isAct);
+        });
+      }
+
+      function setActive(idx) {
+        active = (idx + EXHIBITS.length) % EXHIBITS.length;
+        attachGLToActive();
+        layout();
+      }
+
+      function setLit(flag, withSound, instant) {
+        isLit = flag;
+        document.body.classList.toggle('is-lit', isLit);
+        frameGL.setLit(isLit, instant);
+        document.getElementById('lit-btn').textContent = isLit ? '🌙 闭馆微光' : '💡 开启展厅灯光';
+        document.getElementById('ignite-pill').classList.toggle('is-hidden', isLit);
+        if (withSound) playGalleryChime(isLit);
+        layout();
+      }
+
+      document.getElementById('prev-btn').addEventListener('click', () => setActive(active - 1));
+      document.getElementById('next-btn').addEventListener('click', () => setActive(active + 1));
+      document.getElementById('lit-btn').addEventListener('click', () => setLit(!isLit, true));
+      document.getElementById('ignite-pill').addEventListener('click', () => setLit(true, true));
+
+      const climateBtn = document.getElementById('climate-btn');
+      climateBtn.addEventListener('click', () => {
+        lockSnow = !lockSnow;
+        climateBtn.textContent = lockSnow ? '❄️ 锁定雪落山静' : '✨ 随展切换氛围';
+        climateBtn.classList.toggle('is-active', lockSnow);
+      });
+
+      // === GROUNDED BOTTOM LISTENING CONSOLE + PARABOLIC FLYING VINYL ===
+      const DISC_COLORS = ['#38bdf8', '#c084fc', '#fb7185', '#34d399', '#f59e0b', '#60a5fa'];
+      const lcSlots = document.getElementById('lc-slots');
+      const lcSwap = document.getElementById('lc-swap');
+      const gWell = document.getElementById('g-well');
+      const gDisc = document.getElementById('g-disc');
+      const gPaper = document.getElementById('g-paper');
+      const gSong = document.getElementById('g-song');
+      const gSub = document.getElementById('g-sub');
+      const gKnob = document.getElementById('g-knob');
+      const gCur = document.getElementById('g-cur');
+      const gDur = document.getElementById('g-dur');
+      const gFill = document.getElementById('g-fill');
+      const gAudio = document.getElementById('g-audio');
+      const flyEl = document.getElementById('console-flying-disc');
+
+      let pageIdx = 0;
+      let mountedIdx = -1;
+      let flyRaf = null;
+      let dropTimer = null;
+      let errCount = 0;
+
+      function pageSize() { return window.innerWidth <= 768 ? 3 : 6; }
+
+      function renderSlots() {
+        lcSlots.innerHTML = '';
+        if (!tracks.length) return;
+        const ps = pageSize();
+        const totalPages = Math.max(1, Math.ceil(tracks.length / ps));
+        pageIdx = pageIdx % totalPages;
+        const start = pageIdx * ps;
+        tracks.slice(start, start + ps).forEach((t, k) => {
+          const realIdx = start + k;
+          const col = DISC_COLORS[realIdx % DISC_COLORS.length];
+          const slot = document.createElement('div');
+          slot.className = 'c-slot' + (realIdx === mountedIdx ? ' is-mounted' : '');
+          slot.style.setProperty('--disc-accent', col);
+          slot.setAttribute('data-idx', String(realIdx));
+          slot.innerHTML = `
+            <div class="c-disc-well">
+              <div class="c-disc-mask">
+                <div class="c-disc"><div class="c-disc-lbl">${t.no || String(realIdx + 1).padStart(2, '0')}</div></div>
+              </div>
+            </div>
+            <div class="c-slot-name">${t.title || ''}</div>
+            <div class="c-slot-art">${realIdx === mountedIdx ? '● 播放中' : (t.artist || '')}</div>
+          `;
+          slot.addEventListener('click', () => flyToConsoleDeck(realIdx, slot.querySelector('.c-disc')));
+          lcSlots.appendChild(slot);
+        });
+        lcSwap.textContent = '↻ ' + (pageIdx + 1) + '/' + totalPages;
+      }
+
+      lcSwap.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(tracks.length / pageSize()));
+        pageIdx = (pageIdx + 1) % totalPages;
+        renderSlots();
+      });
+
+      function setFlyTransform(x, y, sc, rot, op) {
+        flyEl.style.opacity = String(op);
+        flyEl.style.transform = `translate3d(${(x - 33).toFixed(1)}px, ${(y - 33).toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+      }
+
+      function flyToConsoleDeck(idx, srcEl) {
+        if (!tracks.length) return;
+        const targetIdx = (idx + tracks.length) % tracks.length;
+        if (targetIdx === mountedIdx && !flyRaf) {
+          if (gAudio.paused) resumeDeck();
+          else pauseDeck();
+          return;
+        }
+        if (flyRaf) { cancelAnimationFrame(flyRaf); flyRaf = null; }
+        if (dropTimer) { clearTimeout(dropTimer); dropTimer = null; }
+
+        document.body.classList.remove('rt-arm-down', 'rt-playing');
+        gAudio.pause();
+        gDisc.classList.remove('is-mounted');
+
+        const t = tracks[targetIdx];
+        const col = DISC_COLORS[targetIdx % DISC_COLORS.length];
+        gSong.textContent = t.title + ' · ' + (t.artist || '');
+        gSub.textContent = '黑胶正飞向唱盘主轴…';
+        gDur.textContent = t.duration || '00:00';
+        gCur.textContent = '00:00';
+        gFill.style.width = '0%';
+
+        const sR = (srcEl || lcSlots).getBoundingClientRect();
+        const dR = gWell.getBoundingClientRect();
+        const x0 = sR.left + sR.width / 2, y0 = sR.top + sR.height / 2;
+        const x2 = dR.left + dR.width / 2, y2 = dR.top + dR.height / 2;
+        const x1 = (x0 + x2) * 0.5;
+        const y1 = Math.min(y0, y2) - (window.innerWidth <= 768 ? 82 : 118);
+
+        flyEl.style.setProperty('--fly-accent', col);
+        mountedIdx = targetIdx;
+        renderSlots();
+
+        const durMs = 740;
+        const t0 = performance.now();
+        function step(now) {
+          const raw = Math.min(1, (now - t0) / durMs);
+          const u = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+          const inv = 1 - u;
+          const bx = inv * inv * x0 + 2 * inv * u * x1 + u * u * x2;
+          const by = inv * inv * y0 + 2 * inv * u * y1 + u * u * y2;
+          const sc = 0.88 + 0.12 * u + Math.sin(u * Math.PI) * 0.34;
+          const rot = -35 + u * 340;
+          if (raw > 0.65) gWell.classList.add('is-welcoming');
+          setFlyTransform(bx, by, sc, rot, 1);
+
+          if (raw < 1) {
+            flyRaf = requestAnimationFrame(step);
+          } else {
+            flyRaf = null;
+            gWell.classList.remove('is-welcoming');
+            flyEl.style.opacity = '0';
+            gPaper.style.setProperty('--rt-accent', col);
+            gDisc.classList.add('is-mounted');
+            gSub.textContent = '已套上主轴 · 唱臂落针中…';
+            gAudio.src = 'https://music.163.com/song/media/outer/url?id=' + encodeURIComponent(t.netease_id) + '.mp3';
+
+            dropTimer = setTimeout(() => {
+              document.body.classList.add('rt-arm-down');
+              playVinylCrackle();
+              dropTimer = setTimeout(() => {
+                gAudio.play().then(() => {
+                  errCount = 0;
+                  gSub.textContent = '唱针已落 · 完整版播放中';
+                }).catch(() => {
+                  gSub.textContent = '已装盘 · 点击旋钮播放';
+                });
+              }, 300);
+            }, 90);
+          }
+        }
+        flyRaf = requestAnimationFrame(step);
+      }
+
+      function resumeDeck() {
+        if (mountedIdx < 0) { flyToConsoleDeck(0, lcSlots.querySelector('.c-disc')); return; }
+        document.body.classList.add('rt-arm-down');
+        playVinylCrackle();
+        setTimeout(() => { gAudio.play().catch(() => {}); }, 240);
+      }
+      function pauseDeck() {
+        gAudio.pause();
+        document.body.classList.remove('rt-arm-down', 'rt-playing');
+      }
+
+      function syncVinylState() {
+        try {
+          if (mountedIdx < 0) return;
+          localStorage.setItem('el-gallery-vinyl-v1', JSON.stringify({
+            idx: mountedIdx,
+            time: gAudio.currentTime || 0,
+            playing: !gAudio.paused,
+            ts: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      gAudio.addEventListener('play', () => {
+        document.body.classList.add('rt-playing', 'rt-arm-down');
+        gKnob.textContent = '❚❚';
+        gSub.textContent = '唱针已落 · 完整版播放中';
+        syncVinylState();
+      });
+      gAudio.addEventListener('pause', () => {
+        document.body.classList.remove('rt-playing');
+        gKnob.textContent = '▶';
+        if (mountedIdx >= 0 && !flyRaf) gSub.textContent = '唱臂已抬 · 点击旋钮继续';
+        syncVinylState();
+      });
+      gAudio.addEventListener('loadedmetadata', () => { gDur.textContent = fmtSec(gAudio.duration); });
+      let lastSyncAt = 0;
+      gAudio.addEventListener('timeupdate', () => {
+        const d = gAudio.duration || 0, c = gAudio.currentTime || 0;
+        gCur.textContent = fmtSec(c);
+        if (d > 0) gFill.style.width = ((c / d) * 100).toFixed(2) + '%';
+        const now = Date.now();
+        if (now - lastSyncAt > 2000) { lastSyncAt = now; syncVinylState(); }
+      });
+      gAudio.addEventListener('ended', () => {
+        const nextI = (mountedIdx + 1) % tracks.length;
+        pageIdx = Math.floor(nextI / pageSize());
+        renderSlots();
+        flyToConsoleDeck(nextI, lcSlots.querySelector('[data-idx="' + nextI + '"] .c-disc'));
+      });
+      gAudio.addEventListener('error', () => {
+        errCount++;
+        if (errCount < tracks.length) {
+          gSub.textContent = '网络波动，自动换下一张碟…';
+          const nextI = (mountedIdx + 1) % tracks.length;
+          pageIdx = Math.floor(nextI / pageSize());
+          renderSlots();
+          flyToConsoleDeck(nextI, lcSlots.querySelector('[data-idx="' + nextI + '"] .c-disc'));
+        } else {
+          gSub.textContent = '音频网络暂不可达，请稍后重试';
+        }
+      });
+
+      gKnob.addEventListener('click', () => (gAudio.paused ? resumeDeck() : pauseDeck()));
+      document.getElementById('g-bar').addEventListener('click', (e) => {
+        const d = gAudio.duration || 0; if (!d) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        gAudio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
+      });
+
+      // Mouse Lantern + 3D Tilt + In-Frame WebGL Depth Tracking
+      function updatePointer(cx, cy) {
+        const nx = (cx / window.innerWidth) * 2 - 1;
+        const ny = (cy / window.innerHeight) * 2 - 1;
+        curMx = nx; curMy = ny;
+        lanternOverlay.style.setProperty('--lx', cx + 'px');
+        lanternOverlay.style.setProperty('--ly', cy + 'px');
+        const rect = cards[active].el.getBoundingClientRect();
+        const px = Math.max(0, Math.min(1, (cx - rect.left) / Math.max(1, rect.width)));
+        const py = Math.max(0, Math.min(1, (cy - rect.top) / Math.max(1, rect.height)));
+        frameGL.setMotion(nx, ny, px, py);
+        layout();
+      }
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch') updatePointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('resize', () => { layout(); renderSlots(); });
+
+      // Keyboard Arrows + Mouse Wheel + Mobile Horizontal Touch Swipe
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') setActive(active - 1);
+        else if (e.key === 'ArrowRight') setActive(active + 1);
+        else if (e.key === 'Enter') enterGate(EXHIBITS[active].route, EXHIBITS[active].name);
+      });
+      let wheelLock = 0;
+      window.addEventListener('wheel', (e) => {
+        const now = Date.now();
+        if (now - wheelLock < 320) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) > 22) { wheelLock = now; setActive(active + (delta > 0 ? 1 : -1)); }
+      }, { passive: true });
+      let touchX0 = 0;
+      deck.addEventListener('touchstart', (e) => { if (e.touches[0]) touchX0 = e.touches[0].clientX; }, { passive: true });
+      deck.addEventListener('touchend', (e) => {
+        if (!touchX0 || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchX0;
+        touchX0 = 0;
+        if (Math.abs(dx) > 42) setActive(active + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      // Per-Exhibit Micro-Climate Particle Engine (Stars / Snow / Sakura / Dust)
+      const fx = document.getElementById('climate-canvas');
+      const ctx = fx.getContext('2d');
+      let W = 0, H = 0, pts = [];
+      function resizeFx() {
+        W = fx.width = window.innerWidth; H = fx.height = window.innerHeight;
+        pts = Array.from({ length: 68 }, () => {
+          const l = Math.random();
+          return { x: Math.random() * W, y: Math.random() * H, r: 1 + l * 3.0, vy: 0.35 + l * 1.05, p: Math.random() * 6.28 };
+        });
+      }
+      window.addEventListener('resize', resizeFx); resizeFx();
+      function tick(now) {
+        const t = now * 0.001;
+        ctx.clearRect(0, 0, W, H);
+        const mode = lockSnow ? 'snow' : EXHIBITS[active].climate;
+        for (const o of pts) {
+          if (mode === 'snow') {
+            o.y += o.vy; o.x += Math.sin(t + o.p) * 0.45 - 0.25;
+            if (o.y > H + 10) { o.y = -10; o.x = Math.random() * W; }
+            const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * 1.4);
+            g.addColorStop(0, 'rgba(255,255,255,0.72)'); g.addColorStop(1, 'rgba(219,234,254,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 1.4, 0, Math.PI * 2); ctx.fill();
+          } else if (mode === 'sakura') {
+            o.y += o.vy * 0.85; o.x += Math.sin(t * 1.2 + o.p) * 0.9 + 0.35;
+            if (o.y > H + 12) { o.y = -12; o.x = Math.random() * W; }
+            ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(t + o.p);
+            ctx.fillStyle = 'rgba(251, 207, 232, 0.58)';
+            ctx.beginPath(); ctx.ellipse(0, 0, o.r * 1.5, o.r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          } else {
+            o.y -= o.vy * 0.25; o.x += Math.sin(t * 0.7 + o.p) * 0.3;
+            if (o.y < -10) { o.y = H + 10; o.x = Math.random() * W; }
+            const a = (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 1.7 + o.p))) * (isLit ? 0.9 : 0.65);
+            ctx.fillStyle = mode === 'dust' ? `rgba(253,230,138,${a})` : `rgba(186,230,253,${a})`;
+            ctx.beginPath(); ctx.arc(o.x, o.y, Math.min(2.0, o.r * 0.65), 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      attachGLToActive();
+      renderSlots();
+      setLit(false, false, true);
+      updatePointer(window.innerWidth * 0.50, window.innerHeight * 0.44);
+    })();
+  </script>
+</body>
+</html>

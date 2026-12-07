@@ -1,0 +1,472 @@
+/* ==========================================================================
+   EndlessLiu · 胡桃木 × 黄铜微缩黑胶唱机（同源 / 深夜画廊 #listening-console）
+   --------------------------------------------------------------------------
+   - 彻底移出顶部导航栏，固定停靠左下角（left: 20px; bottom: 20px），与右下角
+     返回顶部钮左右平衡，挂载于 document.body，PJAX 切页全程不断音；
+   - 统一读取 /music-data.json（来自 source/_data/music.yml 12 首实测免 VIP 直链）；
+   - 收起态：迷你胡桃木唱盘 + 真实黄铜唱臂动画 + 悬停滑出完整歌名（绝不截断）；
+   - 展开态：6 槽黑胶唱片架（可翻页 12 首）+ 切歌 + 拖拽进度条。
+   ========================================================================== */
+
+#el-walnut-player {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  font-family: "DM Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+#el-walnut-player > * {
+  pointer-events: auto;
+}
+
+/* 共用胡桃木 × 黄铜实体质感 */
+.el-wt-box {
+  background:
+    radial-gradient(ellipse 75% 60% at 25% 15%, rgba(217, 152, 82, 0.24), transparent 65%),
+    linear-gradient(155deg, #3a2c24 0%, #221915 52%, #130f0e 100%);
+  border: 1px solid rgba(235, 198, 142, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 195, 0.24), 0 16px 40px rgba(0, 0, 0, 0.58);
+  color: #fef6e8;
+}
+
+.el-wt-grooves {
+  background:
+    conic-gradient(
+      from -35deg,
+      rgba(255, 224, 178, 0.42) 0deg,
+      rgba(255, 232, 198, 0.08) 30deg,
+      transparent 62deg,
+      transparent 150deg,
+      rgba(255, 220, 170, 0.32) 186deg,
+      transparent 245deg,
+      rgba(255, 224, 178, 0.24) 340deg,
+      rgba(255, 224, 178, 0.42) 360deg
+    ),
+    repeating-radial-gradient(circle, #090807 0px, #090807 1.6px, #211c19 2.3px, #0a0908 3px);
+  border: 1px solid rgba(253, 230, 138, 0.38);
+}
+
+@keyframes elWtSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 1. 收起态：迷你胡桃木唱盘 + 悬停完整曲名条 ---------- */
+.el-wt-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: 18px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.el-wt-trigger:hover {
+  transform: translateY(-2px);
+  border-color: rgba(253, 230, 138, 0.82);
+}
+
+.el-wt-plinth {
+  position: relative;
+  width: 58px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(235, 198, 142, 0.25);
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  flex-shrink: 0;
+}
+
+.el-wt-disc {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72);
+  animation: elWtSpin 4.4s linear infinite;
+  animation-play-state: paused;
+}
+
+#el-walnut-player.is-playing .el-wt-disc {
+  animation-play-state: running;
+}
+
+.el-wt-label {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fdf6e7, #c5a373);
+  border: 1.5px solid #f59e0b;
+}
+
+.el-wt-arm {
+  position: absolute;
+  right: 2px;
+  top: 4px;
+  width: 24px;
+  height: 40px;
+  pointer-events: none;
+  transform-origin: 18px 8px;
+  transform: rotate(-12deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#el-walnut-player.is-playing .el-wt-arm {
+  transform: rotate(22deg);
+}
+
+.el-wt-led {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4e3f32;
+  transition: all 0.35s ease;
+}
+
+#el-walnut-player.is-playing .el-wt-led {
+  background: #fbbf24;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+/* 悬停滑出完整曲名 + 快捷播放键（绝不截断成 Endle...） */
+.el-wt-peek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
+  white-space: nowrap;
+  transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, padding 0.3s ease;
+}
+
+.el-wt-trigger:hover .el-wt-peek,
+.el-wt-trigger.is-peeking .el-wt-peek {
+  max-width: 240px;
+  opacity: 1;
+  padding: 0 10px;
+}
+
+.el-wt-peek-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fef6e8;
+  line-height: 1.25;
+}
+
+.el-wt-peek-sub {
+  font-size: 10.5px;
+  color: rgba(232, 195, 142, 0.78);
+  margin-top: 2px;
+}
+
+.el-wt-mini-play {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #16100a;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.38);
+}
+
+/* ---------- 2. 展开态：胡桃木 6 槽黑胶唱片架面板 ---------- */
+.el-wt-drawer {
+  width: min(368px, calc(100vw - 28px));
+  margin-bottom: 12px;
+  padding: 15px 16px;
+  border-radius: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.97);
+  transform-origin: bottom left;
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s;
+  display: none;
+}
+
+#el-walnut-player.is-open .el-wt-drawer {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.el-wt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(235, 198, 142, 0.2);
+  font-size: 11.5px;
+}
+
+.el-wt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+}
+
+.el-wt-brand i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 8px #f59e0b;
+  display: inline-block;
+}
+
+.el-wt-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-wt-swap {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 198, 142, 0.36);
+  background: rgba(255, 240, 215, 0.08);
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.el-wt-swap:hover {
+  background: rgba(235, 198, 142, 0.22);
+}
+
+.el-wt-close {
+  border: none;
+  background: transparent;
+  color: rgba(232, 195, 142, 0.72);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+.el-wt-close:hover {
+  color: #ffffff;
+}
+
+/* 6 槽黑胶插槽架 */
+.el-wt-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(235, 198, 142, 0.16);
+}
+
+.el-wt-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.el-wt-slot-well {
+  width: 48px;
+  height: 36px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1.5px solid rgba(232, 195, 142, 0.42);
+}
+
+.el-wt-slot-disc {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(15px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.el-wt-slot:hover .el-wt-slot-disc,
+.el-wt-slot.is-active .el-wt-slot-disc {
+  transform: translateY(2px) rotate(20deg);
+  border-color: #fde68a;
+}
+
+.el-wt-slot-no {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fdf6e7, #c5a373);
+  border: 1.2px solid #f59e0b;
+  color: #1f1610;
+  font-family: Consolas, monospace;
+  font-size: 7px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.el-wt-slot-name {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(254, 246, 232, 0.78);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-wt-slot.is-active .el-wt-slot-name,
+.el-wt-slot:hover .el-wt-slot-name {
+  color: #fde68a;
+}
+
+/* 控制行 + 进度条 */
+.el-wt-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.el-wt-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.el-wt-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fef6e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-wt-artist {
+  font-size: 11px;
+  color: rgba(232, 195, 142, 0.78);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-wt-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.el-wt-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 215, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fde68a;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.el-wt-btn:hover {
+  background: rgba(253, 230, 138, 0.22);
+  transform: scale(1.06);
+}
+
+.el-wt-btn.is-main {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #16100a;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+
+.el-wt-prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  color: rgba(232, 195, 142, 0.78);
+}
+
+.el-wt-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.el-wt-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+}
+
+@media (max-width: 768px) {
+  #el-walnut-player {
+    left: 12px;
+    bottom: 14px;
+  }
+  .el-wt-trigger:hover .el-wt-peek,
+  .el-wt-trigger.is-peeking .el-wt-peek {
+    display: none;
+  }
+  .el-wt-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-wt-disc {
+    animation: none !important;
+  }
+}
