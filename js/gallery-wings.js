@@ -92,36 +92,69 @@
     }
   ];
 
+  var THEME_LABELS = {
+    frieren: '葬送的芙莉莲 · 柔光藏画',
+    bocchi: '孤独摇滚 · 青春夜色',
+    violet: '紫罗兰永恒花园 · 光影典藏',
+    furina: '原神·芙宁娜 · 水光剧场',
+    yourname: '你的名字 · 黄昏彗星',
+    starrail: '崩坏·星穹铁道 · 星梦画卷',
+    wuwa: '鸣潮 · 清冷星海',
+    nightsky: '星空夜色少女 · 深夜典藏'
+  };
+
   var BLOG_EXHIBITS = [
     {
-      no: 'EX.01 / 04',
       title: '窗畔清影 · 阅读展厅主藏画',
       file: 'source/img/二次元/9.jpg',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/9.jpg',
       pos: 'center 24%'
     },
     {
-      no: 'EX.02 / 04',
       title: '星海流光 · 午夜藏画',
       file: 'source/img/二次元/5.jpg',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/5.jpg',
       pos: 'center 26%'
     },
     {
-      no: 'EX.03 / 04',
       title: '晨曦蒲公英 · 柔光藏画',
       file: 'source/img/二次元/4.jpg',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/4.jpg',
       pos: '60% 24%'
     },
     {
-      no: 'EX.04 / 04',
       title: '樱花晴空 · 春日藏画',
       file: 'source/img/二次元/7.jpg',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/7.jpg',
       pos: 'center 22%'
     }
   ];
+
+  // 自动吸纳 window.EL_BG_POOL 中新增的精选二次元藏画（wh_<theme>_<id>.jpg）
+  (function mergePoolExhibits() {
+    var pool = Array.isArray(window.EL_BG_POOL) ? window.EL_BG_POOL : [];
+    var seen = {};
+    BLOG_EXHIBITS.forEach(function (item) { seen[item.src] = true; });
+    pool.forEach(function (src) {
+      if (!src || seen[src]) return;
+      var decoded = src;
+      try { decoded = decodeURIComponent(src); } catch (e) {}
+      var fname = decoded.split('/').pop() || '';
+      var m = /^wh_([a-z]+)_([a-z0-9]+)\./i.exec(fname);
+      if (!m) return;
+      seen[src] = true;
+      BLOG_EXHIBITS.push({
+        title: THEME_LABELS[m[1].toLowerCase()] || '二次元典藏 · 精选画作',
+        file: 'source/img/二次元/' + fname,
+        src: src,
+        pos: 'center 24%'
+      });
+    });
+    var totalStr = String(BLOG_EXHIBITS.length).padStart(2, '0');
+    BLOG_EXHIBITS.forEach(function (item, idx) {
+      item.no = 'EX.' + String(idx + 1).padStart(2, '0') + ' / ' + totalStr;
+    });
+  })();
 
   var STORE_EXHIBIT = 'el-gw-exhibit-idx';
   var STORE_TOC = 'el-gw-toc-collapsed';
@@ -347,9 +380,14 @@
     if (title) title.textContent = ex.title;
     if (file) file.textContent = ex.file + ' · 背景溢光同步联动';
     if (dots) {
-      dots.innerHTML = BLOG_EXHIBITS.map(function (_, i) {
-        return '<i' + (i === exhibitIdx ? ' class="is-on"' : '') + '></i>';
-      }).join('');
+      var total = BLOG_EXHIBITS.length;
+      var maxDots = Math.min(total, 7);
+      var activeSlot = total <= 7 ? exhibitIdx : Math.round((exhibitIdx / Math.max(1, total - 1)) * (maxDots - 1));
+      var html = '';
+      for (var d = 0; d < maxDots; d++) {
+        html += '<i' + (d === activeSlot ? ' class="is-on"' : '') + '></i>';
+      }
+      dots.innerHTML = html;
     }
     setAmbientImage(ex.src);
     try { localStorage.setItem(STORE_EXHIBIT, String(exhibitIdx)); } catch (e) {}

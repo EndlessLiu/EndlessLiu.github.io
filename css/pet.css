@@ -1,62 +1,298 @@
 /* ==========================================================================
-   EndlessLoop · 星尘点击反馈样式（克制版）
+   EndlessLoop · 折纸信笺飞机矢量光标 × 十字星闪点击 × 头像摸头音效样式
    --------------------------------------------------------------------------
-   仅保留轻量星尘波纹与微光粒子，无挂边遮挡组件，纯 transform/opacity 合成。
+   1. 桌面精细指针（@media (pointer: fine)）：启用 0ms 零延迟折纸信笺飞机 SVG 光标，
+      无任何圆圈外环，悬停画作/头像轻浮菱角微标，文本区自动切换粉金竖光柱。
+   2. 全站左键点击：非圆形「旋转菱形星芒 + 十字光刃 + 6 颗折纸星芒 ✧/✦」绽放。
+   3. 左侧头像旋转连击彩蛋气泡（挂在 .card-info 顶部，不被 .avatar-img overflow 裁切）。
    ========================================================================== */
 
-.el-click-ring {
-  position: fixed;
-  z-index: 9990;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 50%;
-  border: 1.5px solid hsla(var(--accent-hue), 72%, 76%, 0.72);
-  box-shadow: 0 0 12px hsla(var(--accent-hue), 72%, 72%, 0.35);
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: el-stardust-ring 0.52s var(--el-ease) forwards;
+@media (pointer: fine) {
+  html.el-plane-cursor-on,
+  html.el-plane-cursor-on body,
+  html.el-plane-cursor-on a,
+  html.el-plane-cursor-on button,
+  html.el-plane-cursor-on img,
+  html.el-plane-cursor-on label,
+  html.el-plane-cursor-on summary,
+  html.el-plane-cursor-on [role="button"],
+  html.el-plane-cursor-on .site-page,
+  html.el-plane-cursor-on .avatar-img {
+    cursor: none !important;
+  }
 }
 
-.el-click-spark {
+/* 1.4px 淡金轻航迹画布（静止自动休眠，0% 空闲 CPU） */
+#el-plane-trail {
   position: fixed;
-  z-index: 9990;
-  width: 3.5px;
-  height: 3.5px;
-  margin: -1.75px 0 0 -1.75px;
-  border-radius: 50%;
-  background: hsl(calc(var(--accent-hue) - 24), 78%, 82%);
-  box-shadow: 0 0 6px hsla(var(--accent-hue), 80%, 76%, 0.85);
+  inset: 0;
+  z-index: 9985;
   pointer-events: none;
-  will-change: transform, opacity;
-  animation: el-stardust-spark 0.56s var(--el-ease) forwards;
 }
 
-@keyframes el-stardust-ring {
+/* 折纸信笺飞机本体（热点精准对齐左上尖端 2.5, 2.5） */
+.el-plane-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  filter: drop-shadow(0 3px 9px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 8px rgba(253, 230, 138, 0.34));
+}
+
+html[data-theme="light"] .el-plane-cursor {
+  filter: drop-shadow(0 3px 8px rgba(72, 48, 28, 0.28))
+    drop-shadow(0 0 5px rgba(180, 83, 9, 0.22));
+}
+
+.el-plane-cursor.is-visible {
+  opacity: 1;
+}
+
+.el-plane-cursor__svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  transform-origin: 3px 3px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.14s ease;
+}
+
+.el-plane-cursor.is-hover .el-plane-cursor__svg {
+  transform: scale(1.15) rotate(-7deg);
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.72));
+}
+
+.el-plane-cursor.is-down .el-plane-cursor__svg {
+  transform: scale(0.84) rotate(8deg) translate(2px, 2px);
+}
+
+.el-plane-cursor.is-text .el-plane-cursor__svg {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+/* 文本 / 代码 / 输入区：极细粉金光柱，选字复制零遮挡 */
+.el-plane-cursor__beam {
+  position: absolute;
+  left: -1px;
+  top: -10px;
+  width: 2.5px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f472b6, #fde68a);
+  box-shadow: 0 0 10px rgba(253, 230, 138, 0.75);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition: opacity 0.14s ease, transform 0.16s ease;
+}
+
+html[data-theme="light"] .el-plane-cursor__beam {
+  background: linear-gradient(180deg, #db2777, #b45309);
+  box-shadow: 0 0 8px rgba(180, 83, 9, 0.4);
+}
+
+.el-plane-cursor.is-text .el-plane-cursor__beam {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* 悬停画作 / 照片 / 头像时的迷你菱角微标（非圆形） */
+.el-plane-cursor__tag {
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(7, 11, 24, 0.88);
+  border: 1px solid rgba(253, 230, 138, 0.42);
+  color: #fde68a;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-4px, 4px) scale(0.86);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] .el-plane-cursor__tag {
+  background: rgba(255, 252, 247, 0.94);
+  border-color: rgba(180, 83, 9, 0.4);
+  color: #b45309;
+}
+
+.el-plane-cursor.has-tag .el-plane-cursor__tag {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* ==========================================================================
+   非圆形点击特效：旋转菱形星芒 + 十字光刃 + 6 颗折纸星芒粒子
+   ========================================================================== */
+.el-fx-diamond {
+  position: fixed;
+  z-index: 9990;
+  pointer-events: none;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 1.5px solid #fde68a;
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(253, 230, 138, 0.52);
+  will-change: transform, opacity;
+  animation: el-dia-pop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme="light"] .el-fx-diamond {
+  border-color: #d97706;
+  box-shadow: 0 0 10px rgba(217, 119, 6, 0.32);
+}
+
+.el-fx-flare-h,
+.el-fx-flare-v {
+  position: fixed;
+  z-index: 9991;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.el-fx-flare-h {
+  width: 42px;
+  height: 2px;
+  margin: -1px 0 0 -21px;
+  background: linear-gradient(90deg, transparent, #fde68a, #ffffff, #f472b6, transparent);
+  animation: el-flare-x 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.el-fx-flare-v {
+  width: 2px;
+  height: 42px;
+  margin: -21px 0 0 -1px;
+  background: linear-gradient(180deg, transparent, #fde68a, #ffffff, #f472b6, transparent);
+  animation: el-flare-y 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme="light"] .el-fx-flare-h {
+  background: linear-gradient(90deg, transparent, #d97706, #f472b6, transparent);
+}
+
+html[data-theme="light"] .el-fx-flare-v {
+  background: linear-gradient(180deg, transparent, #d97706, #f472b6, transparent);
+}
+
+.el-fx-shard {
+  position: fixed;
+  z-index: 9992;
+  pointer-events: none;
+  font-size: 11.5px;
+  line-height: 1;
+  margin: -6px 0 0 -6px;
+  text-shadow: 0 0 8px currentColor;
+  will-change: transform, opacity;
+  animation: el-shard-fly 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes el-dia-pop {
   0% {
-    opacity: 0.82;
-    transform: scale(0.35);
+    opacity: 0.95;
+    transform: rotate(45deg) scale(0.35);
   }
   100% {
     opacity: 0;
-    transform: scale(1.65);
+    transform: rotate(135deg) scale(1.9);
   }
 }
 
-@keyframes el-stardust-spark {
+@keyframes el-flare-x {
   0% {
-    opacity: 0.92;
-    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    transform: scaleX(0.2);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scaleX(1.12);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--el-dx, 0px), var(--el-dy, 0px), 0) scale(0.2);
+    transform: scaleX(1.42);
+  }
+}
+
+@keyframes el-flare-y {
+  0% {
+    opacity: 1;
+    transform: scaleY(0.2);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scaleY(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.42);
+  }
+}
+
+@keyframes el-shard-fly {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--el-dx, 0px), var(--el-dy, 0px), 0) scale(0.25) rotate(var(--el-rot, 90deg));
+  }
+}
+
+/* ==========================================================================
+   左侧头像摸头连击彩蛋气泡（挂在 .card-info 上）
+   ========================================================================== */
+#aside-content .card-info {
+  position: relative;
+}
+
+#aside-content .card-info .el-avatar-bubble {
+  position: absolute !important;
+  top: 12px !important;
+  left: 50% !important;
+  z-index: 16 !important;
+  padding: 5px 13px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #fde68a, #f9a8d4);
+  color: #0b1020;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(253, 230, 138, 0.35);
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.9);
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#aside-content .card-info .el-avatar-bubble.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  #el-plane-trail,
+  .el-plane-cursor {
+    display: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .el-click-ring,
-  .el-click-spark {
-    display: none;
+  #el-plane-trail,
+  .el-fx-diamond,
+  .el-fx-flare-h,
+  .el-fx-flare-v,
+  .el-fx-shard {
+    display: none !important;
   }
 }
