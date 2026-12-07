@@ -1799,6 +1799,42 @@ html[data-theme="light"] .mj-snake-ov {
 .mj-ov-sub { font-size: 12px; color: var(--gw-text-sub); }
 .mj-ov-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
 
+.mj-nick-row {
+  margin-top: 2px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.mj-nick-input {
+  width: min(230px, 84%);
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gw-border-brass);
+  background: var(--gw-surface);
+  color: var(--gw-text);
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+}
+
+.mj-nick-input::placeholder {
+  color: var(--gw-text-mute);
+}
+
+.mj-record-badge {
+  font-size: 11.5px;
+  color: var(--gw-text-sub);
+  white-space: nowrap;
+}
+
+.mj-record-badge b {
+  color: var(--gw-brass);
+  font-weight: 800;
+}
+
 .mj-dpad {
   display: none;
   margin-top: 8px;
@@ -2268,6 +2304,72 @@ html[data-theme="light"] .mj-snake-ov {
 
 .mj-modal-link .mj-cta {
   width: 100%;
+}
+
+/* 5. 贪吃蛇破纪录庆祝弹窗 */
+.mj-record-card {
+  max-width: 440px;
+  text-align: center;
+  padding: 28px 26px 24px;
+}
+
+.mj-rec-trophy {
+  font-size: 46px;
+  line-height: 1;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 6px 18px rgba(217, 164, 65, 0.35));
+}
+
+.mj-rec-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gw-brass);
+  margin-bottom: 6px;
+}
+
+.mj-rec-title {
+  margin: 0 0 8px !important;
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: var(--gw-text) !important;
+}
+
+.mj-rec-sub {
+  margin: 0 0 14px !important;
+  font-size: 13px;
+  color: var(--gw-text-sub);
+}
+
+.mj-rec-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mj-rec-metrics span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--gw-brass-soft);
+  border: 1px solid var(--gw-border-brass);
+  font-size: 12px;
+  color: var(--gw-text-sub);
+}
+
+.mj-rec-metrics b {
+  color: var(--gw-brass);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-weight: 800;
+}
+
+.mj-rec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 @media (max-width: 1080px) {

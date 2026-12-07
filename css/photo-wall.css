@@ -601,11 +601,12 @@ body.el-pw-lightbox-open .el-to-top {
 
 .pw-dock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 7px 9px;
-  border-radius: 999px;
+  gap: 8px 10px;
+  padding: 7px 10px;
+  border-radius: 26px;
   background: var(--el-glass-bg-strong);
   backdrop-filter: blur(18px) saturate(170%);
   -webkit-backdrop-filter: blur(18px) saturate(170%);
@@ -614,13 +615,13 @@ body.el-pw-lightbox-open .el-to-top {
 }
 
 .pw-tabs {
+  flex: 1 1 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px 4px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
 }
 
 .pw-tabs::-webkit-scrollbar {
@@ -631,14 +632,14 @@ body.el-pw-lightbox-open .el-to-top {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 7px 11px;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--el-text-soft);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -678,6 +679,7 @@ body.el-pw-lightbox-open .el-to-top {
 
 .pw-dock__tools {
   flex: 0 0 auto;
+  margin-left: auto;
   display: flex;
   align-items: center;
 }
@@ -1683,7 +1685,15 @@ body.el-pw-lightbox-open .el-to-top {
     gap: 8px;
   }
 
+  .pw-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .pw-dock__tools {
+    margin-left: 0;
     justify-content: center;
   }
 

@@ -20,22 +20,33 @@
   html.el-plane-cursor-on .avatar-img {
     cursor: none !important;
   }
+
+  /* 浏览器原生 Fullscreen（top-layer）下自动恢复系统指针，避免沉浸全屏看不见鼠标 */
+  html.el-plane-cursor-on :fullscreen,
+  html.el-plane-cursor-on :fullscreen * {
+    cursor: auto !important;
+  }
+  html.el-plane-cursor-on :fullscreen a,
+  html.el-plane-cursor-on :fullscreen button,
+  html.el-plane-cursor-on :fullscreen [role="button"] {
+    cursor: pointer !important;
+  }
 }
 
-/* 1.4px 淡金轻航迹画布（静止自动休眠，0% 空闲 CPU） */
+/* 1.4px 淡金轻航迹画布（层级高于全站灯箱 .pw-lightbox z-index:10000） */
 #el-plane-trail {
   position: fixed;
   inset: 0;
-  z-index: 9985;
+  z-index: 2147483600;
   pointer-events: none;
 }
 
-/* 折纸信笺飞机本体（热点精准对齐左上尖端 2.5, 2.5） */
+/* 折纸信笺飞机本体（热点精准对齐左上尖端 2.5, 2.5，永久浮于照片墙沉浸灯箱之上） */
 .el-plane-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 9999;
+  z-index: 2147483640;
   pointer-events: none;
   will-change: transform;
   opacity: 0;
@@ -136,7 +147,7 @@ html[data-theme="light"] .el-plane-cursor__tag {
    ========================================================================== */
 .el-fx-diamond {
   position: fixed;
-  z-index: 9990;
+  z-index: 2147483610;
   pointer-events: none;
   width: 20px;
   height: 20px;
@@ -156,7 +167,7 @@ html[data-theme="light"] .el-fx-diamond {
 .el-fx-flare-h,
 .el-fx-flare-v {
   position: fixed;
-  z-index: 9991;
+  z-index: 2147483611;
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -187,7 +198,7 @@ html[data-theme="light"] .el-fx-flare-v {
 
 .el-fx-shard {
   position: fixed;
-  z-index: 9992;
+  z-index: 2147483612;
   pointer-events: none;
   font-size: 11.5px;
   line-height: 1;

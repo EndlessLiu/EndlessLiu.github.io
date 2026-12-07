@@ -13,6 +13,8 @@
 
   var LIKE_STORAGE_KEY = 'el-moments-likes-v2';
   var BEST_STORAGE_KEY = 'el-mini-snake-best-v2';
+  var VISITOR_REC_KEY = 'el-mini-snake-visitor-record-v1';
+  var VISITOR_NICK_KEY = 'el-mini-snake-visitor-nick-v1';
   var cleanupCurrent = null;
 
   function safeGet(k, fb) {
@@ -66,9 +68,10 @@
     var ovSub = document.getElementById('mj-ov-sub');
     var scoreEl = document.getElementById('mj-s-score');
     var bestEl = document.getElementById('mj-s-best');
+    var holderEl = document.getElementById('mj-s-holder');
+    var nickInput = document.getElementById('mj-s-nick');
     var btnStart = document.getElementById('mj-s-start');
-    var btnAi = document.getElementById('mj-s-ai');
-    var btnAi2 = document.getElementById('mj-s-ai2');
+    var btnShare = document.getElementById('mj-s-share');
     var btnPause = document.getElementById('mj-s-pause');
     var btnWall = document.getElementById('mj-s-wall');
     var btnReset = document.getElementById('mj-s-reset');
@@ -80,6 +83,8 @@
     var emptyEl = document.getElementById('mj-empty');
     var modal = document.getElementById('mj-modal');
     var modalCard = document.getElementById('mj-modal-card');
+    var recordModal = document.getElementById('mj-record-modal');
+    var recordCard = document.getElementById('mj-record-card');
     var dataScript = document.getElementById('mj-bootstrap-data');
 
     var momentsList = [];
@@ -192,13 +197,68 @@
       })
       .catch(function () {});
 
-    /* ---------------- 2. 双面切换 + 简约正宗 24×13 贪吃蛇 ---------------- */
+    /* ---------------- 2. 双面切换 + 简约正宗 24×13 贪吃蛇（含游客最高记录） ---------------- */
     var snakeOpen = false;
     var COLS = 24;
     var ROWS = 13;
+
+    var siteBestScore = parseInt(dualStage && dualStage.getAttribute('data-site-best') || '0', 10) || 0;
+    var siteBestHolder = String((dualStage && dualStage.getAttribute('data-site-holder')) || '').trim();
+    var savedNick = String(safeGet(VISITOR_NICK_KEY, '')).trim();
+    if (nickInput && savedNick) nickInput.value = savedNick;
+
+    var legacyBest = parseInt(safeGet(BEST_STORAGE_KEY, '0'), 10) || 0;
+    var localRec = safeGetJson(VISITOR_REC_KEY, null);
+    if (!localRec || typeof localRec !== 'object') {
+      localRec = legacyBest > 0 ? { score: legacyBest, holder: savedNick || '匿名游客', length: 4 } : { score: 0, holder: '', length: 0 };
+    } else if (legacyBest > (Number(localRec.score) || 0)) {
+      localRec.score = legacyBest;
+      if (!localRec.holder) localRec.holder = savedNick || '匿名游客';
+    }
+
+    function getCurrentTopRecord() {
+      var lScore = Number(localRec && localRec.score) || 0;
+      if (lScore >= siteBestScore && lScore > 0) {
+        return { score: lScore, holder: (localRec.holder || savedNick || '匿名游客'), isLocal: true };
+      }
+      if (siteBestScore > 0) {
+        return { score: siteBestScore, holder: siteBestHolder || '认证游客', isLocal: false };
+      }
+      return { score: 0, holder: '', isLocal: true };
+    }
+
+    function renderRecordHud() {
+      var top = getCurrentTopRecord();
+      if (bestEl) bestEl.textContent = String(top.score);
+      if (holderEl) {
+        holderEl.textContent = top.score > 0 ? (top.holder + ' · ' + top.score + ' 分') : '虚位以待';
+      }
+    }
+
+    function getActiveNick() {
+      var val = nickInput ? nickInput.value.trim() : savedNick;
+      if (val) {
+        savedNick = val;
+        safeSet(VISITOR_NICK_KEY, val);
+      }
+      return val || '匿名游客';
+    }
+
+    if (nickInput) {
+      nickInput.addEventListener('input', function () {
+        var val = nickInput.value.trim();
+        savedNick = val;
+        safeSet(VISITOR_NICK_KEY, val);
+        if (localRec && localRec.score > 0) {
+          localRec.holder = val || '匿名游客';
+          safeSet(VISITOR_REC_KEY, JSON.stringify(localRec));
+          renderRecordHud();
+        }
+      });
+    }
+
     var game = {
       status: 'idle', // idle | playing | paused | over
-      aiMode: false,
       wrapWalls: false,
       snake: [],
       prev: [],
@@ -208,10 +268,11 @@
       bonus: null,
       eaten: 0,
       score: 0,
-      best: parseInt(safeGet(BEST_STORAGE_KEY, '0'), 10) || 0,
+      recordBeforeRun: 0,
+      brokeRecordThisRun: false,
       lastTick: 0
     };
-    if (bestEl) bestEl.textContent = String(game.best);
+    renderRecordHud();
 
     function cssVar(name, fb) {
       var v = getComputedStyle(root).getPropertyValue(name).trim();
@@ -220,9 +281,7 @@
     }
 
     function intervalMs() {
-      var base = game.aiMode ? 90 : 132;
-      var floor = game.aiMode ? 60 : 72;
-      return Math.max(floor, base - Math.max(0, game.snake.length - 4) * 2);
+      return Math.max(72, 132 - Math.max(0, game.snake.length - 4) * 2);
     }
 
     function occ(x, y, skipTail) {
@@ -258,12 +317,15 @@
       if (scoreEl) scoreEl.textContent = '0';
     }
 
-    function startSnake(ai) {
-      game.aiMode = !!ai;
-      if (btnAi2) btnAi2.classList.toggle('is-on', game.aiMode);
+    function startSnake() {
+      getActiveNick();
+      game.recordBeforeRun = getCurrentTopRecord().score;
+      game.brokeRecordThisRun = false;
       resetSnake();
       game.status = 'playing';
+      if (btnShare) btnShare.style.display = 'none';
       if (ov) ov.classList.add('is-hidden');
+      closeRecordModal();
     }
 
     function pauseToggle() {
@@ -272,82 +334,146 @@
         if (ovTitle) ovTitle.textContent = '已暂停';
         if (ovSub) ovSub.textContent = '按空格或点击继续恢复当前对局';
         if (btnStart) btnStart.textContent = '▶ 继续游戏';
+        if (btnShare) btnShare.style.display = 'none';
         if (ov) ov.classList.remove('is-hidden');
       } else if (game.status === 'paused') {
         game.status = 'playing';
         game.lastTick = performance.now();
         if (ov) ov.classList.add('is-hidden');
       } else {
-        startSnake(false);
+        startSnake();
       }
     }
 
-    function bfs(start, goal, body) {
-      var dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-      var q = [{ x: start.x, y: start.y, first: null }];
-      var vis = {};
-      vis[start.x + ',' + start.y] = true;
-      while (q.length) {
-        var c = q.shift();
-        for (var i = 0; i < 4; i++) {
-          var nx = c.x + dirs[i].x;
-          var ny = c.y + dirs[i].y;
-          if (game.wrapWalls) {
-            nx = (nx + COLS) % COLS;
-            ny = (ny + ROWS) % ROWS;
-          } else if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
-            continue;
-          }
-          var k = nx + ',' + ny;
-          if (vis[k]) continue;
-          if (nx === goal.x && ny === goal.y) return c.first || dirs[i];
-          if (body[k]) continue;
-          vis[k] = true;
-          q.push({ x: nx, y: ny, first: c.first || dirs[i] });
-        }
-      }
-      return null;
+    function closeRecordModal() {
+      if (!recordModal) return;
+      recordModal.classList.remove('is-open');
+      recordModal.setAttribute('aria-hidden', 'true');
     }
 
-    function aiDir() {
-      var h = game.snake[0];
-      var t = game.snake[game.snake.length - 1];
-      var body = {};
-      for (var i = 0; i < game.snake.length - 1; i++) {
-        body[game.snake[i].x + ',' + game.snake[i].y] = true;
-      }
-      var tgt = game.bonus || game.food;
-      if (tgt) {
-        var st = bfs(h, tgt, body);
-        if (st) {
-          var nx = h.x + st.x;
-          var ny = h.y + st.y;
-          if (game.wrapWalls) {
-            nx = (nx + COLS) % COLS;
-            ny = (ny + ROWS) % ROWS;
+    function openRecordModal(score, length, prevRecord) {
+      if (!recordModal || !recordCard) return;
+      var modeLabel = game.wrapWalls ? '穿墙休闲' : '有墙经典';
+      var nick = getActiveNick();
+      var subLine = prevRecord > 0
+        ? ('成功刷新此前 ' + prevRecord + ' 分的最高纪录！')
+        : '恭喜创下首位游客最高纪录！';
+
+      recordCard.innerHTML =
+        '<div class="mj-rec-trophy">🏆</div>' +
+        '<div class="mj-rec-kicker">NEW VISITOR HIGH SCORE</div>' +
+        '<h3 class="mj-rec-title">您已成为游客最高纪录！</h3>' +
+        '<p class="mj-rec-sub">' + esc(subLine) + '</p>' +
+        '<div class="mj-rec-metrics">' +
+          '<span>最终得分 <b>' + esc(score) + '</b></span>' +
+          '<span>蛇身长度 <b>' + esc(length) + ' 节</b></span>' +
+          '<span>模式 <b>' + esc(modeLabel) + '</b></span>' +
+        '</div>' +
+        '<div class="mj-nick-row" style="margin:14px 0 16px;">' +
+          '<input type="text" class="mj-nick-input" id="mj-rec-nick" maxlength="16" value="' + esc(savedNick || '') + '" placeholder="签上你的游客昵称留名..." aria-label="纪录保持者昵称" />' +
+        '</div>' +
+        '<div class="mj-rec-actions">' +
+          '<button type="button" class="mj-btn is-primary" id="mj-rec-copy">📋 复制战绩去评论区打榜</button>' +
+          '<button type="button" class="mj-btn" id="mj-rec-again">↻ 再来一局</button>' +
+          '<button type="button" class="mj-btn" id="mj-rec-close">关闭</button>' +
+        '</div>';
+
+      recordModal.classList.add('is-open');
+      recordModal.setAttribute('aria-hidden', 'false');
+
+      var recNickEl = document.getElementById('mj-rec-nick');
+      if (recNickEl) {
+        recNickEl.addEventListener('input', function () {
+          var v = recNickEl.value.trim();
+          savedNick = v;
+          safeSet(VISITOR_NICK_KEY, v);
+          if (nickInput) nickInput.value = v;
+          if (localRec && localRec.score > 0) {
+            localRec.holder = v || '匿名游客';
+            safeSet(VISITOR_REC_KEY, JSON.stringify(localRec));
+            renderRecordHud();
           }
-          var nb = {};
-          Object.keys(body).forEach(function (bk) { nb[bk] = true; });
-          nb[nx + ',' + ny] = true;
-          if (bfs({ x: nx, y: ny }, t, nb) || game.snake.length < 10) return st;
-        }
+        });
       }
-      return bfs(h, t, body) || game.dir;
+      var recCopy = document.getElementById('mj-rec-copy');
+      if (recCopy) {
+        recCopy.addEventListener('click', function () {
+          var finalNick = getActiveNick();
+          var txt = '🏆 贪吃蛇新纪录｜昵称：' + finalNick + '｜得分：' + score + ' 分（蛇长 ' + length + ' 节 · ' + modeLabel + '）';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              recCopy.textContent = '✓ 已复制！贴到下方评论区即可打榜';
+              closeRecordModal();
+              var cmt = document.getElementById('post-comment');
+              if (cmt) setTimeout(function () { cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 320);
+            }).catch(function () {
+              recCopy.textContent = '战绩：' + finalNick + ' ' + score + ' 分';
+            });
+          } else {
+            recCopy.textContent = '战绩：' + finalNick + ' ' + score + ' 分';
+          }
+        });
+      }
+      var recAgain = document.getElementById('mj-rec-again');
+      if (recAgain) recAgain.addEventListener('click', function () { startSnake(); });
+      var recClose = document.getElementById('mj-rec-close');
+      if (recClose) recClose.addEventListener('click', closeRecordModal);
+    }
+
+    if (recordModal) {
+      recordModal.addEventListener('click', function (e) {
+        if (e.target === recordModal) closeRecordModal();
+      });
+    }
+
+    function updateVisitorRecord(score, length) {
+      if (score <= 0) return false;
+      if (score > game.recordBeforeRun) {
+        game.brokeRecordThisRun = true;
+      }
+      if (score > (Number(localRec.score) || 0)) {
+        localRec = {
+          score: score,
+          holder: getActiveNick(),
+          length: length,
+          mode: game.wrapWalls ? '穿墙休闲' : '有墙经典',
+          date: fmtDate(new Date())
+        };
+        safeSet(VISITOR_REC_KEY, JSON.stringify(localRec));
+        safeSet(BEST_STORAGE_KEY, String(score));
+        renderRecordHud();
+      }
+      return game.brokeRecordThisRun;
     }
 
     function gameOver(msg) {
       game.status = 'over';
-      if (ovTitle) ovTitle.textContent = msg + ' · ' + game.score + ' 分';
-      if (ovSub) ovSub.textContent = '蛇长 ' + game.snake.length + ' 节 · 历史最高 ' + game.best + ' 分';
+      updateVisitorRecord(game.score, game.snake.length);
+      var broke = game.brokeRecordThisRun && game.score > 0;
+      var top = getCurrentTopRecord();
+      if (ovTitle) {
+        ovTitle.textContent = broke
+          ? ('🏆 您已成为游客最高纪录！' + game.score + ' 分')
+          : (msg + ' · ' + game.score + ' 分');
+      }
+      if (ovSub) {
+        ovSub.textContent = '蛇长 ' + game.snake.length + ' 节 · 当前游客最高 ' + (top.score > 0 ? (top.holder + ' ' + top.score + ' 分') : '0 分');
+      }
       if (btnStart) btnStart.textContent = '↻ 再来一局';
+      if (btnShare) {
+        btnShare.style.display = game.score > 0 ? 'inline-flex' : 'none';
+        btnShare.textContent = '📋 复制战绩投稿';
+      }
       if (ov) ov.classList.remove('is-hidden');
+      if (broke) {
+        openRecordModal(game.score, game.snake.length, game.recordBeforeRun);
+      }
     }
 
     function tickSnake(now) {
       if (game.bonus && now > game.bonus.exp) game.bonus = null;
       game.prev = game.snake.map(function (p) { return { x: p.x, y: p.y }; });
-      if (game.aiMode) game.dir = aiDir();
-      else if (game.q.length) game.dir = game.q.shift();
+      if (game.q.length) game.dir = game.q.shift();
 
       var h = game.snake[0];
       var nx = h.x + game.dir.x;
@@ -379,18 +505,12 @@
         game.snake.pop();
       }
 
-      if (!game.aiMode && game.score > game.best) {
-        game.best = game.score;
-        safeSet(BEST_STORAGE_KEY, String(game.best));
-        if (bestEl) bestEl.textContent = String(game.best);
-      }
+      updateVisitorRecord(game.score, game.snake.length);
       if (scoreEl) scoreEl.textContent = String(game.score);
     }
 
     function queueDir(dx, dy) {
-      if (game.status !== 'playing') startSnake(false);
-      game.aiMode = false;
-      if (btnAi2) btnAi2.classList.remove('is-on');
+      if (game.status !== 'playing') startSnake();
       var last = game.q.length ? game.q[game.q.length - 1] : game.dir;
       if ((last.x + dx === 0 && last.y + dy === 0) || (last.x === dx && last.y === dy)) return;
       if (game.q.length < 2) game.q.push({ x: dx, y: dy });
@@ -429,17 +549,25 @@
           game.lastTick = performance.now();
           if (ov) ov.classList.add('is-hidden');
         } else {
-          startSnake(false);
+          startSnake();
         }
       });
     }
-    if (btnAi) btnAi.addEventListener('click', function () { startSnake(true); });
-    if (btnAi2) {
-      btnAi2.addEventListener('click', function () {
-        if (game.status !== 'playing') startSnake(true);
-        else {
-          game.aiMode = !game.aiMode;
-          btnAi2.classList.toggle('is-on', game.aiMode);
+    if (btnShare) {
+      btnShare.addEventListener('click', function () {
+        var nick = getActiveNick();
+        var modeLabel = game.wrapWalls ? '穿墙休闲' : '有墙经典';
+        var txt = '🐍 贪吃蛇打榜｜昵称：' + nick + '｜得分：' + game.score + ' 分（蛇长 ' + game.snake.length + ' 节 · ' + modeLabel + '）';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            btnShare.textContent = '✓ 已复制！贴到下方评论区即可打榜';
+            var cmt = document.getElementById('post-comment');
+            if (cmt) setTimeout(function () { cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 500);
+          }).catch(function () {
+            btnShare.textContent = '请手动记录：' + game.score + ' 分';
+          });
+        } else {
+          btnShare.textContent = '战绩：' + nick + ' ' + game.score + ' 分';
         }
       });
     }
@@ -451,7 +579,7 @@
         btnWall.classList.toggle('is-on', game.wrapWalls);
       });
     }
-    if (btnReset) btnReset.addEventListener('click', function () { startSnake(game.aiMode); });
+    if (btnReset) btnReset.addEventListener('click', function () { startSnake(); });
     if (dpad) {
       dpad.addEventListener('click', function (e) {
         var b = e.target.closest('[data-dir]');
@@ -568,6 +696,10 @@
     }
 
     function onKeyDown(e) {
+      if (recordModal && recordModal.classList.contains('is-open')) {
+        if (e.key === 'Escape') closeRecordModal();
+        return;
+      }
       if (modal && modal.classList.contains('is-open')) {
         if (e.key === 'Escape') closeModal();
         return;
