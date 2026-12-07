@@ -1,490 +1,735 @@
 /* ==========================================================================
-   EndlessLiu · EndlessSnake 实时贪吃蛇贡献画布引擎
+   EndlessLiu · 07 跃动展厅交互引擎（真实 26 周足迹 ⇄ 简约经典贪吃蛇 + 3 列等高筛选/详情弹窗）
    --------------------------------------------------------------------------
-   - 7 行 × 38 列（266 天）四色生态日常记录网格（日常/408/夜跑/满贯）
-   - 默认模式：BFS 广度优先搜索自动寻路，丝滑吃掉打卡方块并循环巡航
-   - 彩蛋模式：点击「🎮 键盘接管试玩」后可用方向键 / WASD / 移动端方向键亲自玩
-   - 悬停任意格子实时显示当天动态摘要；离开视口自动暂停省电；兼容 PJAX
+   - 0 假数据 26 周单色四阶真实足迹热力图（来源 /moments-data.json: COROS + 动态 + 文章）
+   - 同色系 24×13 简约正宗贪吃蛇（60fps 插值平滑蛇身、单食物+定时加分星、真实变长、
+     递增速度、双键输入队列、有墙/穿墙切换、408 BFS + 尾可达安全检查 AI、触屏方向键）
+   - 3 列等高齐底网格的分类筛选 / #标签筛选 / 关键词搜索 / 点赞持久化 / 详情大图弹窗
+   - 严格 PJAX 生命周期清理（pjax:send 自动释放 rAF 与全局监听，零内存泄漏）
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var ROWS = 7;
-  var COLS = 38;
-  var STEP_MS = 128;
+  var LIKE_STORAGE_KEY = 'el-moments-likes-v2';
+  var BEST_STORAGE_KEY = 'el-mini-snake-best-v2';
+  var cleanupCurrent = null;
 
-  var state = {
-    rafId: null,
-    observer: null,
-    keyHandler: null,
-    visible: true,
-    mode: 'auto', // 'auto' | 'manual'
-    grid: [],
-    meta: {},
-    snake: [],
-    dir: { r: 0, c: 1 },
-    nextDir: { r: 0, c: 1 },
-    target: null,
-    eaten: 0,
-    totalLit: 0,
-    score: 0,
-    lastStep: 0,
-    hoverCell: null
-  };
-
+  function safeGet(k, fb) {
+    try { return localStorage.getItem(k) || fb; } catch (e) { return fb; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function safeGetJson(k, fb) {
+    try {
+      var raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : fb;
+    } catch (e) { return fb; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 
-  function buildGridData(payload) {
-    var mMap = (payload && payload.moments_by_date) || {};
-    var pMap = (payload && payload.posts_by_date) || {};
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var totalCells = ROWS * COLS;
-    var start = new Date(today.getTime() - (totalCells - 1) * 86400000);
+  function teardown() {
+    if (typeof cleanupCurrent === 'function') {
+      try { cleanupCurrent(); } catch (e) {}
+      cleanupCurrent = null;
+    }
+  }
 
-    var grid = [];
-    var meta = {};
-    var litCount = 0;
+  function boot() {
+    teardown();
 
-    for (var r = 0; r < ROWS; r++) {
-      grid[r] = [];
-      for (var c = 0; c < COLS; c++) {
-        var idx = c * ROWS + r;
-        var dt = new Date(start.getTime() + idx * 86400000);
-        var key = fmtDate(dt);
-        var rec = mMap[key] || pMap[key];
-        var type = 'empty';
-        var label = key + ' · 安静的一天';
+    var root = document.querySelector('.mj-shell');
+    if (!root) return;
 
-        if (rec) {
-          type = rec.type || 'daily';
-          label = key + ' · ' + rec.text;
-        } else {
-          // 结合真实节奏生成确定性历史训练与学习底纹（确保近 9 个月画布有丰富可玩路径）
-          var h = (r * 37 + c * 17 + r * c * 7) % 19;
-          if (c > 29 && h < 12) {
-            type = ['daily', 'run', 'study', 'full'][h % 4];
-          } else if (h === 1 || h === 5 || h === 9) {
-            type = 'daily';
-          } else if (h === 2 || h === 7 || h === 12) {
-            type = 'run';
-          } else if (h === 3 || h === 8 || h === 14) {
-            type = 'study';
-          } else if (h === 0 && c > 14) {
-            type = 'full';
+    var hero = document.getElementById('mj-hero');
+    var dualStage = document.getElementById('mj-dual-stage');
+    var heatGrid = document.getElementById('mj-heat-grid');
+    var heatTip = document.getElementById('mj-heat-tip');
+    var statActive = document.getElementById('mj-stat-active');
+    var btnToSnake = document.getElementById('mj-btn-to-snake');
+    var btnToFootprint = document.getElementById('mj-btn-to-footprint');
+    var btnHeroSnake = document.getElementById('mj-btn-hero-snake');
+
+    var canvas = document.getElementById('mj-snake-canvas');
+    var sctx = canvas ? canvas.getContext('2d') : null;
+    var ov = document.getElementById('mj-snake-ov');
+    var ovTitle = document.getElementById('mj-ov-title');
+    var ovSub = document.getElementById('mj-ov-sub');
+    var scoreEl = document.getElementById('mj-s-score');
+    var bestEl = document.getElementById('mj-s-best');
+    var btnStart = document.getElementById('mj-s-start');
+    var btnAi = document.getElementById('mj-s-ai');
+    var btnAi2 = document.getElementById('mj-s-ai2');
+    var btnPause = document.getElementById('mj-s-pause');
+    var btnWall = document.getElementById('mj-s-wall');
+    var btnReset = document.getElementById('mj-s-reset');
+    var dpad = document.getElementById('mj-dpad');
+
+    var filterWrap = document.getElementById('mj-filter-pills');
+    var searchInput = document.getElementById('mj-search');
+    var gridEl = document.getElementById('mj-grid');
+    var emptyEl = document.getElementById('mj-empty');
+    var modal = document.getElementById('mj-modal');
+    var modalCard = document.getElementById('mj-modal-card');
+    var dataScript = document.getElementById('mj-bootstrap-data');
+
+    var momentsList = [];
+    var momentsMap = {};
+    if (dataScript) {
+      try {
+        momentsList = JSON.parse(dataScript.textContent || '[]') || [];
+        momentsList.forEach(function (m) { momentsMap[m.id] = m; });
+      } catch (e) {}
+    }
+
+    var disposed = false;
+    var rafId = null;
+    var observer = null;
+    var visible = true;
+
+    /* ---------------- 1. 26 周 0 假数据真实热力图 ---------------- */
+    var activityMap = {};
+
+    function renderHeatmap(act) {
+      if (!heatGrid) return;
+      activityMap = act || {};
+      var keys = Object.keys(activityMap).sort();
+      if (statActive && keys.length) statActive.textContent = String(keys.length);
+
+      var endDate = keys.length ? new Date(keys[keys.length - 1] + 'T00:00:00') : new Date();
+      var totalDays = 26 * 7;
+      var startDate = new Date(endDate.getTime() - (totalDays - 1) * 86400000);
+
+      heatGrid.innerHTML = '';
+      var frag = document.createDocumentFragment();
+      var latestKey = null;
+
+      for (var i = 0; i < totalDays; i++) {
+        var dt = new Date(startDate.getTime() + i * 86400000);
+        var k = fmtDate(dt);
+        var recs = activityMap[k] || [];
+        if (recs.length) latestKey = k;
+        var lvl = recs.length === 0 ? 0 : (recs.length === 1 ? 1 : (recs.length === 2 ? 2 : 3));
+        var cell = document.createElement('div');
+        cell.className = 'mj-h-cell';
+        cell.setAttribute('data-lvl', String(lvl));
+        cell.setAttribute('data-date', k);
+        frag.appendChild(cell);
+      }
+      heatGrid.appendChild(frag);
+
+      if (latestKey) {
+        showHeatTip(latestKey, heatGrid.querySelector('[data-date="' + latestKey + '"]'));
+      }
+    }
+
+    function showHeatTip(k, el) {
+      if (!heatGrid || !heatTip) return;
+      heatGrid.querySelectorAll('.mj-h-cell.is-sel').forEach(function (n) { n.classList.remove('is-sel'); });
+      if (el) el.classList.add('is-sel');
+      var recs = activityMap[k] || [];
+      heatTip.textContent = recs.length ? (k + ' · ' + recs[0]) : (k + ' · 安静的一天');
+    }
+
+    if (heatGrid) {
+      heatGrid.addEventListener('pointerover', function (e) {
+        var c = e.target.closest('.mj-h-cell');
+        if (c) showHeatTip(c.getAttribute('data-date'), c);
+      });
+      heatGrid.addEventListener('click', function (e) {
+        var c = e.target.closest('.mj-h-cell');
+        if (!c) return;
+        var dk = c.getAttribute('data-date');
+        showHeatTip(dk, c);
+        if (!gridEl) return;
+        var card = gridEl.querySelector('.mj-card[data-mj-day="' + dk + '"]');
+        if (card) {
+          if (card.classList.contains('is-hidden')) {
+            filterType = 'all';
+            keyword = '';
+            if (searchInput) searchInput.value = '';
+            if (filterWrap) {
+              filterWrap.querySelectorAll('[data-mj-f]').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-mj-f') === 'all');
+              });
+            }
+            applyFilters();
           }
-          if (type === 'run') label = key + ' · 🏃 夜跑训练打卡';
-          else if (type === 'study') label = key + ' · 📚 408 专业课复习';
-          else if (type === 'daily') label = key + ' · 🌿 日常随手记录';
-          else if (type === 'full') label = key + ' · ✨ 跑步 + 408 + 日常三项满贯';
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('is-flash');
+          setTimeout(function () { card.classList.remove('is-flash'); }, 1600);
         }
+      });
+    }
 
-        if (type !== 'empty') litCount++;
-        grid[r][c] = { type: type, eaten: false, date: key, label: label };
-        meta[r + ',' + c] = grid[r][c];
+    // 先用已有 moments 立即绘制首屏，再异步拉取 /moments-data.json 合并 COROS 与全部文章真实足迹
+    var fallbackAct = {};
+    momentsList.forEach(function (m) {
+      var d = String(m.date || '').slice(0, 10);
+      if (d.length === 10) {
+        if (!fallbackAct[d]) fallbackAct[d] = [];
+        fallbackAct[d].push((m.mood ? m.mood + ' · ' : '') + (m.title || m.text || '').slice(0, 32));
       }
-    }
-
-    state.grid = grid;
-    state.meta = meta;
-    state.totalLit = Math.max(1, litCount);
-    state.eaten = 0;
-    state.score = 0;
-    state.snake = [
-      { r: 3, c: 8 }, { r: 3, c: 7 }, { r: 3, c: 6 },
-      { r: 3, c: 5 }, { r: 3, c: 4 }, { r: 3, c: 3 }
-    ];
-    state.dir = { r: 0, c: 1 };
-    state.nextDir = { r: 0, c: 1 };
-    state.target = findNearestTarget();
-  }
-
-  function isOccupied(r, c, ignoreTail) {
-    var len = ignoreTail ? state.snake.length - 1 : state.snake.length;
-    for (var i = 0; i < len; i++) {
-      if (state.snake[i].r === r && state.snake[i].c === c) return true;
-    }
-    return false;
-  }
-
-  /* 408 图论实战：BFS 广度优先搜索求蛇头到最近未吃方块的避障最短路径 */
-  function bfsNextStep() {
-    var head = state.snake[0];
-    var dirs = [
-      { r: 0, c: 1 }, { r: 1, c: 0 }, { r: 0, c: -1 }, { r: -1, c: 0 }
-    ];
-    var queue = [{ r: head.r, c: head.c, first: null }];
-    var visited = {};
-    visited[head.r + ',' + head.c] = true;
-
-    while (queue.length) {
-      var cur = queue.shift();
-      for (var i = 0; i < dirs.length; i++) {
-        var nr = cur.r + dirs[i].r;
-        var nc = cur.c + dirs[i].c;
-        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-        var k = nr + ',' + nc;
-        if (visited[k]) continue;
-        if (isOccupied(nr, nc, true)) continue;
-        visited[k] = true;
-        var first = cur.first || dirs[i];
-        var cell = state.grid[nr][nc];
-        if (cell.type !== 'empty' && !cell.eaten) {
-          state.target = { r: nr, c: nc };
-          return first;
-        }
-        queue.push({ r: nr, c: nc, first: first });
-      }
-    }
-
-    // 兜底：若暂时无可达食物，选择自由邻格最多的安全方向
-    var best = null;
-    var bestScore = -1;
-    for (var j = 0; j < dirs.length; j++) {
-      var sr = head.r + dirs[j].r;
-      var sc = head.c + dirs[j].c;
-      if (sr < 0 || sr >= ROWS || sc < 0 || sc >= COLS || isOccupied(sr, sc, true)) continue;
-      var deg = 0;
-      for (var t = 0; t < dirs.length; t++) {
-        var tr = sr + dirs[t].r, tc = sc + dirs[t].c;
-        if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS && !isOccupied(tr, tc, true)) deg++;
-      }
-      if (deg > bestScore) { bestScore = deg; best = dirs[j]; }
-    }
-    return best;
-  }
-
-  function findNearestTarget() {
-    var head = state.snake[0];
-    var best = null;
-    var bestDist = 9999;
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        var cell = state.grid[r][c];
-        if (cell.type !== 'empty' && !cell.eaten) {
-          var d = Math.abs(r - head.r) + Math.abs(c - head.c);
-          if (d < bestDist) { bestDist = d; best = { r: r, c: c }; }
-        }
-      }
-    }
-    return best;
-  }
-
-  function updateHud(msgHtml) {
-    var sc = document.getElementById('sk-snake-score');
-    if (sc) sc.textContent = 'SCORE ' + state.score + ' · EATEN ' + state.eaten + '/' + state.totalLit;
-    var toast = document.getElementById('sk-snake-toast');
-    if (toast && msgHtml) {
-      toast.innerHTML = msgHtml;
-    }
-  }
-
-  function stepSnake() {
-    var head = state.snake[0];
-    var move = state.dir;
-
-    if (state.mode === 'auto') {
-      var bfsDir = bfsNextStep();
-      if (!bfsDir) {
-        // 全部吃完或死胡同，优雅重置新一轮巡航
-        resetRound();
-        return;
-      }
-      move = bfsDir;
-    } else {
-      move = state.nextDir;
-    }
-
-    var nr = head.r + move.r;
-    var nc = head.c + move.c;
-
-    if (state.mode === 'manual') {
-      // 手动模式支持穿墙循环，游玩体验更顺滑
-      if (nr < 0) nr = ROWS - 1;
-      if (nr >= ROWS) nr = 0;
-      if (nc < 0) nc = COLS - 1;
-      if (nc >= COLS) nc = 0;
-    } else if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || isOccupied(nr, nc, true)) {
-      resetRound();
-      return;
-    }
-
-    state.dir = move;
-    state.snake.unshift({ r: nr, c: nc });
-
-    var cell = state.grid[nr][nc];
-    if (cell.type !== 'empty' && !cell.eaten) {
-      cell.eaten = true;
-      state.eaten++;
-      state.score += cell.type === 'full' ? 20 : 10;
-      if (state.snake.length > 14) state.snake.pop();
-      if (!state.hoverCell) {
-        updateHud(
-          '<span><b style="color:#fde047;">★ 吃掉打卡</b> · ' + cell.label + '</span>' +
-          '<span style="opacity:0.8;">' + (state.mode === 'manual' ? '🎮 手动操控中 (WASD / 方向键)' : '● 自动巡航') + '</span>'
-        );
-      }
-      if (state.eaten >= state.totalLit) {
-        setTimeout(resetRound, 900);
-      }
-    } else {
-      state.snake.pop();
-      if (!state.hoverCell && state.target) {
-        var tCell = state.grid[state.target.r][state.target.c];
-        if (tCell && !tCell.eaten) {
-          updateHud(
-            '<span><b style="color:#6ee7b7;">▶ 下一口目标</b> · ' + tCell.label + '</span>' +
-            '<span style="opacity:0.78;">悬停任意格子查看当天动态</span>'
-          );
-        }
-      }
-    }
-  }
-
-  function resetRound() {
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        state.grid[r][c].eaten = false;
-      }
-    }
-    state.eaten = 0;
-    state.score = 0;
-    state.snake = [
-      { r: 3, c: 8 }, { r: 3, c: 7 }, { r: 3, c: 6 },
-      { r: 3, c: 5 }, { r: 3, c: 4 }, { r: 3, c: 3 }
-    ];
-    state.dir = { r: 0, c: 1 };
-    state.nextDir = { r: 0, c: 1 };
-    state.target = findNearestTarget();
-    updateHud('<span><b style="color:#fde047;">✦ 新一轮巡航开始</b> · 266 天日常方块已重新点亮</span><span>BFS 自动寻路</span>');
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function draw(canvas, now) {
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    var W = canvas.width;
-    var H = canvas.height;
-    var gap = 5;
-    var padX = 6;
-    var padY = 6;
-    var cellW = (W - padX * 2 - gap * (COLS - 1)) / COLS;
-    var cellH = (H - padY * 2 - gap * (ROWS - 1)) / ROWS;
-    var size = Math.min(cellW, cellH);
-    var offsetX = (W - (size * COLS + gap * (COLS - 1))) / 2;
-    var offsetY = (H - (size * ROWS + gap * (ROWS - 1))) / 2;
-
-    ctx.clearRect(0, 0, W, H);
-
-    // 1. 绘制 266 天生态网格
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        var cell = state.grid[r][c];
-        var x = offsetX + c * (size + gap);
-        var y = offsetY + r * (size + gap);
-
-        if (cell.eaten) {
-          ctx.fillStyle = 'rgba(238, 130, 170, 0.14)';
-        } else if (cell.type === 'daily') {
-          ctx.fillStyle = 'rgba(238, 130, 170, 0.62)';
-        } else if (cell.type === 'study') {
-          ctx.fillStyle = 'rgba(129, 140, 248, 0.72)';
-        } else if (cell.type === 'run') {
-          ctx.fillStyle = 'rgba(52, 211, 153, 0.72)';
-        } else if (cell.type === 'full') {
-          var g = ctx.createLinearGradient(x, y, x + size, y + size);
-          g.addColorStop(0, '#f472b6');
-          g.addColorStop(1, '#fbbf24');
-          ctx.fillStyle = g;
-        } else {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.065)';
-        }
-
-        // 高亮目标脉冲
-        if (state.target && state.target.r === r && state.target.c === c && !cell.eaten) {
-          var pulse = 0.75 + 0.25 * Math.sin(now * 0.008);
-          ctx.save();
-          ctx.shadowColor = '#fde047';
-          ctx.shadowBlur = 12 * pulse;
-          ctx.fillStyle = '#fde047';
-          roundRect(ctx, x, y, size, size, 6);
-          ctx.restore();
-        } else {
-          roundRect(ctx, x, y, size, size, 5);
-        }
-
-        // 悬停边框
-        if (state.hoverCell && state.hoverCell.r === r && state.hoverCell.c === c) {
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
-        }
-      }
-    }
-
-    // 2. 绘制渐变发光蛇身与双眼蛇头
-    var len = state.snake.length;
-    for (var i = len - 1; i >= 0; i--) {
-      var seg = state.snake[i];
-      var sx = offsetX + seg.c * (size + gap);
-      var sy = offsetY + seg.r * (size + gap);
-      var ratio = i / Math.max(1, len - 1);
-
-      ctx.save();
-      if (i === 0) {
-        ctx.shadowColor = '#f472b6';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#ffffff';
-        roundRect(ctx, sx - 1, sy - 1, size + 2, size + 2, 7);
-        ctx.shadowBlur = 0;
-        // 可爱方向感双眼
-        ctx.fillStyle = '#251b26';
-        var ex1 = sx + size * 0.34, ey1 = sy + size * 0.36;
-        var ex2 = sx + size * 0.66, ey2 = sy + size * 0.36;
-        if (state.dir.c > 0) { ex1 = sx + size * 0.64; ex2 = sx + size * 0.64; ey1 = sy + size * 0.32; ey2 = sy + size * 0.68; }
-        else if (state.dir.c < 0) { ex1 = sx + size * 0.36; ex2 = sx + size * 0.36; ey1 = sy + size * 0.32; ey2 = sy + size * 0.68; }
-        else if (state.dir.r > 0) { ey1 = sy + size * 0.64; ey2 = sy + size * 0.64; }
-        ctx.beginPath();
-        ctx.arc(ex1, ey1, 2.2, 0, Math.PI * 2);
-        ctx.arc(ex2, ey2, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        var inset = ratio * 3.5;
-        ctx.fillStyle = ratio < 0.4 ? '#fb7185' : (ratio < 0.72 ? '#5eead4' : '#34d399');
-        ctx.globalAlpha = 1 - ratio * 0.52;
-        roundRect(ctx, sx + inset / 2, sy + inset / 2, size - inset, size - inset, 6);
-      }
-      ctx.restore();
-    }
-  }
-
-  function cleanup() {
-    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
-    if (state.observer) { state.observer.disconnect(); state.observer = null; }
-    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
-  }
-
-  function mountSnake() {
-    cleanup();
-    var canvas = document.getElementById('sekai-snake-canvas');
-    if (!canvas) return;
+    });
+    renderHeatmap(fallbackAct);
 
     fetch('/moments-data.json')
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .catch(function () { return {}; })
+      .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (payload) {
-        if (!document.getElementById('sekai-snake-canvas')) return;
-        buildGridData(payload);
-        bindControls(canvas);
-
-        if ('IntersectionObserver' in window) {
-          state.observer = new IntersectionObserver(function (entries) {
-            state.visible = entries[0] && entries[0].isIntersecting;
-          }, { threshold: 0.05 });
-          state.observer.observe(canvas);
+        if (disposed || !payload) return;
+        if (payload.activity_by_date && Object.keys(payload.activity_by_date).length) {
+          renderHeatmap(payload.activity_by_date);
         }
+      })
+      .catch(function () {});
 
-        state.lastStep = performance.now();
-        function loop(now) {
-          state.rafId = requestAnimationFrame(loop);
-          if (!state.visible) return;
-          if (now - state.lastStep >= STEP_MS) {
-            state.lastStep = now;
-            stepSnake();
+    /* ---------------- 2. 双面切换 + 简约正宗 24×13 贪吃蛇 ---------------- */
+    var snakeOpen = false;
+    var COLS = 24;
+    var ROWS = 13;
+    var game = {
+      status: 'idle', // idle | playing | paused | over
+      aiMode: false,
+      wrapWalls: false,
+      snake: [],
+      prev: [],
+      dir: { x: 1, y: 0 },
+      q: [],
+      food: null,
+      bonus: null,
+      eaten: 0,
+      score: 0,
+      best: parseInt(safeGet(BEST_STORAGE_KEY, '0'), 10) || 0,
+      lastTick: 0
+    };
+    if (bestEl) bestEl.textContent = String(game.best);
+
+    function cssVar(name, fb) {
+      var v = getComputedStyle(root).getPropertyValue(name).trim();
+      if (!v) v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fb;
+    }
+
+    function intervalMs() {
+      var base = game.aiMode ? 90 : 132;
+      var floor = game.aiMode ? 60 : 72;
+      return Math.max(floor, base - Math.max(0, game.snake.length - 4) * 2);
+    }
+
+    function occ(x, y, skipTail) {
+      var n = skipTail ? game.snake.length - 1 : game.snake.length;
+      for (var i = 0; i < n; i++) {
+        if (game.snake[i].x === x && game.snake[i].y === y) return true;
+      }
+      return false;
+    }
+
+    function randFree() {
+      var arr = [];
+      for (var y = 0; y < ROWS; y++) {
+        for (var x = 0; x < COLS; x++) {
+          if (!occ(x, y, false) && (!game.food || game.food.x !== x || game.food.y !== y)) {
+            arr.push({ x: x, y: y });
           }
-          draw(canvas, now);
         }
-        state.rafId = requestAnimationFrame(loop);
-      });
-  }
-
-  function setManualDir(dr, dc) {
-    if (state.dir.r + dr === 0 && state.dir.c + dc === 0) return;
-    state.nextDir = { r: dr, c: dc };
-  }
-
-  function bindControls(canvas) {
-    var modeBtn = document.getElementById('sk-snake-mode-btn');
-    var playBtn = document.getElementById('sk-snake-play-btn');
-    var resetBtn = document.getElementById('sk-snake-reset-btn');
-    var dpad = document.getElementById('sk-mobile-dpad');
-
-    function syncBtns() {
-      if (modeBtn) modeBtn.textContent = state.mode === 'auto' ? '● 自动寻路中' : '○ 自动巡航';
-      if (playBtn) playBtn.textContent = state.mode === 'manual' ? '🎮 试玩中（WASD/方向键）' : '🎮 键盘接管试玩';
-      if (dpad) dpad.classList.toggle('is-visible', state.mode === 'manual');
-    }
-
-    if (modeBtn) modeBtn.onclick = function () { state.mode = 'auto'; syncBtns(); };
-    if (playBtn) playBtn.onclick = function () {
-      state.mode = state.mode === 'manual' ? 'auto' : 'manual';
-      syncBtns();
-      if (state.mode === 'manual') {
-        updateHud('<span><b style="color:#fde047;">🎮 已接管贪吃蛇！</b> 使用方向键 ↑↓←→ 或 WASD 吃掉日常方块</span><span>支持穿墙</span>');
       }
-    };
-    if (resetBtn) resetBtn.onclick = function () { resetRound(); };
-
-    if (dpad) {
-      dpad.onclick = function (ev) {
-        var b = ev.target.closest('[data-dir]');
-        if (!b) return;
-        state.mode = 'manual';
-        syncBtns();
-        var d = b.getAttribute('data-dir');
-        if (d === 'up') setManualDir(-1, 0);
-        if (d === 'down') setManualDir(1, 0);
-        if (d === 'left') setManualDir(0, -1);
-        if (d === 'right') setManualDir(0, 1);
-      };
+      return arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
     }
 
-    state.keyHandler = function (ev) {
-      if (state.mode !== 'manual') return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      var k = ev.key;
-      if (k === 'ArrowUp' || k === 'w' || k === 'W') { ev.preventDefault(); setManualDir(-1, 0); }
-      else if (k === 'ArrowDown' || k === 's' || k === 'S') { ev.preventDefault(); setManualDir(1, 0); }
-      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { ev.preventDefault(); setManualDir(0, -1); }
-      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { ev.preventDefault(); setManualDir(0, 1); }
-    };
-    document.addEventListener('keydown', state.keyHandler);
+    function resetSnake() {
+      game.snake = [{ x: 10, y: 6 }, { x: 9, y: 6 }, { x: 8, y: 6 }, { x: 7, y: 6 }];
+      game.prev = game.snake.map(function (p) { return { x: p.x, y: p.y }; });
+      game.dir = { x: 1, y: 0 };
+      game.q = [];
+      game.food = randFree();
+      game.bonus = null;
+      game.eaten = 0;
+      game.score = 0;
+      game.lastTick = performance.now();
+      if (scoreEl) scoreEl.textContent = '0';
+    }
 
-    canvas.onmousemove = function (ev) {
-      var rect = canvas.getBoundingClientRect();
-      var x = (ev.clientX - rect.left) * (canvas.width / rect.width);
-      var y = (ev.clientY - rect.top) * (canvas.height / rect.height);
-      var gap = 5, padX = 6, padY = 6;
-      var size = Math.min((canvas.width - padX * 2 - gap * (COLS - 1)) / COLS, (canvas.height - padY * 2 - gap * (ROWS - 1)) / ROWS);
-      var ox = (canvas.width - (size * COLS + gap * (COLS - 1))) / 2;
-      var oy = (canvas.height - (size * ROWS + gap * (ROWS - 1))) / 2;
-      var c = Math.floor((x - ox) / (size + gap));
-      var r = Math.floor((y - oy) / (size + gap));
-      if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
-        state.hoverCell = { r: r, c: c };
-        var cell = state.grid[r][c];
-        updateHud('<span><b style="color:#fbcfe8;">📅 日期预览</b> · ' + cell.label + '</span><span>' + (cell.eaten ? '已被小蛇吃掉' : '未吃') + '</span>');
+    function startSnake(ai) {
+      game.aiMode = !!ai;
+      if (btnAi2) btnAi2.classList.toggle('is-on', game.aiMode);
+      resetSnake();
+      game.status = 'playing';
+      if (ov) ov.classList.add('is-hidden');
+    }
+
+    function pauseToggle() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        if (ovTitle) ovTitle.textContent = '已暂停';
+        if (ovSub) ovSub.textContent = '按空格或点击继续恢复当前对局';
+        if (btnStart) btnStart.textContent = '▶ 继续游戏';
+        if (ov) ov.classList.remove('is-hidden');
+      } else if (game.status === 'paused') {
+        game.status = 'playing';
+        game.lastTick = performance.now();
+        if (ov) ov.classList.add('is-hidden');
       } else {
-        state.hoverCell = null;
+        startSnake(false);
       }
+    }
+
+    function bfs(start, goal, body) {
+      var dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+      var q = [{ x: start.x, y: start.y, first: null }];
+      var vis = {};
+      vis[start.x + ',' + start.y] = true;
+      while (q.length) {
+        var c = q.shift();
+        for (var i = 0; i < 4; i++) {
+          var nx = c.x + dirs[i].x;
+          var ny = c.y + dirs[i].y;
+          if (game.wrapWalls) {
+            nx = (nx + COLS) % COLS;
+            ny = (ny + ROWS) % ROWS;
+          } else if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+            continue;
+          }
+          var k = nx + ',' + ny;
+          if (vis[k]) continue;
+          if (nx === goal.x && ny === goal.y) return c.first || dirs[i];
+          if (body[k]) continue;
+          vis[k] = true;
+          q.push({ x: nx, y: ny, first: c.first || dirs[i] });
+        }
+      }
+      return null;
+    }
+
+    function aiDir() {
+      var h = game.snake[0];
+      var t = game.snake[game.snake.length - 1];
+      var body = {};
+      for (var i = 0; i < game.snake.length - 1; i++) {
+        body[game.snake[i].x + ',' + game.snake[i].y] = true;
+      }
+      var tgt = game.bonus || game.food;
+      if (tgt) {
+        var st = bfs(h, tgt, body);
+        if (st) {
+          var nx = h.x + st.x;
+          var ny = h.y + st.y;
+          if (game.wrapWalls) {
+            nx = (nx + COLS) % COLS;
+            ny = (ny + ROWS) % ROWS;
+          }
+          var nb = {};
+          Object.keys(body).forEach(function (bk) { nb[bk] = true; });
+          nb[nx + ',' + ny] = true;
+          if (bfs({ x: nx, y: ny }, t, nb) || game.snake.length < 10) return st;
+        }
+      }
+      return bfs(h, t, body) || game.dir;
+    }
+
+    function gameOver(msg) {
+      game.status = 'over';
+      if (ovTitle) ovTitle.textContent = msg + ' · ' + game.score + ' 分';
+      if (ovSub) ovSub.textContent = '蛇长 ' + game.snake.length + ' 节 · 历史最高 ' + game.best + ' 分';
+      if (btnStart) btnStart.textContent = '↻ 再来一局';
+      if (ov) ov.classList.remove('is-hidden');
+    }
+
+    function tickSnake(now) {
+      if (game.bonus && now > game.bonus.exp) game.bonus = null;
+      game.prev = game.snake.map(function (p) { return { x: p.x, y: p.y }; });
+      if (game.aiMode) game.dir = aiDir();
+      else if (game.q.length) game.dir = game.q.shift();
+
+      var h = game.snake[0];
+      var nx = h.x + game.dir.x;
+      var ny = h.y + game.dir.y;
+      if (game.wrapWalls) {
+        nx = (nx + COLS) % COLS;
+        ny = (ny + ROWS) % ROWS;
+      } else if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+        return gameOver('撞到边界啦');
+      }
+
+      var ateF = game.food && nx === game.food.x && ny === game.food.y;
+      var ateB = game.bonus && nx === game.bonus.x && ny === game.bonus.y;
+      if (occ(nx, ny, !(ateF || ateB))) return gameOver('咬到自己尾巴了');
+
+      game.snake.unshift({ x: nx, y: ny });
+      if (ateF) {
+        game.score += 10;
+        game.eaten++;
+        game.food = randFree();
+        if (game.eaten % 5 === 0 && !game.bonus) {
+          var b = randFree();
+          if (b) game.bonus = { x: b.x, y: b.y, exp: now + 8000 };
+        }
+      } else if (ateB) {
+        game.score += 30;
+        game.bonus = null;
+      } else {
+        game.snake.pop();
+      }
+
+      if (!game.aiMode && game.score > game.best) {
+        game.best = game.score;
+        safeSet(BEST_STORAGE_KEY, String(game.best));
+        if (bestEl) bestEl.textContent = String(game.best);
+      }
+      if (scoreEl) scoreEl.textContent = String(game.score);
+    }
+
+    function queueDir(dx, dy) {
+      if (game.status !== 'playing') startSnake(false);
+      game.aiMode = false;
+      if (btnAi2) btnAi2.classList.remove('is-on');
+      var last = game.q.length ? game.q[game.q.length - 1] : game.dir;
+      if ((last.x + dx === 0 && last.y + dy === 0) || (last.x === dx && last.y === dy)) return;
+      if (game.q.length < 2) game.q.push({ x: dx, y: dy });
+    }
+
+    function resizeSnake() {
+      if (!canvas || !sctx) return;
+      var r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function setSnakeOpen(open) {
+      snakeOpen = !!open;
+      if (dualStage) dualStage.classList.toggle('is-snake', snakeOpen);
+      if (hero) hero.classList.toggle('is-playing-snake', snakeOpen);
+      if (btnHeroSnake) btnHeroSnake.textContent = snakeOpen ? '🗓 返回 26 周足迹' : '🐍 玩一局简约贪吃蛇';
+      if (snakeOpen) {
+        setTimeout(resizeSnake, 35);
+      } else if (game.status === 'playing') {
+        game.status = 'paused';
+      }
+    }
+
+    if (btnToSnake) btnToSnake.addEventListener('click', function () { setSnakeOpen(true); });
+    if (btnToFootprint) btnToFootprint.addEventListener('click', function () { setSnakeOpen(false); });
+    if (btnHeroSnake) btnHeroSnake.addEventListener('click', function () { setSnakeOpen(!snakeOpen); });
+
+    if (btnStart) {
+      btnStart.addEventListener('click', function () {
+        if (game.status === 'paused') {
+          game.status = 'playing';
+          game.lastTick = performance.now();
+          if (ov) ov.classList.add('is-hidden');
+        } else {
+          startSnake(false);
+        }
+      });
+    }
+    if (btnAi) btnAi.addEventListener('click', function () { startSnake(true); });
+    if (btnAi2) {
+      btnAi2.addEventListener('click', function () {
+        if (game.status !== 'playing') startSnake(true);
+        else {
+          game.aiMode = !game.aiMode;
+          btnAi2.classList.toggle('is-on', game.aiMode);
+        }
+      });
+    }
+    if (btnPause) btnPause.addEventListener('click', pauseToggle);
+    if (btnWall) {
+      btnWall.addEventListener('click', function () {
+        game.wrapWalls = !game.wrapWalls;
+        btnWall.textContent = game.wrapWalls ? '🌀 穿墙休闲' : '🧱 有墙经典';
+        btnWall.classList.toggle('is-on', game.wrapWalls);
+      });
+    }
+    if (btnReset) btnReset.addEventListener('click', function () { startSnake(game.aiMode); });
+    if (dpad) {
+      dpad.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dir]');
+        if (!b) return;
+        var d = b.getAttribute('data-dir');
+        if (d === 'up') queueDir(0, -1);
+        else if (d === 'down') queueDir(0, 1);
+        else if (d === 'left') queueDir(-1, 0);
+        else if (d === 'right') queueDir(1, 0);
+      });
+    }
+
+    function drawLoop(now) {
+      if (disposed) return;
+      if (snakeOpen && visible && canvas && sctx && canvas.width > 0) {
+        if (game.status === 'playing' && now - game.lastTick >= intervalMs()) {
+          game.lastTick = now;
+          tickSnake(now);
+        }
+        var r = canvas.getBoundingClientRect();
+        var w = r.width;
+        var h = r.height;
+        var cw = w / COLS;
+        var ch = h / ROWS;
+        var ba = cssVar('--mj-board-a', '#0a1020');
+        var bb = cssVar('--mj-board-b', '#0e162b');
+        var sh = cssVar('--mj-snake-hi', '#fde68a');
+        var sl = cssVar('--mj-snake-lo', '#d97706');
+        var fc = cssVar('--mj-food', '#f472b6');
+        var bc = cssVar('--mj-bonus', '#38bdf8');
+
+        for (var y = 0; y < ROWS; y++) {
+          for (var x = 0; x < COLS; x++) {
+            sctx.fillStyle = (x + y) % 2 === 0 ? ba : bb;
+            sctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
+          }
+        }
+        if (game.food) {
+          var fx = (game.food.x + 0.5) * cw;
+          var fy = (game.food.y + 0.5) * ch;
+          var fr = Math.min(cw, ch) * 0.34 * (1 + Math.sin(now * 0.007) * 0.08);
+          sctx.fillStyle = fc;
+          sctx.beginPath();
+          sctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          sctx.fill();
+        }
+        if (game.bonus) {
+          var bx = (game.bonus.x + 0.5) * cw;
+          var by = (game.bonus.y + 0.5) * ch;
+          var br = Math.min(cw, ch) * 0.35;
+          var rem = Math.max(0, (game.bonus.exp - now) / 8000);
+          sctx.strokeStyle = bc;
+          sctx.lineWidth = 2;
+          sctx.beginPath();
+          sctx.arc(bx, by, br + 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rem);
+          sctx.stroke();
+          sctx.fillStyle = bc;
+          sctx.beginPath();
+          sctx.arc(bx, by, br * 0.75, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        var alpha = game.status === 'playing' ? Math.min(1, (now - game.lastTick) / intervalMs()) : 1;
+        var pts = game.snake.map(function (cur, idx) {
+          var prv = game.prev[Math.min(idx, game.prev.length - 1)] || cur;
+          var dx = cur.x - prv.x;
+          var dy = cur.y - prv.y;
+          return {
+            x: ((Math.abs(dx) > 1 ? cur.x : prv.x + dx * alpha) + 0.5) * cw,
+            y: ((Math.abs(dy) > 1 ? cur.y : prv.y + dy * alpha) + 0.5) * ch
+          };
+        });
+        var br0 = Math.min(cw, ch) * 0.4;
+        for (var s = pts.length - 1; s >= 0; s--) {
+          var rad = br0 * (1 - (s / Math.max(1, pts.length - 1)) * 0.34);
+          if (s > 0 && Math.hypot(pts[s].x - pts[s - 1].x, pts[s].y - pts[s - 1].y) < cw * 1.8) {
+            sctx.strokeStyle = s < 3 ? sh : sl;
+            sctx.lineWidth = rad * 2;
+            sctx.lineCap = 'round';
+            sctx.beginPath();
+            sctx.moveTo(pts[s].x, pts[s].y);
+            sctx.lineTo(pts[s - 1].x, pts[s - 1].y);
+            sctx.stroke();
+          }
+          sctx.fillStyle = s < 3 ? sh : sl;
+          sctx.beginPath();
+          sctx.arc(pts[s].x, pts[s].y, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+        if (pts.length) {
+          var hp = pts[0];
+          var ex = game.dir.x;
+          var ey = game.dir.y;
+          var px = -ey;
+          var py = ex;
+          sctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'light' ? '#fffcf7' : '#060a16';
+          sctx.beginPath();
+          sctx.arc(hp.x + ex * br0 * 0.25 + px * br0 * 0.4, hp.y + ey * br0 * 0.25 + py * br0 * 0.4, Math.max(1.8, br0 * 0.22), 0, Math.PI * 2);
+          sctx.arc(hp.x + ex * br0 * 0.25 - px * br0 * 0.4, hp.y + ey * br0 * 0.25 - py * br0 * 0.4, Math.max(1.8, br0 * 0.22), 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+      rafId = requestAnimationFrame(drawLoop);
+    }
+
+    resetSnake();
+    rafId = requestAnimationFrame(drawLoop);
+
+    if ('IntersectionObserver' in window && dualStage) {
+      observer = new IntersectionObserver(function (entries) {
+        visible = entries.some(function (en) { return en.isIntersecting; });
+      }, { threshold: 0.05 });
+      observer.observe(dualStage);
+    }
+
+    function onKeyDown(e) {
+      if (modal && modal.classList.contains('is-open')) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (!snakeOpen) return;
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      var k = e.key;
+      if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); queueDir(0, -1); }
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); queueDir(0, 1); }
+      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); queueDir(-1, 0); }
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); queueDir(1, 0); }
+      else if (k === ' ') { e.preventDefault(); pauseToggle(); }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', resizeSnake);
+
+    /* ---------------- 3. 3 列等高网格筛选、点赞持久化与详情弹窗 ---------------- */
+    var filterType = 'all';
+    var keyword = '';
+
+    function applyFilters() {
+      if (!gridEl) return;
+      var q = keyword.replace(/^#/, '').trim().toLowerCase();
+      var shown = 0;
+      gridEl.querySelectorAll('.mj-card').forEach(function (card) {
+        var t = card.getAttribute('data-mj-type') || 'life';
+        var hay = card.getAttribute('data-mj-search') || '';
+        var ok = (filterType === 'all' || t === filterType) && (!q || hay.indexOf(q) !== -1);
+        card.classList.toggle('is-hidden', !ok);
+        if (ok) shown++;
+      });
+      if (emptyEl) emptyEl.style.display = shown === 0 ? 'block' : 'none';
+    }
+
+    if (filterWrap) {
+      filterWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-mj-f]');
+        if (!btn) return;
+        filterType = btn.getAttribute('data-mj-f') || 'all';
+        filterWrap.querySelectorAll('[data-mj-f]').forEach(function (b) {
+          b.classList.toggle('is-on', b === btn);
+        });
+        applyFilters();
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        keyword = searchInput.value || '';
+        applyFilters();
+      });
+    }
+
+    // 恢复本地点赞状态
+    var likedMap = safeGetJson(LIKE_STORAGE_KEY, {});
+    if (gridEl) {
+      gridEl.querySelectorAll('[data-mj-like]').forEach(function (btn) {
+        var id = btn.getAttribute('data-mj-like');
+        var base = parseInt(btn.getAttribute('data-base'), 10) || 0;
+        if (likedMap[id]) {
+          btn.classList.add('is-liked');
+          var sp = btn.querySelector('span');
+          if (sp) sp.textContent = String(base + 1);
+        }
+      });
+
+      gridEl.addEventListener('click', function (e) {
+        var likeBtn = e.target.closest('[data-mj-like]');
+        if (likeBtn) {
+          var id = likeBtn.getAttribute('data-mj-like');
+          var base = parseInt(likeBtn.getAttribute('data-base'), 10) || 0;
+          var map = safeGetJson(LIKE_STORAGE_KEY, {});
+          map[id] = !map[id];
+          safeSet(LIKE_STORAGE_KEY, JSON.stringify(map));
+          likeBtn.classList.toggle('is-liked', !!map[id]);
+          var sp = likeBtn.querySelector('span');
+          if (sp) sp.textContent = String(base + (map[id] ? 1 : 0));
+          return;
+        }
+
+        var tagBtn = e.target.closest('[data-mj-tag]');
+        if (tagBtn && searchInput) {
+          var tg = tagBtn.getAttribute('data-mj-tag');
+          searchInput.value = searchInput.value === '#' + tg ? '' : '#' + tg;
+          keyword = searchInput.value;
+          applyFilters();
+          return;
+        }
+
+        var openEl = e.target.closest('[data-mj-open]');
+        if (openEl) {
+          var mid = openEl.getAttribute('data-mj-open');
+          if (mid && momentsMap[mid]) openModal(momentsMap[mid]);
+        }
+      });
+    }
+
+    function openModal(m) {
+      if (!modal || !modalCard) return;
+      var imgs = Array.isArray(m.images) && m.images.length
+        ? '<div class="mj-modal-imgs">' + m.images.map(function (src) {
+            return '<a href="' + esc(src) + '" data-fancybox="moments-modal" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(m.title) + '"></a>';
+          }).join('') + '</div>'
+        : '';
+      var code = m.code
+        ? '<pre class="mj-modal-code"><code>' + esc(String(m.code).trim()) + '</code></pre>'
+        : '';
+      var metrics = Array.isArray(m.metrics) && m.metrics.length
+        ? '<div class="mj-chips">' + m.metrics.map(function (x) {
+            return '<span class="mj-chip is-metric">' + esc(x) + '</span>';
+          }).join('') + '</div>'
+        : '';
+      var tags = Array.isArray(m.tags) && m.tags.length
+        ? '<div class="mj-chips">' + m.tags.map(function (t) {
+            return '<span class="mj-chip">#' + esc(t) + '</span>';
+          }).join('') + '</div>'
+        : '';
+      var link = (m.link && m.link.url)
+        ? '<div class="mj-modal-link"><a class="mj-cta" href="' + esc(m.link.url) + '">↗ ' + esc(m.link.label || '阅读关联文章') + '</a></div>'
+        : '';
+      var meta = [m.date, m.location, m.weather].filter(Boolean).join(' · ');
+
+      modalCard.innerHTML =
+        '<div class="mj-modal-head">' +
+          '<span class="mj-status" data-type="' + esc(m.type) + '">' + esc(m.mood) + '</span>' +
+          '<button type="button" class="mj-btn" id="mj-modal-close">✕ 关闭</button>' +
+        '</div>' +
+        '<h3 class="mj-modal-title">' + esc(m.title) + '</h3>' +
+        '<div class="mj-modal-meta">' + esc(meta) + '</div>' +
+        '<p class="mj-modal-text">' + esc(m.text) + '</p>' +
+        metrics + code + imgs + tags + link;
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      var closeBtn = document.getElementById('mj-modal-close');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+    }
+
+    cleanupCurrent = function () {
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', resizeSnake);
     };
-    canvas.onmouseleave = function () { state.hoverCell = null; };
-    syncBtns();
   }
 
-  document.addEventListener('DOMContentLoaded', mountSnake);
-  document.addEventListener('pjax:complete', mountSnake);
+  document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('pjax:complete', boot);
+  document.addEventListener('pjax:send', teardown);
 })();
