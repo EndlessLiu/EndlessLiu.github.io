@@ -896,7 +896,12 @@ html[data-theme="light"] .gw-ambient-veil {
 }
 
 /* ---------- 5. /blog/ 策展双幕橱窗 Hero（无 404 大图压字） ---------- */
-#page-header {
+/* 与 sekai-2.css 中 #page-header.full_page / .post-bg / .not-home-page 保持同级选择器权重 (1,1,0)，
+   防止固定 height / max-height 锁死头图容器导致多行长标题溢出遮挡下方侧栏头像与正文顶部 */
+#page-header,
+#page-header.full_page,
+#page-header.post-bg,
+#page-header.not-home-page {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
