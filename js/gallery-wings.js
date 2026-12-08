@@ -15,6 +15,7 @@
   var WINGS = [
     {
       id: '01',
+      key: 'blog',
       name: '阅读展厅',
       en: 'ARTICLES · /blog/',
       cnSub: '博客文章 · /blog/',
@@ -27,6 +28,20 @@
     },
     {
       id: '02',
+      key: 'moments',
+      name: '跃动展厅',
+      en: 'MOMENTS · /moments/',
+      cnSub: '日常动态与贪吃蛇 · /moments/',
+      route: '/moments/',
+      img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/4.jpg',
+      climate: '晨曦流光星雾',
+      desc: '266 天日常轨迹生成的实时 BFS 贪吃蛇动态画布与速发墙。',
+      statKey: 'streak',
+      statFmt: function (s) { return '连续 ' + (s.streak || 14) + ' 天'; }
+    },
+    {
+      id: '03',
+      key: 'photos',
       name: '影像展厅',
       en: 'GALLERY · /photos/',
       cnSub: '摄影照片墙 · /photos/',
@@ -38,7 +53,8 @@
       statFmt: function (s) { return (s.photos || 264) + ' 张实拍'; }
     },
     {
-      id: '03',
+      id: '04',
+      key: 'running',
       name: '奔跑展厅',
       en: 'MARATHON · /running/',
       cnSub: '马拉松与跑量 · /running/',
@@ -50,7 +66,8 @@
       statFmt: function (s) { return 'PB ' + (s.fullPb || '3:05:49'); }
     },
     {
-      id: '04',
+      id: '05',
+      key: 'projects',
       name: '工坊展厅',
       en: 'PROJECTS · /projects/',
       cnSub: '开源项目集 · /projects/',
@@ -62,7 +79,8 @@
       statFmt: function (s) { return (s.projects || 6) + ' 个作品'; }
     },
     {
-      id: '05',
+      id: '06',
+      key: 'friends',
       name: '邻里展厅',
       en: 'FRIENDS · /friends/',
       cnSub: '友链与留言 · /friends/',
@@ -74,28 +92,17 @@
       statFmt: function (s) { return (s.friends || 6) + ' 位同行'; }
     },
     {
-      id: '06',
+      id: '07',
+      key: 'about',
       name: '雪落展厅',
       en: 'SNOWFALL · /about/',
       cnSub: '关于我与 408 · /about/',
       route: '/about/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/girl.webp',
       climate: '雪落山静微雪',
-      desc: '镇江 CS 本科生 · 雪落山静の普通人 · 408 进度与番剧书架。',
+      desc: '镇江 CS 本科生 · 雪落山静の普通人 · 408 进度与时光之约。',
       statKey: 'studyPct',
       statFmt: function (s) { return '408 · ' + (s.studyPct || 25) + '%'; }
-    },
-    {
-      id: '07',
-      name: '跃动展厅',
-      en: 'MOMENTS · /moments/',
-      cnSub: '日常动态与贪吃蛇 · /moments/',
-      route: '/moments/',
-      img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/4.jpg',
-      climate: '晨曦流光星雾',
-      desc: '266 天日常轨迹生成的实时 BFS 贪吃蛇动态画布与速发墙。',
-      statKey: 'streak',
-      statFmt: function (s) { return '连续 ' + (s.streak || 14) + ' 天'; }
     }
   ];
 
@@ -165,7 +172,14 @@
 
   var STORE_EXHIBIT = 'el-gw-exhibit-idx';
   var STORE_TOC = 'el-gw-toc-collapsed';
+  var STORE_COACH = 'el-gw-wing-coach-seen';
   var floorMapEl = null;
+  var coachEl = null;
+  var floorPinned = false;
+  var hoverOpenTimer = 0;
+  var hoverCloseTimer = 0;
+  var coachShowTimer = 0;
+  var coachHideTimer = 0;
   var exhibitIdx = 0;
 
   try {
@@ -173,15 +187,35 @@
     if (!isNaN(savedEx) && savedEx >= 0 && savedEx < BLOG_EXHIBITS.length) exhibitIdx = savedEx;
   } catch (e) {}
 
+  function findWingByKey(key) {
+    for (var i = 0; i < WINGS.length; i++) {
+      if (WINGS[i].key === key) return WINGS[i];
+    }
+    return WINGS[0];
+  }
+
+  function getWingIndex(wing) {
+    for (var i = 0; i < WINGS.length; i++) {
+      if (WINGS[i].key === wing.key) return i;
+    }
+    return 0;
+  }
+
   function detectWing() {
     var p = (window.location.pathname || '/').toLowerCase();
-    if (p.indexOf('/photos') === 0) return WINGS[1];
-    if (p.indexOf('/running') === 0 || p.indexOf('/life') === 0) return WINGS[2];
-    if (p.indexOf('/projects') === 0) return WINGS[3];
-    if (p.indexOf('/friends') === 0 || p.indexOf('/guestbook') === 0) return WINGS[4];
-    if (p.indexOf('/about') === 0) return WINGS[5];
-    if (p.indexOf('/moments') === 0) return WINGS[6];
-    return WINGS[0];
+    if (p.indexOf('/moments') === 0) return findWingByKey('moments');
+    if (p.indexOf('/photos') === 0) return findWingByKey('photos');
+    if (p.indexOf('/running') === 0 || p.indexOf('/life') === 0) return findWingByKey('running');
+    if (p.indexOf('/projects') === 0) return findWingByKey('projects');
+    if (p.indexOf('/friends') === 0 || p.indexOf('/guestbook') === 0) return findWingByKey('friends');
+    if (p.indexOf('/about') === 0) return findWingByKey('about');
+    return findWingByKey('blog');
+  }
+
+  function canHoverDesktop() {
+    return window.innerWidth > 960 &&
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   }
 
   function escHtml(str) {
@@ -211,10 +245,18 @@
       floorMapEl.setAttribute('role', 'dialog');
       floorMapEl.setAttribute('aria-label', '深夜次元画廊七大展厅导览');
       document.body.appendChild(floorMapEl);
+      floorMapEl.addEventListener('mouseenter', function () {
+        if (!canHoverDesktop()) return;
+        window.clearTimeout(hoverCloseTimer);
+      });
+      floorMapEl.addEventListener('mouseleave', function () {
+        if (!canHoverDesktop() || floorPinned) return;
+        scheduleHoverClose();
+      });
     }
 
     var itemsHtml = WINGS.map(function (w) {
-      var on = w.id === activeWing.id;
+      var on = w.key === activeWing.key;
       return (
         '<a class="gw-floor-item' + (on ? ' is-active' : '') + '" href="' + w.route + '">' +
           '<img class="gw-floor-thumb" src="' + w.img + '" alt="' + w.name + '" loading="lazy">' +
@@ -230,7 +272,7 @@
     floorMapEl.innerHTML =
       '<div class="gw-floor-head">' +
         '<strong>✦ 深夜次元画廊 · 七厅导览</strong>' +
-        '<span>PJAX 不断音</span>' +
+        '<span>悬停即出 · PJAX 不断音</span>' +
       '</div>' +
       '<div class="gw-floor-list">' + itemsHtml + '</div>' +
       '<div class="gw-floor-foot">' +
@@ -239,11 +281,78 @@
       '</div>';
   }
 
-  function setFloorOpen(open) {
+  function setFloorOpen(open, pinned) {
     if (!floorMapEl) return;
-    floorMapEl.classList.toggle('is-open', open);
+    window.clearTimeout(hoverOpenTimer);
+    window.clearTimeout(hoverCloseTimer);
+    floorMapEl.classList.toggle('is-open', !!open);
+    floorPinned = !!open && !!pinned;
+    if (open) dismissCoach(true);
     var btn = document.getElementById('gw-wing-btn');
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function scheduleHoverOpen() {
+    window.clearTimeout(hoverCloseTimer);
+    window.clearTimeout(hoverOpenTimer);
+    hoverOpenTimer = window.setTimeout(function () {
+      if (floorMapEl && !floorMapEl.classList.contains('is-open')) {
+        setFloorOpen(true, false);
+      }
+    }, 180);
+  }
+
+  function scheduleHoverClose() {
+    window.clearTimeout(hoverOpenTimer);
+    window.clearTimeout(hoverCloseTimer);
+    hoverCloseTimer = window.setTimeout(function () {
+      if (!floorPinned) setFloorOpen(false, false);
+    }, 240);
+  }
+
+  function dismissCoach(persist) {
+    window.clearTimeout(coachShowTimer);
+    window.clearTimeout(coachHideTimer);
+    if (coachEl) coachEl.classList.remove('is-show');
+    if (persist) {
+      try { localStorage.setItem(STORE_COACH, '1'); } catch (e) {}
+    }
+  }
+
+  function maybeShowFirstVisitCoach() {
+    if (window.innerWidth <= 960) return;
+    var seen = false;
+    try { seen = localStorage.getItem(STORE_COACH) === '1'; } catch (e) {}
+    if (seen) return;
+
+    window.clearTimeout(coachShowTimer);
+    coachShowTimer = window.setTimeout(function () {
+      var btn = document.getElementById('gw-wing-btn');
+      if (!btn || (floorMapEl && floorMapEl.classList.contains('is-open'))) return;
+
+      if (!coachEl) {
+        coachEl = document.createElement('div');
+        coachEl.id = 'gw-coach-bubble';
+        coachEl.className = 'gw-coach-bubble';
+        coachEl.setAttribute('role', 'status');
+        coachEl.innerHTML =
+          '<span class="gw-coach-bubble__arrow" aria-hidden="true"></span>' +
+          '<span class="gw-coach-bubble__star" aria-hidden="true">✦</span>' +
+          '<span>共 7 座展厅，点此或用 <b>‹ ›</b> 切换漫游</span>' +
+          '<button type="button" class="gw-coach-bubble__close" id="gw-coach-close" aria-label="关闭提示">×</button>';
+        document.body.appendChild(coachEl);
+      }
+
+      var rect = btn.getBoundingClientRect();
+      coachEl.style.left = Math.max(12, Math.round(rect.left)) + 'px';
+      coachEl.style.top = Math.round(rect.bottom + 10) + 'px';
+      coachEl.classList.add('is-show');
+
+      window.clearTimeout(coachHideTimer);
+      coachHideTimer = window.setTimeout(function () {
+        dismissCoach(true);
+      }, 6800);
+    }, 1100);
   }
 
   function syncThemeLabel() {
@@ -263,7 +372,7 @@
     var nav = document.getElementById('nav');
     if (!nav) return;
 
-    // 1) 左胶囊注入展厅楼层导览按钮
+    // 1) 左胶囊注入展厅楼层导览按钮（推荐组合：02/07 分母 + 悬停展开 + 右侧 ‹ › 逐间步进器）
     var blogInfo = document.getElementById('blog-info');
     if (blogInfo) {
       var wingBtn = document.getElementById('gw-wing-btn');
@@ -274,9 +383,18 @@
         wingBtn.className = 'gw-wing-btn';
         wingBtn.setAttribute('aria-expanded', 'false');
         wingBtn.setAttribute('aria-controls', 'gw-floor-map');
-        wingBtn.title = '点击展开七大展厅楼层导览';
+        wingBtn.title = '悬停或点击切换全部 7 座展厅';
+        wingBtn.addEventListener('mouseenter', function () {
+          if (!canHoverDesktop()) return;
+          scheduleHoverOpen();
+        });
+        wingBtn.addEventListener('mouseleave', function () {
+          if (!canHoverDesktop() || floorPinned) return;
+          scheduleHoverClose();
+        });
         blogInfo.appendChild(wingBtn);
       }
+      var totalStr = String(WINGS.length).padStart(2, '0');
       wingBtn.innerHTML =
         '<svg class="gw-wing-btn__grid" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
           '<rect x="1.5" y="1.5" width="5" height="5" rx="1.2"></rect>' +
@@ -284,8 +402,26 @@
           '<rect x="1.5" y="9.5" width="5" height="5" rx="1.2"></rect>' +
           '<rect x="9.5" y="9.5" width="5" height="5" rx="1.2"></rect>' +
         '</svg>' +
-        '<span>' + activeWing.id + ' · ' + activeWing.name + '</span>' +
-        '<span class="gw-wing-btn__chev" aria-hidden="true">▾</span>';
+        '<span class="gw-wing-num">' + activeWing.id + '<em class="gw-wing-denom">/' + totalStr + '</em></span>' +
+        '<span class="gw-wing-sep" aria-hidden="true">·</span>' +
+        '<span>' + activeWing.name + '</span>' +
+        '<svg class="gw-wing-btn__swap" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M5 6l3-3 3 3"></path>' +
+          '<path d="M5 10l3 3 3-3"></path>' +
+        '</svg>';
+
+      var curIdx = getWingIndex(activeWing);
+      var prevWing = WINGS[(curIdx - 1 + WINGS.length) % WINGS.length];
+      var nextWing = WINGS[(curIdx + 1) % WINGS.length];
+      var stepper = blogInfo.querySelector('.gw-wing-stepper');
+      if (!stepper) {
+        stepper = document.createElement('span');
+        stepper.className = 'gw-wing-stepper';
+        blogInfo.appendChild(stepper);
+      }
+      stepper.innerHTML =
+        '<a class="gw-step-btn" href="' + prevWing.route + '" title="上一展厅：' + prevWing.id + ' · ' + prevWing.name + '" aria-label="上一展厅：' + prevWing.name + '">‹</a>' +
+        '<a class="gw-step-btn" href="' + nextWing.route + '" title="下一展厅：' + nextWing.id + ' · ' + nextWing.name + '" aria-label="下一展厅：' + nextWing.name + '">›</a>';
     }
 
     // 1.5) 中胶囊注入当前展厅 L2 语境子栏（方案一：左切展厅 × 中切当前展厅子视图）
@@ -343,7 +479,7 @@
     }
 
     // 01 阅读展厅：精选流 / 归档 / 分类 / 标签
-    if (activeWing.id === '01') {
+    if (activeWing.key === 'blog') {
       var onArchives = p.indexOf('/archives') === 0;
       var onCategories = p.indexOf('/categories') === 0;
       var onTags = p.indexOf('/tags') === 0;
@@ -359,8 +495,36 @@
       };
     }
 
-    // 02 影像展厅：直接镜像页面真实照片墙分类筛选按钮 [data-pw-cat]
-    if (activeWing.id === '02') {
+    // 02 跃动展厅：直接镜像真实动态筛选 #mj-filter-pills [data-mj-f]
+    if (activeWing.key === 'moments') {
+      var mjDefs = [
+        { key: 'all', label: '全部动态' },
+        { key: 'run', label: '夜跑' },
+        { key: 'study', label: '408 学习' },
+        { key: 'code', label: '折腾灵感' },
+        { key: 'anime', label: '二次元' }
+      ];
+      var mjItems = [];
+      mjDefs.forEach(function (d) {
+        var realBtn = document.querySelector('#mj-filter-pills [data-mj-f="' + d.key + '"]');
+        if (realBtn) {
+          mjItems.push({
+            type: 'trigger',
+            label: d.label,
+            selector: '#mj-filter-pills [data-mj-f="' + d.key + '"]',
+            scrollTo: '#mj-filter-pills',
+            active: realBtn.classList.contains('is-on')
+          });
+        }
+      });
+      if (mjItems.length === 0) {
+        mjItems.push({ type: 'link', label: '全部动态', href: '/moments/', active: true });
+      }
+      return { mode: 'links', items: mjItems };
+    }
+
+    // 03 影像展厅：直接镜像页面真实照片墙分类筛选按钮 [data-pw-cat]
+    if (activeWing.key === 'photos') {
       var pwTabs = Array.prototype.slice.call(document.querySelectorAll('.pw-tab[data-pw-cat]'));
       if (pwTabs.length > 0) {
         var picked = pwTabs.slice(0, 6).map(function (btn) {
@@ -385,8 +549,8 @@
       };
     }
 
-    // 03 奔跑展厅：跑力数据 / 生活奔跑
-    if (activeWing.id === '03') {
+    // 04 奔跑展厅：跑力数据 / 生活奔跑
+    if (activeWing.key === 'running') {
       var onLife = p.indexOf('/life') === 0;
       return {
         mode: 'links',
@@ -397,8 +561,8 @@
       };
     }
 
-    // 04 工坊展厅：直接镜像页面真实项目筛选按钮 #sk-proj-filters [data-pcat]
-    if (activeWing.id === '04') {
+    // 05 工坊展厅：直接镜像页面真实项目筛选按钮 #sk-proj-filters [data-pcat]
+    if (activeWing.key === 'projects') {
       var projDefs = [
         { key: 'all', label: '全部作品' },
         { key: 'system', label: '课程与系统' },
@@ -427,8 +591,8 @@
       };
     }
 
-    // 05 邻里展厅：友链大厅 / 来客留言簿
-    if (activeWing.id === '05') {
+    // 06 邻里展厅：友链大厅 / 来客留言簿
+    if (activeWing.key === 'friends') {
       var onGuestbook = p.indexOf('/guestbook') === 0;
       return {
         mode: 'links',
@@ -439,8 +603,8 @@
       };
     }
 
-    // 06 雪落展厅：关于页真实章节锚点
-    if (activeWing.id === '06') {
+    // 07 雪落展厅：关于页真实章节锚点
+    if (activeWing.key === 'about') {
       var aboutItems = [
         { type: 'anchor', label: '个人档案', selector: '.el-about-profile, #page-header', active: true }
       ];
@@ -457,34 +621,6 @@
         aboutItems.push({ type: 'anchor', label: '关于本站', selector: '#el-site', active: false });
       }
       return { mode: 'links', items: aboutItems };
-    }
-
-    // 07 跃动展厅：直接镜像真实动态筛选 #mj-filter-pills [data-mj-f]
-    if (activeWing.id === '07') {
-      var mjDefs = [
-        { key: 'all', label: '全部动态' },
-        { key: 'run', label: '夜跑' },
-        { key: 'study', label: '408 学习' },
-        { key: 'code', label: '折腾灵感' },
-        { key: 'anime', label: '二次元' }
-      ];
-      var mjItems = [];
-      mjDefs.forEach(function (d) {
-        var realBtn = document.querySelector('#mj-filter-pills [data-mj-f="' + d.key + '"]');
-        if (realBtn) {
-          mjItems.push({
-            type: 'trigger',
-            label: d.label,
-            selector: '#mj-filter-pills [data-mj-f="' + d.key + '"]',
-            scrollTo: '#mj-filter-pills',
-            active: realBtn.classList.contains('is-on')
-          });
-        }
-      });
-      if (mjItems.length === 0) {
-        mjItems.push({ type: 'link', label: '全部动态', href: '/moments/', active: true });
-      }
-      return { mode: 'links', items: mjItems };
     }
 
     return {
@@ -759,10 +895,20 @@
       var t = e.target;
       if (!t || !t.closest) return;
 
+      if (t.closest('#gw-coach-close')) {
+        e.stopPropagation();
+        dismissCoach(true);
+        return;
+      }
+
       if (t.closest('#gw-wing-btn') || t.closest('#gw-hero-floor-cta')) {
         e.stopPropagation();
         var isOpen = floorMapEl && floorMapEl.classList.contains('is-open');
-        setFloorOpen(!isOpen);
+        if (isOpen && floorPinned) {
+          setFloorOpen(false, false);
+        } else {
+          setFloorOpen(true, true);
+        }
         return;
       }
 
@@ -833,10 +979,11 @@
         return;
       }
 
-      // L1 七厅导览 & L2 子栏链接：内部 Butterfly 页走 PJAX 不断音，独立全屏页走整页跳转
-      var navLink = t.closest('#gw-floor-map a, .gw-subnav a');
+      // L1 七厅导览、步进器 ‹ › & L2 子栏链接：内部 Butterfly 页走 PJAX 不断音，独立全屏页走整页跳转
+      var navLink = t.closest('#gw-floor-map a, .gw-subnav a, .gw-wing-stepper a');
       if (navLink && navLink.href) {
-        setFloorOpen(false);
+        setFloorOpen(false, false);
+        dismissCoach(true);
         if (navLink.getAttribute('data-gw-full') === '1') {
           e.preventDefault();
           e.stopPropagation();
@@ -853,7 +1000,7 @@
       }
 
       if (floorMapEl && floorMapEl.classList.contains('is-open') && !t.closest('#gw-floor-map')) {
-        setFloorOpen(false);
+        setFloorOpen(false, false);
       }
     });
 
@@ -867,7 +1014,10 @@
     }, { passive: true });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') setFloorOpen(false);
+      if (e.key === 'Escape') {
+        setFloorOpen(false, false);
+        dismissCoach(true);
+      }
     });
 
     // 监听 data-theme 变化，实时刷新右胶囊「点亮晨光 / 切回深夜」文字
@@ -887,6 +1037,7 @@
     enhanceBlogHero();
     enhancePostHeader();
     enhanceSubpagePlaque(activeWing);
+    maybeShowFirstVisitCoach();
     // appearance.js 可能在后一拍注入 #el-nav-theme / #el-palette，做一次轻延迟兜底收编
     window.setTimeout(function () {
       enhanceNavbar(detectWing());
@@ -899,7 +1050,8 @@
     boot();
   }
   document.addEventListener('pjax:complete', function () {
-    setFloorOpen(false);
+    setFloorOpen(false, false);
+    dismissCoach(false);
     boot();
   });
 })();
