@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    1. 生成 /moments-data.json（供实时 BFS 贪吃蛇画布读取真实动态与文章日期）
    2. 生成 /portal/index.html（00 入口门户页，对标 www.nekro.top）
-   3. 生成 /status/index.html（08 实时状态看板，对标 nozoki.nekro.top）
+   3. 保留 status.yml 数据源供全站仪表盘复用（独立 /status/ 页面已下线）
    4. 注册标签：{% sekai_moments %} / {% sekai_projects %} / {% sekai_life %}
    5. after_render:html 统一注入：
       - 3 层 SVG 头图水波纹
@@ -57,12 +57,13 @@ var REACT_EMOJI = {
 };
 
 /* ==========================================================================
-   1. 生成 /moments-data.json + /portal/index.html + /status/index.html
+   1. 生成 /moments-data.json + /music-data.json（原 /portal/ 与 /status/ 已下线）
    ========================================================================== */
 hexo.extend.generator.register('sekai_standalone_and_data', function (locals) {
   var mData = loadYaml('moments.yml');
   var sData = loadYaml('status.yml');
   var pData = loadYaml('photos.yml');
+  var musicData = loadYaml('music.yml');
   var moments = Array.isArray(mData.moments) ? mData.moments : [];
   var postDates = {};
 
@@ -93,17 +94,61 @@ hexo.extend.generator.register('sekai_standalone_and_data', function (locals) {
   });
 
   var energy = sData.energy || {};
-  var runCur = (energy.running && energy.running.current) || 620;
-  var runTar = (energy.running && energy.running.target) || 1000;
-  var studyCur = (energy.study && energy.study.current) || 42;
+  var rData = loadYaml('running.yml');
+  var runCur = (energy.running && energy.running.current) || 2269;
+  var runTar = (energy.running && energy.running.target) || 2500;
+  var runCum = (energy.running && energy.running.cumulative) || (rData.summary && rData.summary.cumulative_distance_km) || 2708;
+  var pbs = Array.isArray(rData.pbs) ? rData.pbs : [];
+  var halfPbObj = pbs.find(function (p) { return String(p.label || '').indexOf('半') !== -1; });
+  var fullPbObj = pbs.find(function (p) { return String(p.label || '').indexOf('全') !== -1; });
+  var halfPb = (halfPbObj && halfPbObj.time) || '1:26:57';
+  var fullPb = (fullPbObj && fullPbObj.time) || '3:05:49';
+  var studyCur = (energy.study && energy.study.current) || 25;
+  var studySubjects = (energy.study && Array.isArray(energy.study.subjects)) ? energy.study.subjects : [
+    { name: '数据结构', pct: 42, color: '#6366f1' },
+    { name: '操作系统', pct: 28, color: '#e06b96' },
+    { name: '计算机组成原理', pct: 18, color: '#f59e0b' },
+    { name: '计算机网络', pct: 12, color: '#10b981' }
+  ];
   var photoCount = Array.isArray(pData.photos) ? pData.photos.length : 264;
   var postCount = locals.posts.length || 11;
 
+  // 合并 100% 真实生活足迹（COROS 跑步 + 每日动态 + 博客文章，0 假数据）
+  var activityByDate = {};
+  function pushAct(d, label) {
+    if (!d || d.length < 10) return;
+    var key = d.slice(0, 10);
+    if (!activityByDate[key]) activityByDate[key] = [];
+    var txt = String(label || '').trim().slice(0, 46);
+    if (txt && activityByDate[key].indexOf(txt) === -1) {
+      activityByDate[key].push(txt);
+    }
+  }
+  Object.keys(momentDays).forEach(function (d) {
+    pushAct(d, momentDays[d].text);
+  });
+  Object.keys(postDates).forEach(function (d) {
+    pushAct(d, postDates[d].text);
+  });
+  var runActs = Array.isArray(rData.activities) ? rData.activities : [];
+  runActs.forEach(function (a) {
+    if (!a || !a.date) return;
+    var dist = a.distance_km ? ' · ' + a.distance_km + ' km' : '';
+    pushAct(String(a.date), '🏃 ' + (a.name || '跑步训练') + dist);
+  });
+
   var jsonPayload = {
     streak_days: (mData.stats && mData.stats.streak_days) || 14,
-    total_count: (mData.stats && mData.stats.total_count) || moments.length,
+    total_count: moments.length,
+    active_days: Object.keys(activityByDate).length,
     moments_by_date: momentDays,
-    posts_by_date: postDates
+    posts_by_date: postDates,
+    activity_by_date: activityByDate
+  };
+
+  var musicPayload = {
+    playlist_name: musicData.playlist_name || '深夜抖音热歌 · 黑胶电台',
+    tracks: Array.isArray(musicData.tracks) ? musicData.tracks : []
   };
 
   return [
@@ -112,199 +157,281 @@ hexo.extend.generator.register('sekai_standalone_and_data', function (locals) {
       data: JSON.stringify(jsonPayload)
     },
     {
-      path: 'portal/index.html',
-      data: buildPortalHtml(runCur, runTar, studyCur, postCount, photoCount)
-    },
-    {
-      path: 'status/index.html',
-      data: buildStatusHtml(runCur, runTar, studyCur, postCount, photoCount)
+      path: 'music-data.json',
+      data: JSON.stringify(musicPayload)
     }
   ];
 });
 
 /* ==========================================================================
-   2. {% sekai_moments %} 标签插件：贪吃蛇动态画布 + 2 栏零空白动态流
+   2. {% sekai_moments %} 标签插件：07 · 跃动展厅（对标 /projects/ 3 列等高齐底网格 + 双面真实足迹/简约贪吃蛇）
    ========================================================================== */
+function deriveMomentTitle(m) {
+  if (m && m.title) return String(m.title);
+  var presets = {
+    'm-20261203': '操场夜跑 10 公里 · 散掉晚自习疲惫',
+    'm-20261202': '9.70 元大学食堂 · 考研人补给站',
+    'm-20260615': 'OS 读者-写者公平锁 PV 原语手推',
+    'm-20261129': '睡前紫罗兰与星空海 · 情绪充电器',
+    'm-20261128': '个人博客视觉体系与图论实践手记',
+    'm-20261114': '姑苏阴天漫游 · 撞进「旧城以西」',
+    'm-20261108': '2026 宛山湖全马 · 人生首马完赛',
+    'm-20261025': '2026 泰州半马 · 96% 湿度与凤冠奖牌',
+    'm-20261003': '21 岁生日 · 四寸蓝莓小蛋糕',
+    'm-20261002': '阴雨扬州 · 大运河馆灯火与两碗面',
+    'm-20260925': '中秋夜风 · 图书馆到操场的十公里',
+    'm-20260315': '2026 南京半马 PB · 01:27:34'
+  };
+  if (m && m.id && presets[m.id]) return presets[m.id];
+  var loc = String((m && m.location) || '').trim();
+  var moodClean = String((m && m.mood) || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim();
+  if (moodClean && loc) return moodClean + ' · ' + loc;
+  return moodClean || '日常切片';
+}
+
 hexo.extend.tag.register('sekai_moments', function () {
   var mData = loadYaml('moments.yml');
   var sData = loadYaml('status.yml');
-  var moments = Array.isArray(mData.moments) ? mData.moments : [];
-  var streak = (mData.stats && mData.stats.streak_days) || 14;
-  var total = (mData.stats && mData.stats.total_count) || moments.length;
-  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 620;
-  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 1000;
-  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 42;
+  var rData = loadYaml('running.yml');
+  var rawMoments = Array.isArray(mData.moments) ? mData.moments : [];
+  var pinned = rawMoments.filter(function (x) { return !!x.pinned; });
+  var others = rawMoments.filter(function (x) { return !x.pinned; }).sort(function (a, b) {
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+  var moments = pinned.concat(others);
+
+  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 2269;
+  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 2500;
+  var runPct = Math.min(100, Math.round((runCur / runTar) * 100));
+  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 25;
+  var snakeRec = (mData.stats && mData.stats.snake_record) || {};
+  var siteBestScore = Number(snakeRec.score) || 0;
+  var siteBestHolder = String(snakeRec.holder || '').trim();
+
+  // 计算真实足迹天数（COROS + 动态 + 博客文章）
+  var activeSet = {};
+  moments.forEach(function (m) {
+    var d = String(m.date || '').slice(0, 10);
+    if (d.length === 10) activeSet[d] = true;
+  });
+  (Array.isArray(rData.activities) ? rData.activities : []).forEach(function (a) {
+    var d = String((a && a.date) || '').slice(0, 10);
+    if (d.length === 10) activeSet[d] = true;
+  });
+  try {
+    hexo.locals.get('posts').forEach(function (p) {
+      var d = p.date && p.date.format ? p.date.format('YYYY-MM-DD') : '';
+      if (d.length === 10) activeSet[d] = true;
+    });
+  } catch (e) {}
+  var activeDaysCount = Object.keys(activeSet).length;
 
   var cardsHtml = moments.map(function (m) {
-    var moodCls = m.type === 'run' ? 'mood-run'
-      : (m.type === 'study' || m.type === 'code' ? 'mood-study'
-      : (m.type === 'food' ? 'mood-food' : 'mood-anime'));
+    var day = String(m.date || '').slice(0, 10);
+    var title = deriveMomentTitle(m);
+    var pinPrefix = m.pinned ? '置顶 · ' : '';
 
-    var metricsHtml = '';
-    if (Array.isArray(m.metrics) && m.metrics.length) {
-      var isStudy = m.type === 'study' || m.type === 'code';
-      metricsHtml = '<div class="sk-chip-row">' + m.metrics.map(function (mt) {
-        return '<span class="sk-metric-chip' + (isStudy ? ' is-study' : '') + '">' + esc(mt) + '</span>';
-      }).join('') + '</div>';
-    }
-
-    var codeHtml = '';
-    if (m.code) {
-      codeHtml = '<pre style="margin:0 0 11px;padding:11px 13px;border-radius:10px;background:var(--sk-card-sub);border:1px solid var(--sk-card-border);font-size:12px;overflow-x:auto;line-height:1.6;"><code>' + esc(m.code.trim()) + '</code></pre>';
-    }
-
-    var imgsHtml = '';
+    // 统一 158px 顶部视觉视窗（图片 / 代码终端 / 手账引语展签）
+    var winHtml = '';
     if (Array.isArray(m.images) && m.images.length) {
       var n = Math.min(3, m.images.length);
-      imgsHtml = '<div class="sk-moment-imgs n-' + n + '">' + m.images.map(function (src) {
-        return '<a href="' + esc(src) + '" data-fancybox="moments"><img src="' + esc(src) + '" alt="动态配图" loading="lazy"></a>';
-      }).join('') + '</div>';
+      winHtml =
+        '<div class="mj-win">' +
+          '<div class="mj-win-imgs n-' + n + '">' +
+            m.images.slice(0, 3).map(function (src) {
+              return '<img src="' + esc(src) + '" alt="' + esc(title) + '" loading="lazy" data-mj-open="' + esc(m.id) + '">';
+            }).join('') +
+          '</div>' +
+          '<span class="mj-win-badge">' + esc(pinPrefix + day) + '</span>' +
+        '</div>';
+    } else if (m.code) {
+      winHtml =
+        '<div class="mj-win">' +
+          '<div class="mj-win-code" data-mj-open="' + esc(m.id) + '">' +
+            '<div class="mj-win-code-bar"><span>408 · OS_Sync.c</span><span>' + esc(day) + '</span></div>' +
+            '<pre>' + esc(String(m.code).trim()) + '</pre>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var locStr = [m.location, m.weather].filter(Boolean).join(' · ') || '日常随想';
+      winHtml =
+        '<div class="mj-win">' +
+          '<div class="mj-win-note" data-mj-open="' + esc(m.id) + '">' +
+            '<div class="mj-win-note-kicker"><span>' + esc(m.mood || '日常') + '</span><span>' + esc(day) + '</span></div>' +
+            '<div class="mj-win-note-quote">“' + esc(m.text) + '”</div>' +
+            '<div class="mj-win-note-loc">📍 ' + esc(locStr) + '</div>' +
+          '</div>' +
+        '</div>';
     }
 
-    var linkHtml = '';
-    if (m.link && m.link.url) {
-      linkHtml = '<div style="margin-bottom:10px;"><a href="' + esc(m.link.url) + '" style="font-size:12px;font-weight:700;color:var(--sk-primary-text);">↗ ' + esc(m.link.label || '查看关联文章') + '</a></div>';
-    }
+    var chips = [];
+    (Array.isArray(m.metrics) ? m.metrics.slice(0, 2) : []).forEach(function (mt) {
+      chips.push('<span class="mj-chip is-metric">' + esc(mt) + '</span>');
+    });
+    (Array.isArray(m.tags) ? m.tags.slice(0, 3) : []).forEach(function (tg) {
+      chips.push('<button type="button" class="mj-chip" data-mj-tag="' + esc(tg) + '">#' + esc(tg) + '</button>');
+    });
 
     var reacts = m.reactions || { heart: 3 };
-    var reactBtns = Object.keys(reacts).map(function (rk) {
-      var emo = REACT_EMOJI[rk] || '❤️';
-      return '<button type="button" class="sk-react-btn" data-sk-react="' + esc(m.id + ':' + rk) + '" data-base="' + esc(reacts[rk]) + '">' + emo + ' <span>' + esc(reacts[rk]) + '</span></button>';
-    }).join('');
+    var totalReacts = Object.keys(reacts).reduce(function (sum, k) {
+      return sum + (Number(reacts[k]) || 0);
+    }, 0);
 
-    var tagsStr = Array.isArray(m.tags) ? m.tags.map(function (t) { return '#' + esc(t); }).join(' ') : '';
+    var ctaHtml = (m.link && m.link.url)
+      ? '<button type="button" class="mj-cta" data-mj-open="' + esc(m.id) + '">↗ 展开详情与关联长文</button>'
+      : '<button type="button" class="mj-cta is-subtle" data-mj-open="' + esc(m.id) + '">展开完整切片</button>';
+
+    var searchHay = (title + ' ' + (m.text || '') + ' ' + (m.mood || '') + ' ' + (m.location || '') + ' ' + (Array.isArray(m.tags) ? m.tags.join(' ') : '')).toLowerCase();
 
     return (
-      '<article class="sk-moment-card" data-moment-type="' + esc(m.type || 'life') + '" data-moment-date="' + esc(String(m.date || '').slice(0, 10)) + '">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;">' +
-          '<div style="display:flex;align-items:center;gap:9px;">' +
-            '<img src="/img/avatar.webp" alt="EndlessLiu" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1.5px solid var(--sk-primary-soft);">' +
-            '<div>' +
-              '<div style="font-weight:800;font-size:13.5px;color:var(--sk-text);">EndlessLiu' + (m.pinned ? ' <span style="font-size:11px;color:var(--sk-primary-text);margin-left:4px;">置顶</span>' : '') + '</div>' +
-              '<div style="font-size:11.5px;color:var(--sk-text-mute);">' + esc(m.date) + (m.location ? ' · 📍 ' + esc(m.location) : '') + (m.weather ? ' · ' + esc(m.weather) : '') + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<span class="sk-mood-pill ' + moodCls + '" style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--sk-primary-soft);color:var(--sk-primary-text);">' + esc(m.mood || '日常') + '</span>' +
+      '<article class="mj-card" data-mj-id="' + esc(m.id) + '" data-mj-type="' + esc(m.type || 'life') + '" data-mj-day="' + esc(day) + '" data-mj-search="' + esc(searchHay) + '">' +
+        winHtml +
+        '<div class="mj-title-row">' +
+          '<h3 class="mj-title" title="' + esc(title) + '">' + esc(title) + '</h3>' +
+          '<span class="mj-status" data-type="' + esc(m.type || 'life') + '">' + esc(m.mood || '日常') + '</span>' +
         '</div>' +
-        '<p style="font-size:13.8px;line-height:1.75;color:var(--sk-text);margin:0 0 11px;">' + esc(m.text) + '</p>' +
-        metricsHtml +
-        codeHtml +
-        imgsHtml +
-        linkHtml +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:9px;border-top:1px dashed var(--sk-divider);font-size:11.5px;color:var(--sk-text-mute);">' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + reactBtns + '</div>' +
-          '<span style="color:var(--sk-primary-text);font-weight:600;">' + tagsStr + '</span>' +
+        '<p class="mj-desc">' + esc(m.text) + '</p>' +
+        '<div class="mj-chips">' + chips.join('') + '</div>' +
+        '<div class="mj-footer">' +
+          ctaHtml +
+          '<button type="button" class="mj-like-btn" data-mj-like="' + esc(m.id) + '" data-base="' + esc(totalReacts) + '">❤️ <span>' + esc(totalReacts) + '</span></button>' +
         '</div>' +
       '</article>'
     );
   }).join('');
 
+  var bootstrapMoments = moments.map(function (m) {
+    return {
+      id: m.id,
+      title: deriveMomentTitle(m),
+      date: String(m.date || ''),
+      type: m.type || 'life',
+      mood: m.mood || '🌿 日常',
+      location: m.location || '',
+      weather: m.weather || '',
+      text: m.text || '',
+      metrics: Array.isArray(m.metrics) ? m.metrics : [],
+      code: m.code || '',
+      images: Array.isArray(m.images) ? m.images : [],
+      tags: Array.isArray(m.tags) ? m.tags : [],
+      link: m.link || null
+    };
+  });
+  var safeJson = JSON.stringify(bootstrapMoments).replace(/<\//g, '<\\/');
+
   return (
-    '<div class="sekai-moments-page" data-sekai-wide="1">' +
-      /* 1. 1360px 通栏实时贪吃蛇贡献画布 */
-      '<section class="sk-snake-card" aria-label="EndlessSnake 每日动态贪吃蛇贡献画布">' +
-        '<div class="sk-snake-head">' +
-          '<div>' +
-            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-              '<span style="font-size:20px;font-weight:900;">🐍 EndlessSnake · 每日动态贪吃蛇画布</span>' +
-              '<span style="padding:2px 10px;border-radius:99px;background:rgba(244,114,182,0.24);color:#fbcfe8;font-size:11px;font-weight:700;">连续打卡 ' + esc(streak) + ' 天 · 累计 ' + esc(total) + ' 条</span>' +
-            '</div>' +
-            '<div style="font-size:12.5px;color:rgba(248,239,244,0.78);margin-top:3px;">近 266 天日常轨迹实时生成贪吃蛇地图：小蛇通过 BFS 算法自动寻路吃掉你的夜跑、408 与生活方块，点击右侧按钮可用键盘亲自试玩！</div>' +
+    '<div class="sekai-moments-page mj-shell" data-sekai-wide="1">' +
+      /* 1. 顶部双翼展台：左文案与双进度 + 右「26周真实足迹 ⇄ 简约经典贪吃蛇」 */
+      '<section class="mj-hero" id="mj-hero" aria-label="跃动展厅 · 真实足迹与简约贪吃蛇">' +
+        '<div class="mj-hero-left">' +
+          '<div class="mj-kicker">' +
+            '<span class="mj-kicker-badge">EX.07</span>' +
+            '<span>MOMENTS · 3 列等高齐底画布</span>' +
           '</div>' +
-          '<div class="sk-snake-hud">' +
-            '<span class="sk-hud-btn" id="sk-snake-score" style="font-family:monospace;cursor:default;">SCORE 0 · EATEN 0</span>' +
-            '<button type="button" class="sk-hud-btn is-auto" id="sk-snake-mode-btn">● 自动寻路中</button>' +
-            '<button type="button" class="sk-hud-btn is-play" id="sk-snake-play-btn">🎮 键盘接管试玩</button>' +
-            '<button type="button" class="sk-hud-btn" id="sk-snake-reset-btn">↻ 重置</button>' +
+          '<h2 class="mj-hero-title">生活碎片与日常手账</h2>' +
+          '<p class="mj-hero-desc">与 04 · 工坊展厅一脉相承的宽幅 3 列等高卡片画布：每一行严格齐底，点击任意卡片展开完整正文与高清原图，右上角随时切换一局简约正宗贪吃蛇。</p>' +
+          '<div class="mj-meters">' +
+            '<div class="mj-meter">' +
+              '<div class="mj-meter-top"><span>🏃 2026 年度跑量</span><span class="is-run">' + esc(runCur) + ' / ' + esc(runTar) + ' km</span></div>' +
+              '<div class="mj-meter-track"><div class="mj-meter-fill is-run" style="width:' + runPct + '%;"></div></div>' +
+            '</div>' +
+            '<div class="mj-meter">' +
+              '<div class="mj-meter-top"><span>📚 408 考研一轮</span><span class="is-study">' + esc(studyCur) + '%</span></div>' +
+              '<div class="mj-meter-track"><div class="mj-meter-fill is-study" style="width:' + esc(studyCur) + '%;"></div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mj-hero-stats">' +
+            '<span class="mj-stat-chip">真实足迹 <b id="mj-stat-active">' + esc(activeDaysCount) + '</b> 天</span>' +
+            '<span class="mj-stat-chip">精选切片 <b id="mj-stat-moments">' + esc(moments.length) + '</b> 条</span>' +
+            '<button type="button" class="mj-btn is-on" id="mj-btn-hero-snake">🐍 玩一局简约贪吃蛇</button>' +
           '</div>' +
         '</div>' +
-        '<div class="sk-snake-arena">' +
-          '<div class="sk-snake-toast" id="sk-snake-toast">' +
-            '<span><b style="color:#fde047;">★ 实时巡航</b> · 正在加载 266 天动态轨迹...</span>' +
-            '<span style="opacity:0.75;">悬停任意格子可预览当天日常</span>' +
-          '</div>' +
-          '<canvas class="sk-snake-canvas" id="sekai-snake-canvas" width="1260" height="232"></canvas>' +
-          '<div class="sk-mobile-dpad" id="sk-mobile-dpad">' +
-            '<button type="button" class="sk-dpad-btn" data-dir="left">←</button>' +
-            '<button type="button" class="sk-dpad-btn" data-dir="up">↑</button>' +
-            '<button type="button" class="sk-dpad-btn" data-dir="down">↓</button>' +
-            '<button type="button" class="sk-dpad-btn" data-dir="right">→</button>' +
-          '</div>' +
-          '<div class="sk-snake-legend">' +
-            '<div style="display:flex;gap:14px;flex-wrap:wrap;">' +
-              '<span><i class="sk-lg-dot" style="background:rgba(255,255,255,0.14);"></i>未记录</span>' +
-              '<span><i class="sk-lg-dot" style="background:#ee82aa;"></i>日常/干饭</span>' +
-              '<span><i class="sk-lg-dot" style="background:#818cf8;"></i>408 学习</span>' +
-              '<span><i class="sk-lg-dot" style="background:#34d399;"></i>夜跑打卡</span>' +
-              '<span><i class="sk-lg-dot" style="background:linear-gradient(135deg,#f472b6,#fbbf24);"></i>满贯日</span>' +
-              '<span><i class="sk-lg-dot" style="background:#fde047;"></i>当前目标</span>' +
+
+        '<div class="mj-dual-stage" id="mj-dual-stage" data-site-best="' + esc(siteBestScore) + '" data-site-holder="' + esc(siteBestHolder) + '">' +
+          '<div class="mj-footprint-view">' +
+            '<div class="mj-dual-head">' +
+              '<span class="mj-dual-title">🗓 近 26 周真实生活足迹（0 假数据）</span>' +
+              '<div class="mj-dual-right">' +
+                '<span class="mj-heat-tip" id="mj-heat-tip">悬停任意方格查看当天真实记录</span>' +
+                '<button type="button" class="mj-btn is-on" id="mj-btn-to-snake">🐍 玩一局</button>' +
+              '</div>' +
             '</div>' +
-            '<span>HTML5 Canvas + BFS 广度优先寻路 · 离开视野自动休眠省电</span>' +
+            '<div class="mj-heat-grid" id="mj-heat-grid" aria-label="近 26 周真实活动热力图"></div>' +
+            '<div class="mj-heat-foot">' +
+              '<span>同步自 COROS 跑步 + 每日动态 + 博客文章</span>' +
+              '<span class="mj-heat-scale">少 <i class="lv-0"></i><i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i> 多</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="mj-snake-view">' +
+            '<div class="mj-dual-head">' +
+              '<span class="mj-dual-title">🐍 简约经典贪吃蛇 · 24 × 13</span>' +
+              '<div class="mj-dual-right">' +
+                '<span class="mj-snake-stats">SCORE <b id="mj-s-score">0</b> · 游客最高 <b id="mj-s-best">' + esc(siteBestScore) + '</b></span>' +
+                '<button type="button" class="mj-btn" id="mj-btn-to-footprint">🗓 返回足迹</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mj-snake-board-wrap">' +
+              '<canvas id="mj-snake-canvas"></canvas>' +
+              '<div class="mj-snake-ov" id="mj-snake-ov">' +
+                '<div class="mj-ov-title" id="mj-ov-title">简约正宗贪吃蛇</div>' +
+                '<div class="mj-ov-sub" id="mj-ov-sub">WASD / 方向键操控 · 吃一颗长一节 · 空格暂停</div>' +
+                '<div class="mj-nick-row">' +
+                  '<input type="text" class="mj-nick-input" id="mj-s-nick" maxlength="16" placeholder="游客昵称（留名刷新最高记录）" aria-label="游客昵称" />' +
+                '</div>' +
+                '<div class="mj-ov-actions">' +
+                  '<button type="button" class="mj-btn is-primary" id="mj-s-start">▶ 开始游戏</button>' +
+                  '<button type="button" class="mj-btn" id="mj-s-share" style="display:none;">📋 复制战绩投稿</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mj-dpad" id="mj-dpad" aria-label="触屏方向键">' +
+              '<button type="button" class="mj-dpad-btn" data-dir="left">←</button>' +
+              '<button type="button" class="mj-dpad-btn" data-dir="up">↑</button>' +
+              '<button type="button" class="mj-dpad-btn" data-dir="down">↓</button>' +
+              '<button type="button" class="mj-dpad-btn" data-dir="right">→</button>' +
+            '</div>' +
+            '<div class="mj-snake-bar">' +
+              '<div class="mj-snake-btns">' +
+                '<button type="button" class="mj-btn" id="mj-s-pause">⏸ 暂停</button>' +
+                '<button type="button" class="mj-btn" id="mj-s-wall">🧱 有墙经典</button>' +
+                '<button type="button" class="mj-btn" id="mj-s-reset">↻ 重开</button>' +
+              '</div>' +
+              '<span class="mj-record-badge">🏆 游客最高：<b id="mj-s-holder">虚位以待</b></span>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</section>' +
 
-      /* 2. 下方 2 栏等高零留白结构（左 272px 速发/筛选/统计 + 右双列瀑布流） */
-      '<div class="sk-wide-2col">' +
-        '<aside class="sk-wide-left">' +
-          '<div class="sk-card" style="border-color:var(--sk-primary-border);">' +
-            '<div class="sekai-heading">30 秒速发日常</div>' +
-            '<textarea id="sk-composer-text" rows="3" placeholder="此刻在想什么？发一条夜跑配速、食堂干饭或 408 灵感碎片..." style="width:100%;border-radius:10px;border:1px solid var(--sk-divider);background:var(--sk-card-sub);color:var(--sk-text);padding:10px;font-size:12.5px;resize:vertical;margin-bottom:9px;"></textarea>' +
-            '<div style="display:flex;gap:6px;margin-bottom:9px;">' +
-              '<select id="sk-composer-type" style="flex:1;height:32px;border-radius:8px;border:1px solid var(--sk-divider);background:var(--sk-card-sub);color:var(--sk-text);font-size:12px;padding:0 8px;">' +
-                '<option value="run">🏃 夜跑打卡</option>' +
-                '<option value="study">📚 408 学习</option>' +
-                '<option value="food">🍜 干饭日常</option>' +
-                '<option value="code">💻 折腾灵感</option>' +
-                '<option value="anime">✨ 二次元随笔</option>' +
-                '<option value="life">🌿 生活微光</option>' +
-              '</select>' +
-              '<button type="button" id="sk-composer-submit" style="padding:0 14px;height:32px;border-radius:8px;border:none;background:var(--sk-primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">发布预览</button>' +
-            '</div>' +
-            '<button type="button" id="sk-composer-copy" style="width:100%;height:30px;border-radius:8px;border:1px solid var(--sk-primary-border);background:var(--sk-primary-soft);color:var(--sk-primary-text);font-size:11.5px;font-weight:700;cursor:pointer;">📋 复制为 moments.yml 片段</button>' +
-            '<div id="sk-composer-msg" style="font-size:11px;color:var(--sk-text-mute);margin-top:6px;">本地预览即时可见，复制 YAML 追加即可永久同步至 GitHub。</div>' +
-          '</div>' +
+      /* 2. 清爽筛选与搜索胶囊条 */
+      '<section class="mj-toolbar" aria-label="动态分类筛选与搜索">' +
+        '<div class="mj-filter-pills" id="mj-filter-pills">' +
+          '<button type="button" class="mj-btn is-on" data-mj-f="all">全部 (' + esc(moments.length) + ')</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="run">🏃 夜跑与马拉松</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="study">📚 408 学习</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="food">🍜 干饭日常</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="code">💻 折腾灵感</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="anime">✨ 二次元碎片</button>' +
+          '<button type="button" class="mj-btn" data-mj-f="life">🌿 生活微光</button>' +
+        '</div>' +
+        '<input type="search" class="mj-search" id="mj-search" placeholder="搜索动态关键词或 #标签..." aria-label="搜索动态" />' +
+      '</section>' +
 
-          '<div class="sk-card">' +
-            '<div class="sekai-heading">分类筛选</div>' +
-            '<div id="sk-moment-filters" style="display:flex;flex-direction:column;gap:6px;">' +
-              '<button type="button" class="sekai-cat-pill is-active" data-filter="all" style="justify-content:space-between;cursor:pointer;"><span>全部动态</span><span>' + esc(moments.length) + '</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="run" style="justify-content:space-between;cursor:pointer;"><span>🏃 夜跑与马拉松</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="study" style="justify-content:space-between;cursor:pointer;"><span>📚 408 学习打卡</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="food" style="justify-content:space-between;cursor:pointer;"><span>🍜 干饭与校园</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="code" style="justify-content:space-between;cursor:pointer;"><span>💻 折腾与灵感</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="anime" style="justify-content:space-between;cursor:pointer;"><span>✨ 二次元碎片</span></button>' +
-              '<button type="button" class="sekai-cat-pill" data-filter="life" style="justify-content:space-between;cursor:pointer;"><span>🌿 生活微光</span></button>' +
-            '</div>' +
-          '</div>' +
+      /* 3. 严格等高齐底 3 列标准画廊网格 */
+      '<section class="mj-grid-3x" id="mj-grid">' + cardsHtml + '</section>' +
+      '<div class="mj-empty" id="mj-empty" style="display:none;">没有找到匹配的日常碎片，换个关键词或分类试试吧～</div>' +
 
-          '<div class="sk-card">' +
-            '<div>' +
-              '<div class="sekai-heading">2026 双维打卡进度</div>' +
-              '<div style="margin-bottom:10px;">' +
-                '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>年度跑量</span><b style="color:#0f8a62;">' + esc(runCur) + ' / ' + esc(runTar) + ' km</b></div>' +
-                '<div class="sekai-bar-track"><div class="sekai-bar-fill is-run" style="width:' + Math.min(100, Math.round(runCur / runTar * 100)) + '%;"></div></div>' +
-              '</div>' +
-              '<div style="margin-bottom:14px;">' +
-                '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>408 考研一轮</span><b style="color:#4c51cf;">' + esc(studyCur) + '%</b></div>' +
-                '<div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:' + esc(studyCur) + '%;"></div></div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="padding-top:12px;border-top:1px dashed var(--sk-divider);font-size:12px;color:var(--sk-text-sub);line-height:1.7;">' +
-              '<div class="sekai-heading" style="margin-bottom:8px;">快捷前往</div>' +
-              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-                '<a class="sekai-cat-pill" href="/life/">🏃 奔跑数据页</a>' +
-                '<a class="sekai-cat-pill" href="/photos/">📷 照片墙</a>' +
-                '<a class="sekai-cat-pill" href="/status/">🛰 实时状态</a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</aside>' +
-
-        '<section style="min-width:0;display:flex;flex-direction:column;gap:16px;">' +
-          '<div class="sk-moments-masonry" id="sk-moments-grid">' + cardsHtml + '</div>' +
-        '</section>' +
+      /* 4. 详情与高清大图弹窗 */
+      '<div class="mj-modal" id="mj-modal" role="dialog" aria-modal="true" aria-hidden="true">' +
+        '<div class="mj-modal-card" id="mj-modal-card"></div>' +
       '</div>' +
+
+      /* 5. 贪吃蛇破纪录庆祝弹窗 */
+      '<div class="mj-modal" id="mj-record-modal" role="dialog" aria-modal="true" aria-hidden="true">' +
+        '<div class="mj-modal-card mj-record-card" id="mj-record-card"></div>' +
+      '</div>' +
+
+      '<script type="application/json" id="mj-bootstrap-data">' + safeJson + '</script>' +
     '</div>'
   );
 });
@@ -323,10 +450,10 @@ function renderProjectPreview(type) {
     return '<div class="sk-proj-win"><div style="font-family:monospace;color:var(--sk-text-mute);">OpenClaw Gateway :18789</div><div style="font-family:monospace;font-size:10.5px;line-height:1.55;"><b style="color:var(--sk-primary-text);">agent&gt;</b> 归档本周 OS 错题<br><span style="color:#0f8a62;">✓</span> read_notes(14 files)<br><span style="color:#4a4fd6;">✓</span> export_markdown ✓</div><div style="font-size:10px;color:var(--sk-primary-text);font-weight:700;">Claude + DeepSeek Multi-Model</div></div>';
   }
   if (type === 'blog') {
-    return '<div class="sk-proj-win" style="padding:0;overflow:hidden;"><img src="/img/hyxhn.jpg" alt="Blog 2.0" style="width:100%;height:78px;object-fit:cover;object-position:center 28%;"><div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center;"><b>EndlessLiu · SEKAI 2.0</b><span style="padding:1px 7px;border-radius:99px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-weight:700;">LIVE</span></div></div>';
+    return '<div class="sk-proj-win" style="padding:0;overflow:hidden;"><img src="/img/二次元/9.jpg" alt="Blog 2.0" style="width:100%;height:78px;object-fit:cover;object-position:center 28%;"><div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center;"><b>EndlessLiu · SEKAI 2.0</b><span style="padding:1px 7px;border-radius:99px;background:var(--sk-primary-soft);color:var(--sk-primary-text);font-weight:700;">LIVE</span></div></div>';
   }
   if (type === 'run') {
-    return '<div class="sk-proj-win"><div style="display:flex;justify-content:space-between;"><b style="color:#0f8a62;">HALF MARATHON PB</b><b style="font-family:monospace;">01:27:34</b></div><div style="display:flex;align-items:flex-end;gap:5px;height:48px;"><span style="flex:1;height:55%;background:var(--sk-primary-soft);border-radius:4px;"></span><span style="flex:1;height:75%;background:var(--sk-primary-mid);border-radius:4px;"></span><span style="flex:1;height:90%;background:var(--sk-primary);border-radius:4px;"></span><span style="flex:1;height:82%;background:#10b981;border-radius:4px;"></span><span style="flex:1;height:96%;background:#10b981;border-radius:4px;"></span></div><div style="font-size:10px;color:var(--sk-text-mute);">COROS 均配 4\'07"/km · 620/1000 km</div></div>';
+    return '<div class="sk-proj-win"><div style="display:flex;justify-content:space-between;"><b style="color:#0f8a62;">MARATHON PB</b><b style="font-family:monospace;">3:05:49 / 1:26:57</b></div><div style="display:flex;align-items:flex-end;gap:5px;height:48px;"><span style="flex:1;height:55%;background:var(--sk-primary-soft);border-radius:4px;"></span><span style="flex:1;height:75%;background:var(--sk-primary-mid);border-radius:4px;"></span><span style="flex:1;height:90%;background:var(--sk-primary);border-radius:4px;"></span><span style="flex:1;height:82%;background:#10b981;border-radius:4px;"></span><span style="flex:1;height:96%;background:#10b981;border-radius:4px;"></span></div><div style="font-size:10px;color:var(--sk-text-mute);">COROS 累计 2708 km · 骑行 350.06 km</div></div>';
   }
   return '<div class="sk-proj-win"><b style="color:#4a4fd6;">408 四科核心知识库</b><div style="display:flex;flex-direction:column;gap:5px;"><div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:68%;"></div></div><div class="sekai-bar-track"><div class="sekai-bar-fill" style="width:55%;"></div></div><div class="sekai-bar-track"><div class="sekai-bar-fill is-run" style="width:32%;"></div></div></div><div style="font-size:10px;color:var(--sk-text-mute);">数据结构 · OS · 计组 · 计网</div></div>';
 }
@@ -385,20 +512,50 @@ hexo.extend.tag.register('sekai_projects', function () {
 hexo.extend.tag.register('sekai_life', function () {
   var sData = loadYaml('status.yml');
   var mData = loadYaml('moments.yml');
-  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 620;
-  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 1000;
-  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 42;
+  var rData = loadYaml('running.yml');
+  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 2269;
+  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 2500;
+  var runCum = (sData.energy && sData.energy.running && sData.energy.running.cumulative) || (rData.summary && rData.summary.cumulative_distance_km) || 2708;
+  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 25;
   var pct = Math.min(100, Math.round(runCur / runTar * 100));
 
-  var bars = [
-    ['5月', 68, false], ['6月', 74, false], ['7月', 82, false], ['8月', 91, false],
-    ['9月', 106, true], ['10月', 88, false], ['11月', 65, false], ['12月', 46, false]
-  ];
+  var pbs = Array.isArray(rData.pbs) ? rData.pbs : [];
+  var pb5k = (pbs.find(function (p) { return String(p.label || '') === '5K'; }) || {}).time || '18:03';
+  var pb10k = (pbs.find(function (p) { return String(p.label || '') === '10K'; }) || {}).time || '38:52';
+  var halfPb = (pbs.find(function (p) { return String(p.label || '').indexOf('半') !== -1; }) || {}).time || '1:26:57';
+  var fullPb = (pbs.find(function (p) { return String(p.label || '').indexOf('全') !== -1; }) || {}).time || '3:05:49';
+  var bikeKm = (rData.cycling && rData.cycling.total_distance_km) || 350.06;
+  var bikeMaxKm = (rData.cycling && rData.cycling.longest_ride_km) || 114.27;
+  var bikeMaxElev = (rData.cycling && rData.cycling.max_elevation_m) || 1005;
+
+  // 按 COROS 2026 真实月度跑量动态计算近 8 个月柱状图
+  var monthTotals = {};
+  (Array.isArray(rData.activities) ? rData.activities : []).forEach(function (a) {
+    var ds = String(a.date || '');
+    if (ds.slice(0, 4) === '2026') {
+      var mo = parseInt(ds.slice(5, 7), 10);
+      if (mo >= 1 && mo <= 12) {
+        monthTotals[mo] = (monthTotals[mo] || 0) + Number(a.distance_km || 0);
+      }
+    }
+  });
+  var activeMonths = [5, 6, 7, 8, 9, 10, 11, 12];
+  var peakMonth = 5;
+  var peakVal = 0;
+  activeMonths.forEach(function (mo) {
+    var v = Math.round(monthTotals[mo] || 0);
+    if (v > peakVal) { peakVal = v; peakMonth = mo; }
+  });
+  var bars = activeMonths.map(function (mo) {
+    var v = Math.round(monthTotals[mo] || 0);
+    return [mo + '月', v, v > 0 && mo === peakMonth];
+  });
   var barsHtml = bars.map(function (b) {
+    var hPx = peakVal > 0 ? Math.max(10, Math.round((b[1] / peakVal) * 78)) : 10;
     return (
       '<div class="sk-run-bar-col">' +
         '<span style="font-size:11px;font-weight:700;color:var(--sk-text-mute);">' + b[1] + '</span>' +
-        '<div class="sk-run-bar-pill' + (b[2] ? ' is-peak' : '') + '" style="height:' + Math.round(b[1] * 0.72) + 'px;"></div>' +
+        '<div class="sk-run-bar-pill' + (b[2] ? ' is-peak' : '') + '" style="height:' + hPx + 'px;"></div>' +
         '<span style="font-size:11px;color:var(--sk-text-mute);">' + b[0] + '</span>' +
       '</div>'
     );
@@ -432,25 +589,25 @@ hexo.extend.tag.register('sekai_life', function () {
       '<div class="sk-life-hero">' +
         '<div>' +
           '<div style="font-size:24px;font-weight:900;">生活与奔跑日记 · Life &amp; Marathon</div>' +
-          '<div style="font-size:13px;opacity:0.92;margin-top:4px;">记录半马 1:27:34 完赛轨迹、夜跑训练与日常成长碎片</div>' +
+          '<div style="font-size:13px;opacity:0.92;margin-top:4px;">全马 ' + esc(fullPb) + ' · 半马 ' + esc(halfPb) + ' · 10K ' + esc(pb10k) + ' · 5K ' + esc(pb5k) + ' · 骑行 ' + esc(bikeKm) + ' km</div>' +
         '</div>' +
         '<div style="text-align:right;">' +
-          '<div style="font-size:30px;font-weight:900;line-height:1;">' + esc(runCur) + ' <span style="font-size:14px;">km</span></div>' +
-          '<div style="font-size:12px;opacity:0.92;margin-top:4px;">2026 年度累计跑量 · 已完成 ' + pct + '%</div>' +
+          '<div style="font-size:30px;font-weight:900;line-height:1;">' + esc(runCum) + ' <span style="font-size:14px;">km</span></div>' +
+          '<div style="font-size:12px;opacity:0.92;margin-top:4px;">去年至今累计总跑量 · 2026 已完成 ' + esc(runCur) + ' km (' + pct + '%)</div>' +
         '</div>' +
       '</div>' +
 
       '<div class="sk-kpi-grid">' +
-        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">半程马拉松 PB</div><div style="font-size:22px;font-weight:900;color:#0f8a62;margin:3px 0;">1:27:34</div><div style="font-size:11.5px;color:var(--sk-primary-text);font-weight:600;">2026 南京半马 · 4\'09"/km</div></div>' +
-        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">最快单公里配速</div><div style="font-size:22px;font-weight:900;margin:3px 0;">3\'59"</div><div style="font-size:11.5px;color:var(--sk-text-mute);">COROS 实测 · 心率 170</div></div>' +
-        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">年度跑量目标</div><div style="font-size:22px;font-weight:900;color:var(--sk-primary-text);margin:3px 0;">' + esc(runCur) + ' km</div><div style="font-size:11.5px;color:var(--sk-text-mute);">目标 ' + esc(runTar) + ' km</div></div>' +
+        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">全程 / 半程马拉松 PB</div><div style="font-size:20px;font-weight:900;color:#0f8a62;margin:3px 0;">' + esc(fullPb) + ' / ' + esc(halfPb) + '</div><div style="font-size:11.5px;color:var(--sk-primary-text);font-weight:600;">5K ' + esc(pb5k) + ' · 10K ' + esc(pb10k) + '</div></div>' +
+        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">去年至今累计总跑量</div><div style="font-size:22px;font-weight:900;color:var(--sk-primary-text);margin:3px 0;">' + esc(runCum) + ' km</div><div style="font-size:11.5px;color:var(--sk-text-mute);">2026 跑量 ' + esc(runCur) + ' / ' + esc(runTar) + ' km</div></div>' +
+        '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">骑行累计里程</div><div style="font-size:22px;font-weight:900;margin:3px 0;">' + esc(bikeKm) + ' km</div><div style="font-size:11.5px;color:var(--sk-text-mute);">最长 ' + esc(bikeMaxKm) + ' km · 最高爬升 ' + esc(bikeMaxElev) + ' m</div></div>' +
         '<div class="sk-card"><div style="font-size:12px;color:var(--sk-text-mute);">408 考研坚持</div><div style="font-size:22px;font-weight:900;color:#4c51cf;margin:3px 0;">' + esc(studyCur) + '%</div><div style="font-size:11.5px;color:var(--sk-text-mute);">数据结构 · OS · 计组 · 计网</div></div>' +
       '</div>' +
 
       '<div class="sk-card" style="margin-bottom:16px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-          '<div class="sekai-heading" style="margin-bottom:0 !important;">2026 月度跑量趋势（km）</div>' +
-          '<span style="font-size:12px;color:#0f8a62;font-weight:700;">峰值：9 月 106 km（赛前强化期） · <a href="/moments/" style="color:var(--sk-primary-text);">去每日动态看贪吃蛇打卡 →</a></span>' +
+          '<div class="sekai-heading" style="margin-bottom:0 !important;">2026 月度跑量趋势（COROS 实测 km）</div>' +
+          '<span style="font-size:12px;color:#0f8a62;font-weight:700;">峰值：' + peakMonth + ' 月 ' + peakVal + ' km · <a href="/running/" style="color:var(--sk-primary-text);">查看完整跑步与骑行数据中心 →</a></span>' +
         '</div>' +
         '<div class="sk-run-bars">' + barsHtml + '</div>' +
       '</div>' +
@@ -468,14 +625,19 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
 
   var mData = loadYaml('moments.yml');
   var sData = loadYaml('status.yml');
+  var rData = loadYaml('running.yml');
   var moments = Array.isArray(mData.moments) ? mData.moments : [];
   var latest = moments[0] || { mood: '🏃 夜跑打卡', date: '今天', text: '操场夜跑 10km，保持配速与节奏！' };
   var second = moments[1] || { mood: '🍜 干饭日常', date: '昨天', text: '东苑食堂干饭补给，下午继续 408！' };
   var streak = (mData.stats && mData.stats.streak_days) || 14;
-  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 620;
-  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 1000;
+  var runCur = (sData.energy && sData.energy.running && sData.energy.running.current) || 2269;
+  var runTar = (sData.energy && sData.energy.running && sData.energy.running.target) || 2500;
+  var runCum = (sData.energy && sData.energy.running && sData.energy.running.cumulative) || (rData.summary && rData.summary.cumulative_distance_km) || 2708;
   var runPct = Math.min(100, Math.round(runCur / runTar * 100));
-  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 42;
+  var studyCur = (sData.energy && sData.energy.study && sData.energy.study.current) || 25;
+  var pbs = Array.isArray(rData.pbs) ? rData.pbs : [];
+  var halfPb = (pbs.find(function (p) { return String(p.label || '').indexOf('半') !== -1; }) || {}).time || '1:26:57';
+  var fullPb = (pbs.find(function (p) { return String(p.label || '').indexOf('全') !== -1; }) || {}).time || '3:05:49';
 
   var out = html;
 
@@ -489,9 +651,31 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
     });
   }
 
-  /* B. 在 #page-header 底部注入 3 层 SVG 水波纹 */
-  if (out.indexOf('sekai-hero-waves') === -1 && out.indexOf('</header>') !== -1) {
-    out = out.replace('</header>', WAVE_HTML + '</header>');
+  /* B. 注入一馆七厅 Ambient 氛围溢光背景层与真实站内统计数据（取代旧水波纹） */
+  if (out.indexOf('gw-ambient-bg') === -1 && out.indexOf('id="body-wrap"') !== -1) {
+    var pDataStats = loadYaml('photos.yml');
+    var prDataStats = loadYaml('projects.yml');
+    var frDataStats = loadYaml('friends.yml');
+    var gwStats = {
+      posts: hexo.locals.get('posts').length || 11,
+      photos: Array.isArray(pDataStats.photos) ? pDataStats.photos.length : 264,
+      projects: Array.isArray(prDataStats.projects) ? prDataStats.projects.length : 6,
+      friends: Array.isArray(frDataStats.friends) ? frDataStats.friends.length : 6,
+      runCur: runCur,
+      runTar: runTar,
+      runCum: runCum,
+      fullPb: fullPb,
+      halfPb: halfPb,
+      studyPct: studyCur,
+      streak: streak
+    };
+    var ambientHtml =
+      '<div class="gw-ambient-bg" aria-hidden="true">' +
+        '<div class="gw-ambient-art" id="gw-ambient-art"></div>' +
+        '<div class="gw-ambient-veil"></div>' +
+      '</div>' +
+      '<script>window.EL_GALLERY_STATS=' + JSON.stringify(gwStats).replace(/</g, '\\u003c') + ';</script>';
+    out = out.replace(/(<div[^>]*id="body-wrap"[^>]*>)/, '$1' + ambientHtml);
   }
 
   /* C. 仅在首页（存在 id="recent-posts"）注入 1360px 4 格顶部 Bento 仪表带 + 分类筛选条 */
@@ -505,22 +689,22 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
           '</div>' +
           '<div class="sekai-strip-text">' + esc(latest.mood) + ' · ' + esc(latest.text) + '</div>' +
         '</a>' +
-        '<a class="sekai-strip-card" href="/life/">' +
+        '<a class="sekai-strip-card" href="/running/">' +
           '<div class="sekai-strip-head"><span style="font-weight:700;">🏃 年度跑量</span><strong style="color:#0f8a62;">' + esc(runCur) + ' / ' + esc(runTar) + ' km</strong></div>' +
           '<div class="sekai-bar-track"><div class="sekai-bar-fill is-run" style="width:' + runPct + '%;"></div></div>' +
-          '<div class="sekai-strip-sub">南京半马 PB 1:27:34 · 点击看曲线</div>' +
+          '<div class="sekai-strip-sub">总跑量 ' + esc(runCum) + ' km · 全马 ' + esc(fullPb) + ' · 半马 ' + esc(halfPb) + '</div>' +
         '</a>' +
-        '<a class="sekai-strip-card" href="/status/">' +
+        '<a class="sekai-strip-card" href="/about/">' +
           '<div class="sekai-strip-head"><span style="font-weight:700;">📚 408 考研进度</span><strong style="color:#4c51cf;">' + esc(studyCur) + '%</strong></div>' +
           '<div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:' + esc(studyCur) + '%;"></div></div>' +
           '<div class="sekai-strip-sub">OS · 数据结构 · 计组 · 计网</div>' +
         '</a>' +
-        '<a class="sekai-strip-card" href="/portal/">' +
+        '<a class="sekai-strip-card" href="/">' +
           '<div style="display:flex;align-items:center;gap:10px;">' +
-            '<img src="/img/photos/202.jpg" alt="Portal" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--sk-primary-mid);flex-shrink:0;">' +
+            '<img src="/img/二次元/5.jpg" alt="回到画廊" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--sk-primary-mid);flex-shrink:0;">' +
             '<div style="min-width:0;flex:1;">' +
-              '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">EndlessLiu\'s SEKAI</div>' +
-              '<div style="font-size:11px;color:var(--sk-text-mute);">入口门户 · 实时状态 · 音乐</div>' +
+              '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">回到画廊 · 主页</div>' +
+              '<div style="font-size:11px;color:var(--sk-text-mute);">微光展墙 · 黑胶唱机 · 3D 特展厅</div>' +
             '</div>' +
             '<span style="width:28px;height:28px;border-radius:50%;background:var(--sk-primary-soft);color:var(--sk-primary-text);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">›</span>' +
           '</div>' +
@@ -534,7 +718,7 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
     var catBar =
       '<div class="sekai-cat-bar">' +
         '<div class="sekai-cat-pills">' +
-          '<a class="sekai-cat-pill is-active" href="/">全部文章 <span>' + totalPosts + '</span></a>' +
+          '<a class="sekai-cat-pill is-active" href="/blog/">全部文章 <span>' + totalPosts + '</span></a>' +
           cats.map(function (c) {
             return '<a class="sekai-cat-pill" href="/' + encodeURI(c.path) + '">' + esc(c.name) + ' <span>' + c.length + '</span></a>';
           }).join('') +
@@ -575,11 +759,11 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
           '<div>' +
             '<div class="sekai-heading">站内快速导航</div>' +
             '<div class="sekai-bf-nav">' +
-              '<a href="/">› 博客主页</a><a href="/moments/">› 每日动态 <b>NEW</b></a>' +
-              '<a href="/archives/">› 文章归档</a><a href="/projects/">› 项目作品集</a>' +
+              '<a href="/harbor/">› 蓝调海湾 3D</a><a href="/moments/">› 每日动态 <b>NEW</b></a>' +
+              '<a href="/blog/">› 博客文章</a><a href="/projects/">› 项目作品集</a>' +
               '<a href="/photos/">› 照片墙画廊</a><a href="/life/">› 生活与奔跑</a>' +
-              '<a href="/about/">› 关于 EndlessLiu</a><a href="/status/">› 实时状态看板</a>' +
-              '<a href="/friends/">› 友链与邻里</a><a href="/portal/">› 入口门户页</a>' +
+              '<a href="/about/">› 关于 EndlessLiu</a><a href="/guestbook/">› 来客留言簿</a>' +
+              '<a href="/friends/">› 友链与邻里</a><a href="/archives/">› 文章归档</a>' +
             '</div>' +
           '</div>' +
 
@@ -604,7 +788,7 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
               '<div class="sekai-bar-track"><div class="sekai-bar-fill is-code" style="width:' + esc(studyCur) + '%;"></div></div>' +
             '</div>' +
             '<div style="display:flex;gap:8px;">' +
-              '<a class="sk-btn-main" href="/portal/" style="flex:1;height:32px;">🚪 入口门户</a>' +
+              '<a class="sk-btn-main" href="/" style="flex:1;height:32px;">🖼️ 回到画廊</a>' +
               '<a class="sk-btn-main" href="#top" id="sekai-backtop" style="flex:1;height:32px;">↑ 回到顶部</a>' +
             '</div>' +
           '</div>' +
@@ -613,7 +797,7 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
           '<div>© 2026 <b>EndlessLiu · Code &amp; Life</b> · endlessliu.github.io · Inspired by <b>Nekro\'s SEKAI</b></div>' +
           '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
             '<span class="sekai-bf-badge">CC BY-NC-SA 4.0</span>' +
-            '<span class="sekai-bf-badge">半马 PB 1:27:34</span>' +
+            '<span class="sekai-bf-badge">全马 ' + esc(fullPb) + ' · 半马 ' + esc(halfPb) + '</span>' +
             '<span class="sekai-bf-badge">Hexo + SEKAI 2.0</span>' +
           '</div>' +
         '</div>' +
@@ -625,117 +809,4 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
   return out;
 });
 
-/* ==========================================================================
-   6. 独立全屏页面模板：/portal/ (00 入口门户页) & /status/ (08 实时状态看板)
-   ========================================================================== */
-function buildPortalHtml(runCur, runTar, studyCur, postCount, photoCount) {
-  var runPct = Math.min(100, Math.round(runCur / runTar * 100));
-  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>EndlessLiu\'s SEKAI · 数字入口门户</title><link rel="icon" href="/img/favicon.ico">' +
-    '<style>' +
-    '*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:#141017;color:#f4eef2;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;overflow-x:hidden;position:relative}' +
-    '.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(1.08);z-index:0}' +
-    '.veil{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,rgba(20,12,22,.14),rgba(14,9,16,.6));z-index:1}' +
-    '.stage{position:relative;z-index:5;max-width:1160px;min-height:calc(100vh - 50px);margin:0 auto;padding:48px 28px 68px;display:grid;grid-template-columns:1fr 1.08fr;gap:48px;align-items:center}' +
-    '.glass{background:rgba(16,13,19,.38);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(255,255,255,.17);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22)}' +
-    '.brand{display:flex;align-items:center;gap:20px;margin-bottom:22px}.brand img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.65);box-shadow:0 8px 28px rgba(224,107,150,.35)}' +
-    '.domain{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.domain span{font-size:20px;color:#f7bfd4}' +
-    '.tag{margin-top:6px;font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.08em}' +
-    '.card-p{padding:18px 20px;margin-bottom:14px}.cap-row{margin-top:9px}.cap-l{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.82);margin-bottom:4px}' +
-    '.track{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ee82aa,#f6b3cc)}' +
-    '.rtop{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}' +
-    '.clock{font-family:Consolas,monospace;font-size:34px;font-weight:800;letter-spacing:.06em;text-shadow:0 0 18px rgba(238,130,170,.45);margin:8px 0}' +
-    '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}' +
-    '.tile{height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;transition:transform .18s ease,background .18s ease}' +
-    '.tile:hover{transform:translateY(-3px);background:rgba(224,107,150,.36);border-color:rgba(247,191,212,.6)}' +
-    '.tile.main{background:rgba(224,107,150,.32);border-color:rgba(247,191,212,.52)}.tile small{font-size:11px;font-weight:500;color:rgba(255,255,255,.74)}' +
-    '.foot{position:fixed;left:0;right:0;bottom:0;height:44px;z-index:6;background:rgba(14,10,16,.52);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:12px;color:rgba(255,255,255,.78)}' +
-    '.social{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px;align-items:center;justify-content:space-between}.sbtn{padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:12px;font-weight:600}.sbtn:hover{background:rgba(238,130,170,.45)}' +
-    '@media(max-width:900px){.stage{grid-template-columns:1fr;gap:24px;padding:28px 18px 72px}.rtop{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.foot{justify-content:center;font-size:11px}.foot .fr{display:none}}' +
-    '</style></head><body>' +
-    '<img class="bg" src="/img/photos/200.jpg" alt="SEKAI Wallpaper"><div class="veil"></div>' +
-    '<main class="stage"><div>' +
-      '<div class="brand"><img src="/img/avatar.webp" alt="EndlessLiu"><div><div class="domain">EndlessLiu<span>.sekai</span></div><div class="tag">CODE · MARATHON · PHOTOGRAPHY · LIFE</div></div></div>' +
-      '<div class="glass card-p"><div style="color:#f7bfd4;font-weight:800;margin-bottom:6px;">“ 阅己 · 越己 · 悦己</div><div style="font-size:16px;font-weight:700;margin-bottom:4px;">Hello ! 我是 EndlessLiu，雪落山静の普通人。</div><div style="font-size:13px;color:rgba(255,255,255,.78);">CS 本科生 / 408 考研人 / 半马 1:27:34 跑者 · 写代码，也奔跑在夜风里。</div></div>' +
-      '<div class="glass card-p"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;"><span>⏳ 时光胶囊 · Time Capsule</span><span style="color:#f7bfd4;">年度跑量 ' + runCur + '/' + runTar + ' km</span></div>' +
-        '<div class="cap-row"><div class="cap-l"><span>今日已度过</span><span id="p-day">--%</span></div><div class="track"><div class="fill" id="b-day" style="width:50%"></div></div></div>' +
-        '<div class="cap-row"><div class="cap-l"><span>今年已度过</span><span id="p-year">--%</span></div><div class="track"><div class="fill" id="b-year" style="width:90%"></div></div></div>' +
-        '<div class="cap-row"><div class="cap-l"><span>年度跑量推进</span><span>' + runPct + '%</span></div><div class="track"><div class="fill" style="width:' + runPct + '%;background:linear-gradient(90deg,#34d399,#6366f1)"></div></div></div>' +
-      '</div>' +
-      '<div class="glass social"><div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="sbtn" href="https://github.com/EndlessLiu" target="_blank" rel="noopener">GitHub</a><a class="sbtn" href="https://space.bilibili.com/474189920" target="_blank" rel="noopener">Bilibili</a><a class="sbtn" href="/about/">关于我</a><a class="sbtn" href="/friends/">友链</a></div><span style="font-size:12px;color:#f7bfd4;">欢迎来到我的数字世界 →</span></div>' +
-    '</div><div>' +
-      '<div class="rtop">' +
-        '<div class="glass card-p" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;min-height:152px;">' +
-          '<div id="p-quote" style="font-size:14.5px;font-weight:600;line-height:1.65;">“ 幸福就像是隐藏在电影里的彩蛋，总在不经意间照亮奔跑的夜晚。”</div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#f7bfd4;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);margin-top:10px;"><span>—— EndlessLiu</span><span style="cursor:pointer" id="p-next-q">换一句 ↻</span></div>' +
-        '</div>' +
-        '<div class="glass card-p" style="margin:0;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:152px;">' +
-          '<div id="p-date" style="font-size:12.5px;color:rgba(255,255,255,.82);">--</div>' +
-          '<div class="clock" id="p-clock">--:--:--</div>' +
-          '<div style="font-size:12px;color:rgba(255,255,255,.78);">📍 江苏镇江 · 408 进度 ' + studyCur + '%</div>' +
-        '</div>' +
-      '</div>' +
-      '<div style="font-size:14.5px;font-weight:800;margin-bottom:12px;">🧭 网站列表 · SEKAI PORTAL</div>' +
-      '<div class="grid">' +
-        '<a class="glass tile main" href="/"><span>📚 博客主站</span><small>' + postCount + ' 篇文章 · 技术与随笔</small></a>' +
-        '<a class="glass tile" href="/moments/"><span>🐍 每日动态</span><small>可玩贪吃蛇日常流</small></a>' +
-        '<a class="glass tile" href="/projects/"><span>💻 项目展示</span><small>6 个 CS 与 AI 作品</small></a>' +
-        '<a class="glass tile" href="/photos/"><span>📷 照片墙</span><small>' + photoCount + ' 张影像画廊</small></a>' +
-        '<a class="glass tile" href="/life/"><span>🏃 生活奔跑</span><small>半马 1:27:34 · ' + runCur + 'km</small></a>' +
-        '<a class="glass tile" href="/status/"><span>🛰 实时状态</span><small>Nozoki Bento 看板</small></a>' +
-      '</div>' +
-    '</div></main>' +
-    '<footer class="foot"><div>Copyright © 2026 <b>EndlessLiu - Code &amp; Life</b> · endlessliu.github.io</div><div class="fr">Inspired by Nekro\'s SEKAI · <a href="/" style="color:#f7bfd4;text-decoration:none;">直接进入博客 →</a></div></footer>' +
-    '<script>(function(){var qs=["“ 幸福就像是隐藏在电影里的彩蛋，总在不经意间照亮奔跑的夜晚。”","“ 人生和马拉松一样，不能靠想象跑完 42.195 公里，只能一公里一公里地跑。”","“ 把课本里的知识写成代码，把代码做成系统，这就是计算机最迷人的地方。”","“ 休息一下，生命力会重新拥抱你。”"];var qi=0;var qEl=document.getElementById("p-quote");document.getElementById("p-next-q").onclick=function(){qi=(qi+1)%qs.length;qEl.textContent=qs[qi];};function tick(){var n=new Date();var w=["日","一","二","三","四","五","六"][n.getDay()];var pad=function(x){return String(x).padStart(2,"0");};document.getElementById("p-date").textContent=n.getFullYear()+" 年 "+pad(n.getMonth()+1)+" 月 "+pad(n.getDate())+" 日 · 星期"+w;document.getElementById("p-clock").textContent=pad(n.getHours())+":"+pad(n.getMinutes())+":"+pad(n.getSeconds());var dp=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/86400*100).toFixed(1);document.getElementById("p-day").textContent=dp+"%";document.getElementById("b-day").style.width=dp+"%";var s=new Date(n.getFullYear(),0,1),e=new Date(n.getFullYear()+1,0,1);var yp=((n-s)/(e-s)*100).toFixed(1);document.getElementById("p-year").textContent=yp+"%";document.getElementById("b-year").style.width=yp+"%";}tick();setInterval(tick,1000);})();</script>' +
-    '</body></html>';
-}
-
-function buildStatusHtml(runCur, runTar, studyCur, postCount, photoCount) {
-  var runPct = Math.min(100, Math.round(runCur / runTar * 100));
-  var upBars = new Array(16).fill('<i></i>').join('');
-  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>EndlessLiu · 实时状态看板 (Nozoki)</title><link rel="icon" href="/img/favicon.ico">' +
-    '<style>' +
-    '*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:#1a1621;color:#261f25;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;overflow-x:hidden}' +
-    '.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;z-index:0}' +
-    '.veil{position:fixed;inset:0;background:linear-gradient(to bottom,rgba(16,14,24,.16),rgba(16,14,24,.46));z-index:1}' +
-    '.top{position:relative;z-index:5;max-width:1380px;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}' +
-    '.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 9px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);font-weight:800;font-size:13.5px;box-shadow:0 4px 16px rgba(0,0,0,.12)}' +
-    '.pill img{width:26px;height:26px;border-radius:50%;object-fit:cover}.navbtn{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);color:#261f25;text-decoration:none;font-size:12.5px;font-weight:700}' +
-    '.bento{position:relative;z-index:5;max-width:1380px;margin:64px auto 32px;padding:0 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}' +
-    '.card{background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.68);border-radius:20px;padding:18px 20px;min-height:224px;box-shadow:0 10px 30px rgba(18,12,24,.18);display:flex;flex-direction:column;justify-content:space-between}' +
-    '.hd{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;margin-bottom:8px}' +
-    '.rings{display:flex;justify-content:space-around;align-items:center;margin:6px 0}' +
-    '.ring{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;margin:0 auto 6px}' +
-    '.r-run{background:radial-gradient(closest-side,rgba(255,255,255,.94) 76%,transparent 77%),conic-gradient(#10b981 0% ' + runPct + '%,rgba(16,185,129,.16) ' + runPct + '% 100%)}' +
-    '.r-code{background:radial-gradient(closest-side,rgba(255,255,255,.94) 76%,transparent 77%),conic-gradient(#6366f1 0% ' + studyCur + '%,rgba(99,102,241,.16) ' + studyCur + '% 100%)}' +
-    '.devg{display:grid;grid-template-columns:1fr 1fr;gap:9px}.devi{background:rgba(255,255,255,.55);border-radius:12px;padding:9px 10px;font-size:11.5px}' +
-    '.tr{height:7px;border-radius:99px;background:rgba(45,35,40,.08);overflow:hidden}.fl{height:100%;border-radius:99px}' +
-    '.up{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-top:3px}.up i{height:7px;border-radius:2px;background:#10b981;display:block}' +
-    '.q2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qt{background:rgba(255,255,255,.8);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.7);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#2d2328;text-decoration:none;min-height:104px;transition:transform .16s ease}.qt:hover{transform:translateY(-2px);background:#fff}' +
-    '@media(max-width:1100px){.bento{grid-template-columns:repeat(2,1fr);margin-top:20px}}@media(max-width:640px){.bento{grid-template-columns:1fr}}' +
-    '</style></head><body>' +
-    '<img class="bg" src="/img/photos/227.jpg" alt="Status BG"><div class="veil"></div>' +
-    '<header class="top"><div class="pill"><img src="/img/avatar.webp" alt="Avatar"><span>EndlessLiu · 实时状态看板</span><span style="padding:2px 8px;border-radius:99px;background:#e7f8f2;color:#0f8a62;font-size:11px;">● 在线</span></div><div style="display:flex;gap:8px;"><a class="navbtn" href="/">← 返回博客</a><a class="navbtn" href="/moments/">🐍 每日动态</a><a class="navbtn" href="/portal/">🚪 门户页</a></div></header>' +
-    '<main class="bento">' +
-      '<div class="card"><div class="hd"><span>✦ 2026 双维年度目标</span><span style="font-size:11px;color:#b3446f;">LIVE</span></div><div class="rings"><div style="text-align:center"><div class="ring r-run"><span style="font-size:18px;color:#0f8a62;">' + runPct + '%</span><span style="font-size:10px;color:#5c4e55;">' + runCur + ' km</span></div><div style="font-size:11.5px;font-weight:700;">年度跑量</div></div><div style="text-align:center"><div class="ring r-code"><span style="font-size:18px;color:#4c51cf;">' + studyCur + '%</span><span style="font-size:10px;color:#5c4e55;">408</span></div><div style="font-size:11.5px;font-weight:700;">考研一轮</div></div></div><div style="font-size:11px;color:#6d5f66;text-align:center;">半马 PB 1:27:34 · 距离目标还差 ' + Math.max(0, runTar - runCur) + ' km</div></div>' +
-      '<div class="card"><div class="hd"><span>💻 我的设备矩阵</span><span style="font-size:11px;color:#0f8a62;">4 台</span></div><div class="devg"><div class="devi"><b>Windows 11 PC</b><div style="color:#0f8a62;font-weight:700;">● 编码中</div><div style="color:#6d5f66;">电源供电</div></div><div class="devi"><b>COROS 跑表</b><div style="color:#b3446f;font-weight:700;">● 10.2 km</div><div style="color:#6d5f66;">均配 4\'18"</div></div><div class="devi"><b>主力手机</b><div style="color:#4c51cf;font-weight:700;">● 音乐/动态</div><div style="color:#6d5f66;">镇江 Wi-Fi</div></div><div class="devi"><b>iPad 考研板</b><div style="color:#6d5f66;font-weight:700;">○ 408 PDF</div><div style="color:#6d5f66;">图书馆常驻</div></div></div></div>' +
-      '<div class="card"><div class="hd"><span>📚 408 四科雷达</span><span style="font-size:11px;color:#4c51cf;">稳步推进</span></div><div style="display:flex;flex-direction:column;gap:9px;font-size:12px;">' +
-        '<div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><b>数据结构</b><span>68%</span></div><div class="tr"><div class="fl" style="width:68%;background:#6366f1"></div></div></div>' +
-        '<div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><b>操作系统</b><span>55%</span></div><div class="tr"><div class="fl" style="width:55%;background:#e06b96"></div></div></div>' +
-        '<div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><b>计算机组成原理</b><span>32%</span></div><div class="tr"><div class="fl" style="width:32%;background:#f59e0b"></div></div></div>' +
-        '<div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><b>计算机网络</b><span>28%</span></div><div class="tr"><div class="fl" style="width:28%;background:#10b981"></div></div></div>' +
-      '</div></div>' +
-      '<div class="card"><div class="hd"><span>🤖 AI Agent 状态</span><span style="font-size:11px;color:#0f8a62;">● Gateway UP</span></div><div style="background:rgba(255,255,255,.58);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;"><b>OpenClaw Local Node</b><br>模型：Claude / DeepSeek<br>博客文章：' + postCount + ' 篇 · 照片：' + photoCount + ' 张</div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6d5f66;"><span>SEKAI 2.0 稳定运行</span><b style="color:#0f8a62;">100%</b></div></div>' +
-      '<div class="card"><div class="hd"><span>⏱ 此刻在干嘛</span><span style="padding:2px 8px;border-radius:99px;background:rgba(224,107,150,.16);color:#b3446f;font-size:11px;">实时作息</span></div><div><div id="st-phase" style="font-size:22px;font-weight:900;">图书馆学习</div><div style="font-size:11.5px;color:#6d5f66;margin-top:2px;">距离下一时段切换还剩</div><div id="st-left" style="font-family:Consolas,monospace;font-size:28px;font-weight:900;margin:4px 0;">--:--:--</div></div><div><div class="tr"><div id="st-bar" class="fl" style="width:50%;background:#10b981"></div></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:#6d5f66;margin-top:4px;"><span>08:30 图书馆</span><span>20:00 夜跑</span><span>22:30 博客</span></div></div></div>' +
-      '<div class="card"><div class="hd"><span>♫ 最近在听与在追</span><span style="font-size:11px;color:#b3446f;">单曲循环</span></div><div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.6);padding:10px;border-radius:12px;"><img src="/img/photos/202.jpg" style="width:46px;height:46px;border-radius:10px;object-fit:cover;"><div><div style="font-size:13px;font-weight:800;">スパークル (Sparkle)</div><div style="font-size:11px;color:#6d5f66;">RADWIMPS · 你的名字。</div></div></div><div style="font-size:12px;color:#5c4e55;line-height:1.6;"><b>近期重温：</b>《葬送的芙莉莲》·《紫罗兰永恒花园》</div></div>' +
-      '<div class="card"><div class="hd"><span>🛰 站点服务监控</span><span style="font-size:11px;color:#0f8a62;">全部正常</span></div><div style="display:flex;flex-direction:column;gap:7px;font-size:11.5px;">' +
-        '<div><div style="display:flex;justify-content:space-between;"><b>● EndlessLiu Blog</b><span>42 ms</span></div><div class="up">' + upBars + '</div></div>' +
-        '<div><div style="display:flex;justify-content:space-between;"><b>● GitHub Pages</b><span>36 ms</span></div><div class="up">' + upBars + '</div></div>' +
-        '<div><div style="display:flex;justify-content:space-between;"><b>● Photo Gallery</b><span>48 ms</span></div><div class="up">' + upBars + '</div></div>' +
-      '</div></div>' +
-      '<div class="q2"><a class="qt" href="/">📚 博客</a><a class="qt" href="/moments/">🐍 动态</a><a class="qt" href="/projects/">💻 项目</a><a class="qt" href="/photos/">📷 照片墙</a></div>' +
-    '</main>' +
-    '<script>(function(){var slots=[[0,8,"🌙 休息充电"],[8,12,"📚 上午图书馆 · 408"],[12,14,"🍜 东苑干饭 & 午休"],[14,19,"💻 专业课 & 写代码"],[19,21,"🏃 操场夜跑训练"],[21,24,"✨ 博客折腾 & 复盘"]];function tick(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();var cur=slots.find(function(x){return h>=x[0]&&h<x[1];})||slots[0];var total=(cur[1]-cur[0])*3600,el=(h-cur[0])*3600+m*60+s,left=Math.max(0,total-el);var pad=function(v){return String(v).padStart(2,"0");};document.getElementById("st-phase").textContent=cur[2];document.getElementById("st-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);document.getElementById("st-bar").style.width=Math.round(el/total*100)+"%";}tick();setInterval(tick,1000);})();</script>' +
-    '</body></html>';
-}
+/* 独立 /status/ 看板页面已按需下线，408 进度与奔跑数据保留在 status.yml 供全站复用 */

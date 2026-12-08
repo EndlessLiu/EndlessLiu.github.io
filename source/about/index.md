@@ -35,6 +35,8 @@ comments: false
     <a class="el-about-social" href="https://space.bilibili.com/474189920" target="_blank" rel="noopener" title="哔哩哔哩"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
     <a class="el-about-social" href="https://www.douyin.com/user/MS4wLjABAAAA55ENT3EUyM6GMUDZfL9ZA-sptwx83k2uV4Z6QjFi-LZDLYSo0qVwmS-O-Z47ddCi" target="_blank" rel="noopener" title="抖音"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
     <a class="el-about-social" href="https://www.xiaohongshu.com/user/profile/5e9a29330000000001009fe0" target="_blank" rel="noopener" title="小红书"><i class="el-icon-xhs" aria-hidden="true"></i></a>
+    <a class="el-about-social" href="https://x.com/czliuxcy" target="_blank" rel="noopener" title="X (Twitter)"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+    <a class="el-about-social" href="https://www.instagram.com/czliu051003/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
   </div>
 </section>
 
@@ -63,6 +65,7 @@ comments: false
     <span class="el-mbti__label">PERSONALITY PROFILE</span>
     <span class="el-mbti__label-zh">人格档案</span>
     <span class="el-mbti__head-line" aria-hidden="true"></span>
+    <span class="el-mbti__badge">ISFJ · 守护者</span>
   </div>
 
   <div class="el-mbti__hero">
@@ -132,6 +135,94 @@ comments: false
     <div class="el-about-item"><i class="fas fa-music" aria-hidden="true"></i><span>音乐（单曲循环爱好者）</span></div>
     <div class="el-about-item"><i class="fas fa-gamepad" aria-hidden="true"></i><span>游戏</span></div>
     <div class="el-about-item"><i class="fas fa-running" aria-hidden="true"></i><span>跑步</span></div>
+  </div>
+</section>
+
+<section class="el-pacts" id="el-pacts" aria-label="时光之约">
+  <div class="el-pacts__head">
+    <div class="el-pacts__title-wrap">
+      <div class="el-pacts__kicker">
+        <span class="el-pacts__label">TIME CAPSULE</span>
+        <span class="el-pacts__label-zh">时光之约</span>
+      </div>
+      <h2 class="el-pacts__title">写给未来的三场赴约</h2>
+    </div>
+    <span class="el-pacts__meta">立约于 2026-12 · 2028 考研 → 2029 → 2031</span>
+  </div>
+  <div class="el-pacts__grid">
+    <article class="el-pact-card el-pact-card--y1" data-status="ongoing">
+      <span class="el-pact-stamp" aria-hidden="true">已赴约 ✓</span>
+      <div class="el-pact-card__top">
+        <span class="el-pact-pill is-brass">01 · 一年之约</span>
+        <span class="el-pact-year">2028 考研</span>
+      </div>
+      <h3 class="el-pact-card__heading">考上研究生</h3>
+      <p class="el-pact-card__desc">把 408 四科和数学英语啃透，给大学四年的沉淀交出一份不留遗憾的答卷。</p>
+      <div class="el-pact-card__foot">
+        <div class="el-pact-countdown">
+          <span>距 2028 考研初试约</span>
+          <strong class="el-pact-days" data-pact-date="2027-12-18T00:00:00+08:00">-- 天</strong>
+        </div>
+        <div class="el-pact-stages" aria-label="考研阶段">
+          <span class="is-on">一轮</span>
+          <span>强化</span>
+          <span>冲刺</span>
+          <span>上岸</span>
+        </div>
+      </div>
+    </article>
+    <article class="el-pact-card el-pact-card--y3" data-status="ongoing">
+      <span class="el-pact-stamp" aria-hidden="true">已赴约 ✓</span>
+      <div class="el-pact-card__top">
+        <span class="el-pact-pill is-mint">02 · 三年之约</span>
+        <span class="el-pact-year">2029</span>
+      </div>
+      <h3 class="el-pact-card__heading">练一个很好的身材，学好英语</h3>
+      <p class="el-pact-card__desc">在跑道与力量训练里雕刻自律体态；把英语从应试工具变成能自由看世界的翅膀。</p>
+      <div class="el-pact-card__foot">
+        <div class="el-pact-countdown">
+          <span>长期主义双轨</span>
+          <strong class="el-pact-days is-mint" data-pact-date="2029-12-08T00:00:00+08:00">-- 天</strong>
+        </div>
+        <div class="el-pact-tracks">
+          <div class="el-pact-track">
+            <b>体态与力量</b>
+            <span>跑步 + 规律塑形</span>
+          </div>
+          <div class="el-pact-track">
+            <b class="is-ice">流利英语</b>
+            <span>无障碍阅读与交流</span>
+          </div>
+        </div>
+      </div>
+    </article>
+    <div class="el-pact-flip" id="el-pact-letter" role="button" tabindex="0" aria-pressed="false" aria-label="五年之约：点击拆封查看写给未来的悄悄话" data-status="ongoing">
+      <div class="el-pact-flip__inner">
+        <article class="el-pact-flip__face el-pact-flip__front">
+          <div class="el-pact-card__top">
+            <span class="el-pact-pill is-sakura">03 · 五年之约</span>
+            <span class="el-pact-year">2031</span>
+          </div>
+          <h3 class="el-pact-card__heading">找到一位有情有义的爱人</h3>
+          <p class="el-pact-card__desc">不设冷冰冰的进度条，只留一份温柔的期待——愿在对的时间，遇见能并肩看雪与晚风的人。</p>
+          <div class="el-pact-letter-foot">
+            <span class="el-pact-days-inline">静待花开 · <b data-pact-date="2031-12-08T00:00:00+08:00">-- 天</b>之约</span>
+            <span class="el-pact-seal-btn">✉ 点击拆封</span>
+          </div>
+        </article>
+        <article class="el-pact-flip__face el-pact-flip__back">
+          <div class="el-pact-card__top">
+            <span class="el-pact-pill is-sakura">致 2031 年的我</span>
+            <span class="el-pact-year">✦ 已拆封</span>
+          </div>
+          <p class="el-pact-letter-quote">“不赶时间，先把各自活成很棒、很舒展的人。如果五年后的你已经牵起那个有情有义的人的手，记得回到这里，亲手把这张卡片点亮。”</p>
+          <div class="el-pact-letter-foot">
+            <span>— 2026 冬 · EndlessLiu</span>
+            <span class="el-pact-seal-btn">↻ 封回信笺</span>
+          </div>
+        </article>
+      </div>
+    </div>
   </div>
 </section>
 

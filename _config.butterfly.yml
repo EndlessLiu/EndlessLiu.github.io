@@ -18,22 +18,21 @@ nav:
   fixed: true
 
 menu:
-  主页: / || fas fa-home
-  文章: /archives/ || fas fa-archive
+  画廊: / || fas fa-home
+  博客: /blog/ || fas fa-book-open
   动态: /moments/ || fas fa-heart
-  我的||fas fa-user:
-    生活奔跑: /life/ || fas fa-running
-    照片墙: /photos/ || fas fa-images
-    关于我: /about/ || fas fa-id-card
-  探索||fas fa-compass:
-    项目展示: /projects/ || fas fa-code
-    实时状态: /status/ || fas fa-chart-pie
+  数字花园||fas fa-compass:
+    文章归档: /archives/ || fas fa-archive
     分类: /categories/ || fas fa-folder-open
     标签: /tags/ || fas fa-tags
-  连接||fas fa-link:
+    项目展示: /projects/ || fas fa-code
+    照片墙: /photos/ || fas fa-images
+  我的与连接||fas fa-user:
+    跑步数据: /running/ || fas fa-stopwatch
+    生活奔跑: /life/ || fas fa-running
+    关于我: /about/ || fas fa-id-card
     友链: /friends/ || fas fa-user-friends
     留言板: /guestbook/ || fas fa-comment-dots
-    入口门户: /portal/ || fas fa-door-open
 
 # --------------------------------------
 # Code Blocks Settings
@@ -64,6 +63,8 @@ social:
   fab fa-tiktok: https://www.douyin.com/user/MS4wLjABAAAA55ENT3EUyM6GMUDZfL9ZA-sptwx83k2uV4Z6QjFi-LZDLYSo0qVwmS-O-Z47ddCi || 抖音 || '#000000'
   # 小红书 FA 里没有，图标由 custom.css 的 .el-icon-xhs 用 mask 内联提供
   el-icon-xhs: https://www.xiaohongshu.com/user/profile/5e9a29330000000001009fe0 || 小红书 || '#FF2442'
+  fab fa-x-twitter: https://x.com/czliuxcy || X (Twitter) || '#111111'
+  fab fa-instagram: https://www.instagram.com/czliu051003/ || Instagram || '#E4405F'
   # fas fa-envelope: mailto:xxxxxx@gmail.com || Email || '#4a7dbe'
 
 # --------------------------------------
@@ -80,10 +81,10 @@ avatar:
 disable_top_img: false
 
 # If the banner of page not setting, it will show the default_top_img
-default_top_img: /img/hyxhn.jpg
+default_top_img: /img/二次元/9.jpg
 
 # The banner image of index page
-index_img: /img/hyxhn.jpg
+index_img: /img/二次元/9.jpg
 
 # The banner image of archive page
 archive_img:
@@ -119,7 +120,7 @@ footer_img: false
 #    分支命中，助手再包一层 → `background-image: url(/url(/img/x.webp))`，
 #    是无效 CSS，整条声明被浏览器丢弃，背景图就没了。
 #    对照主题自己的写法：本文件 error_page 段用的是 `background: /img/error-page.png`。
-background: /img/hyxhn.jpg
+background: /img/二次元/9.jpg
 
 cover:
   # Disable the cover or not
@@ -337,7 +338,7 @@ aside:
   card_recent_post:
     enable: true
     # If set 0 will show all
-    limit: 5
+    limit: 4
     # Sort: date / updated
     sort: date
     sort_order:
@@ -358,7 +359,7 @@ aside:
   card_tags:
     enable: true
     # If set 0 will show all
-    limit: 40
+    limit: 18
     color: false
     custom_colors:
     # Order of tags, random/name/length
@@ -856,7 +857,7 @@ preloader:
 enter_transitions: true
 
 # Default display mode - light (default) / dark
-display_mode: light
+display_mode: dark
 
 # Configuration for beautifying the content of the article
 beautify:
@@ -1167,14 +1168,18 @@ inject:
     - <link rel="stylesheet" href="/css/mascot.css">
     # SEKAI 2.0 统一视觉体系（2 栏等高零留白 + 贪吃蛇动态 + 全宽 Bento 页脚）
     - <link rel="stylesheet" href="/css/sekai-2.css">
+    # 独立跑步数据页样式（COROS 中国区）
+    - <link rel="stylesheet" href="/css/running.css">
+    # 一馆七厅 · 深夜画廊同源统一壳层样式（必须排在最后，统一顶栏/展厅门牌/左目录/深浅双态）
+    - <link rel="stylesheet" href="/css/gallery-wings.css">
     # ---- 抢在首次绘制之前把外观状态落下去 ----
     # 为什么必须内联在 <head>、不能等 bottom 的 appearance.js：
     # 等脚本执行时第一帧已经画完了，用户会先看见默认色相/默认主题闪一下再跳变。
     # 位置由 head.pug 保证：inject_head_js（主题自己的暗色初始化）在第 60 行，
     # injectHead 在第 77 行 —— 我们的脚本**在主题之后**跑，不会互相抢。
     # 因此这里只做两件主题不管的事：
-    #   1) 覆写 --accent-hue（默认 346 樱云拂晓粉，与头像及横幅自然呼应）；
-    #   2) 首次访问默认清透浅色模式；若用户已保存偏好则优先遵循。
+    #   1) 覆写 --accent-hue（默认 346 樱云拂晓粉，联动自定义色相）；
+    #   2) 首次访问默认「深夜微光展厅」(dark)，与 / 深夜画廊无缝衔接；若用户已保存偏好则优先遵循。
     - |
       <script>
       (function () {
@@ -1193,7 +1198,7 @@ inject:
               var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
               r.dataset.theme = mq && mq.matches ? 'dark' : 'light';
             } else {
-              r.dataset.theme = 'light';
+              r.dataset.theme = 'dark';
             }
           }
         } catch (e) { /* 隐私模式 / 沙箱里 localStorage 会抛，静默退回默认外观 */ }
@@ -1230,6 +1235,10 @@ inject:
     # SEKAI 2.0 全站交互与动态贪吃蛇引擎
     - <script src="/js/sekai-core.js"></script>
     - <script src="/js/sekai-snake.js"></script>
+    # 独立跑步数据页交互（年份/月份/类型筛选与排序）
+    - <script src="/js/running.js"></script>
+    # 一馆七厅 · 深夜画廊全站漫游交互（楼层导览 / 策展双幕 / 左目录折叠 / Ambient 溢光）
+    - <script src="/js/gallery-wings.js"></script>
 
 # CDN Settings
 # Don't modify the following settings unless you know how they work
