@@ -3,9 +3,9 @@
    --------------------------------------------------------------------------
    职责（完全兼容 Butterfly PJAX，零破坏既有业务页面内容）：
      1. 自动识别当前 URL 所属展厅（01~07），实时更新顶栏展厅铭牌与 Ambient 氛围溢光
-     2. 组装三段分离悬浮顶栏（左：品牌+七厅楼层导览 / 中：精简导航 / 右：⌘K+色相+昼夜）
+     2. 组装三段分离悬浮顶栏（左：品牌+七厅楼层导览 L1 / 中：当前展厅语境子栏 L2 / 右：⌘K+色相+昼夜）
      3. /blog/ 策展双幕橱窗（4 幅二次元藏画切换 + Ambient 联动变色）
-     4. 文章详情页：无 404 文首铭牌 + 左侧目录一键折叠/展开宽屏专注阅读
+     4. 文章详情页：无 404 文首铭牌 + 顶栏阅读进度 + 左侧目录一键折叠/展开宽屏专注阅读
      5. 02~07 功能专页：注入紧凑 EX.0x 门牌信息与微型藏画缩略预览
    ========================================================================== */
 
@@ -17,6 +17,7 @@
       id: '01',
       name: '阅读展厅',
       en: 'ARTICLES · /blog/',
+      cnSub: '博客文章 · /blog/',
       route: '/blog/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/9.jpg',
       climate: '暖金书房浮尘',
@@ -28,6 +29,7 @@
       id: '02',
       name: '影像展厅',
       en: 'GALLERY · /photos/',
+      cnSub: '摄影照片墙 · /photos/',
       route: '/photos/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/Camera_XHS_1790510745902notes_pre_post_1040g3k83.jpg',
       climate: '暗房暖光散景',
@@ -39,6 +41,7 @@
       id: '03',
       name: '奔跑展厅',
       en: 'MARATHON · /running/',
+      cnSub: '马拉松与跑量 · /running/',
       route: '/running/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/5.jpg',
       climate: '星海蓝调夜跑',
@@ -50,6 +53,7 @@
       id: '04',
       name: '工坊展厅',
       en: 'PROJECTS · /projects/',
+      cnSub: '开源项目集 · /projects/',
       route: '/projects/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/10.jpg',
       climate: '水镜星夜代码',
@@ -61,6 +65,7 @@
       id: '05',
       name: '邻里展厅',
       en: 'FRIENDS · /friends/',
+      cnSub: '友链与留言 · /friends/',
       route: '/friends/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/7.jpg',
       climate: '春日樱吹雪',
@@ -72,6 +77,7 @@
       id: '06',
       name: '雪落展厅',
       en: 'SNOWFALL · /about/',
+      cnSub: '关于我与 408 · /about/',
       route: '/about/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/girl.webp',
       climate: '雪落山静微雪',
@@ -83,6 +89,7 @@
       id: '07',
       name: '跃动展厅',
       en: 'MOMENTS · /moments/',
+      cnSub: '日常动态与贪吃蛇 · /moments/',
       route: '/moments/',
       img: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/4.jpg',
       climate: '晨曦流光星雾',
@@ -177,6 +184,14 @@
     return WINGS[0];
   }
 
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function setAmbientImage(url) {
     var art = document.getElementById('gw-ambient-art');
     if (art && url) {
@@ -205,7 +220,7 @@
           '<img class="gw-floor-thumb" src="' + w.img + '" alt="' + w.name + '" loading="lazy">' +
           '<div class="gw-floor-meta">' +
             '<div class="gw-floor-title"><span>' + w.id + '</span><span>·</span><span>' + w.name + '</span></div>' +
-            '<div class="gw-floor-sub">' + w.en + '</div>' +
+            '<div class="gw-floor-sub">' + (w.cnSub || w.en) + '</div>' +
           '</div>' +
           '<span class="gw-floor-stat">' + w.statFmt(stats) + '</span>' +
         '</a>'
@@ -219,8 +234,8 @@
       '</div>' +
       '<div class="gw-floor-list">' + itemsHtml + '</div>' +
       '<div class="gw-floor-foot">' +
-        '<a href="/" data-pjax-state="false">🖼️ 返回主门户：深夜画廊 /</a>' +
-        '<a href="/harbor/" data-pjax-state="false">🌊 3D 海湾</a>' +
+        '<a href="/" data-gw-full="1" data-pjax-state="false">🖼️ 返回主门户：深夜画廊 /</a>' +
+        '<a href="/harbor/" data-gw-full="1" data-pjax-state="false">🌊 3D 海湾</a>' +
       '</div>';
   }
 
@@ -263,9 +278,18 @@
         blogInfo.appendChild(wingBtn);
       }
       wingBtn.innerHTML =
+        '<svg class="gw-wing-btn__grid" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+          '<rect x="1.5" y="1.5" width="5" height="5" rx="1.2"></rect>' +
+          '<rect x="9.5" y="1.5" width="5" height="5" rx="1.2"></rect>' +
+          '<rect x="1.5" y="9.5" width="5" height="5" rx="1.2"></rect>' +
+          '<rect x="9.5" y="9.5" width="5" height="5" rx="1.2"></rect>' +
+        '</svg>' +
         '<span>' + activeWing.id + ' · ' + activeWing.name + '</span>' +
         '<span class="gw-wing-btn__chev" aria-hidden="true">▾</span>';
     }
+
+    // 1.5) 中胶囊注入当前展厅 L2 语境子栏（方案一：左切展厅 × 中切当前展厅子视图）
+    renderContextualSubnav(activeWing);
 
     // 2) 右胶囊聚合：⌘K + Dream Palette + 晨光/深夜按钮
     var tools = nav.querySelector('.gw-nav-tools');
@@ -296,6 +320,244 @@
     syncThemeLabel();
 
     ensureFloorMap(activeWing);
+  }
+
+  /* ---------------------------------------------------------------------
+     1.5 中胶囊 L2 语境子导航（随当前展厅动态切换，零平级重复）
+     --------------------------------------------------------------------- */
+  function buildSubnavItems(activeWing) {
+    var p = (window.location.pathname || '/').toLowerCase();
+    var header = document.getElementById('page-header');
+    var isPost = !!(header && header.classList.contains('post-bg'));
+
+    // 文章详情页：返回阅读展厅 + 标题 + 实时进度 + 目录开关
+    if (isPost) {
+      var titleEl = document.querySelector('#post-info .post-title');
+      var titleText = titleEl ? titleEl.textContent.trim() : document.title;
+      var hasToc = !!document.getElementById('card-toc');
+      return {
+        mode: 'post',
+        title: titleText,
+        hasToc: hasToc
+      };
+    }
+
+    // 01 阅读展厅：精选流 / 归档 / 分类 / 标签
+    if (activeWing.id === '01') {
+      var onArchives = p.indexOf('/archives') === 0;
+      var onCategories = p.indexOf('/categories') === 0;
+      var onTags = p.indexOf('/tags') === 0;
+      var onFeed = !onArchives && !onCategories && !onTags;
+      return {
+        mode: 'links',
+        items: [
+          { type: 'link', label: '精选流', href: '/blog/', active: onFeed },
+          { type: 'link', label: '归档', href: '/archives/', active: onArchives },
+          { type: 'link', label: '分类', href: '/categories/', active: onCategories },
+          { type: 'link', label: '标签', href: '/tags/', active: onTags }
+        ]
+      };
+    }
+
+    // 02 影像展厅：直接镜像页面真实照片墙分类筛选按钮 [data-pw-cat]
+    if (activeWing.id === '02') {
+      var pwTabs = Array.prototype.slice.call(document.querySelectorAll('.pw-tab[data-pw-cat]'));
+      if (pwTabs.length > 0) {
+        var picked = pwTabs.slice(0, 6).map(function (btn) {
+          var catVal = btn.getAttribute('data-pw-cat') || 'all';
+          var lblEl = btn.querySelector('.pw-tab__label');
+          var lbl = lblEl ? lblEl.textContent.trim() : btn.textContent.trim();
+          return {
+            type: 'trigger',
+            label: lbl,
+            selector: '.pw-tab[data-pw-cat="' + catVal.replace(/"/g, '\\"') + '"]',
+            scrollTo: '.pw-tabs, #pw-wall',
+            active: btn.classList.contains('is-active')
+          };
+        });
+        return { mode: 'links', items: picked };
+      }
+      return {
+        mode: 'links',
+        items: [
+          { type: 'anchor', label: '全部实拍', selector: '#page-header', active: true }
+        ]
+      };
+    }
+
+    // 03 奔跑展厅：跑力数据 / 生活奔跑
+    if (activeWing.id === '03') {
+      var onLife = p.indexOf('/life') === 0;
+      return {
+        mode: 'links',
+        items: [
+          { type: 'link', label: '跑力数据', href: '/running/', active: !onLife },
+          { type: 'link', label: '生活奔跑', href: '/life/', active: onLife }
+        ]
+      };
+    }
+
+    // 04 工坊展厅：直接镜像页面真实项目筛选按钮 #sk-proj-filters [data-pcat]
+    if (activeWing.id === '04') {
+      var projDefs = [
+        { key: 'all', label: '全部作品' },
+        { key: 'system', label: '课程与系统' },
+        { key: 'ai', label: 'AI & 工具' },
+        { key: 'web', label: 'Web & 博客' }
+      ];
+      var projItems = [];
+      projDefs.forEach(function (d) {
+        var realBtn = document.querySelector('#sk-proj-filters [data-pcat="' + d.key + '"]');
+        if (realBtn) {
+          projItems.push({
+            type: 'trigger',
+            label: d.label,
+            selector: '#sk-proj-filters [data-pcat="' + d.key + '"]',
+            scrollTo: '#sk-proj-filters',
+            active: realBtn.classList.contains('is-active')
+          });
+        }
+      });
+      if (projItems.length > 0) {
+        return { mode: 'links', items: projItems };
+      }
+      return {
+        mode: 'links',
+        items: [{ type: 'link', label: '全部作品', href: '/projects/', active: true }]
+      };
+    }
+
+    // 05 邻里展厅：友链大厅 / 来客留言簿
+    if (activeWing.id === '05') {
+      var onGuestbook = p.indexOf('/guestbook') === 0;
+      return {
+        mode: 'links',
+        items: [
+          { type: 'link', label: '友链大厅', href: '/friends/', active: !onGuestbook },
+          { type: 'link', label: '来客留言簿', href: '/guestbook/', active: onGuestbook }
+        ]
+      };
+    }
+
+    // 06 雪落展厅：关于页真实章节锚点
+    if (activeWing.id === '06') {
+      var aboutItems = [
+        { type: 'anchor', label: '个人档案', selector: '.el-about-profile, #page-header', active: true }
+      ];
+      if (document.querySelector('#el-mbti')) {
+        aboutItems.push({ type: 'anchor', label: 'MBTI 人格', selector: '#el-mbti', active: false });
+      }
+      if (document.querySelector('#el-pacts')) {
+        aboutItems.push({ type: 'anchor', label: '时光之约', selector: '#el-pacts', active: false });
+      }
+      if (document.querySelector('.el-shelf, .el-about-likes')) {
+        aboutItems.push({ type: 'anchor', label: '兴趣与书架', selector: '.el-about-likes, .el-shelf', active: false });
+      }
+      if (document.querySelector('#el-site')) {
+        aboutItems.push({ type: 'anchor', label: '关于本站', selector: '#el-site', active: false });
+      }
+      return { mode: 'links', items: aboutItems };
+    }
+
+    // 07 跃动展厅：直接镜像真实动态筛选 #mj-filter-pills [data-mj-f]
+    if (activeWing.id === '07') {
+      var mjDefs = [
+        { key: 'all', label: '全部动态' },
+        { key: 'run', label: '夜跑' },
+        { key: 'study', label: '408 学习' },
+        { key: 'code', label: '折腾灵感' },
+        { key: 'anime', label: '二次元' }
+      ];
+      var mjItems = [];
+      mjDefs.forEach(function (d) {
+        var realBtn = document.querySelector('#mj-filter-pills [data-mj-f="' + d.key + '"]');
+        if (realBtn) {
+          mjItems.push({
+            type: 'trigger',
+            label: d.label,
+            selector: '#mj-filter-pills [data-mj-f="' + d.key + '"]',
+            scrollTo: '#mj-filter-pills',
+            active: realBtn.classList.contains('is-on')
+          });
+        }
+      });
+      if (mjItems.length === 0) {
+        mjItems.push({ type: 'link', label: '全部动态', href: '/moments/', active: true });
+      }
+      return { mode: 'links', items: mjItems };
+    }
+
+    return {
+      mode: 'links',
+      items: [{ type: 'link', label: activeWing.name, href: activeWing.route, active: true }]
+    };
+  }
+
+  function renderContextualSubnav(activeWing) {
+    var menus = document.getElementById('menus');
+    if (!menus) return;
+
+    var subnav = menus.querySelector('.gw-subnav');
+    if (!subnav) {
+      subnav = document.createElement('div');
+      subnav.className = 'gw-subnav';
+      subnav.setAttribute('role', 'navigation');
+      subnav.setAttribute('aria-label', '当前展厅子导航');
+      var toggleMenu = document.getElementById('toggle-menu');
+      if (toggleMenu && toggleMenu.parentNode === menus) {
+        menus.insertBefore(subnav, toggleMenu);
+      } else {
+        menus.appendChild(subnav);
+      }
+    }
+
+    var spec = buildSubnavItems(activeWing);
+    if (spec.mode === 'post') {
+      var collapsed = document.body.classList.contains('gw-toc-collapsed');
+      subnav.classList.add('is-post-mode');
+      subnav.innerHTML =
+        '<a class="gw-subnav__item gw-subnav__back" href="/blog/" title="返回阅读展厅">← 阅读</a>' +
+        '<button type="button" class="gw-subnav__post-title" data-gw-top="1" title="' + escHtml(spec.title) + '">' + escHtml(spec.title) + '</button>' +
+        '<span class="gw-subnav__pct" id="gw-read-pct">0%</span>' +
+        (spec.hasToc
+          ? '<button type="button" class="gw-subnav__item gw-subnav__toc" id="gw-nav-toc-btn">' + (collapsed ? '展开目录' : '目录') + '</button>'
+          : '');
+      updateReadProgress();
+    } else {
+      subnav.classList.remove('is-post-mode');
+      subnav.innerHTML = spec.items.map(function (it) {
+        var cls = 'gw-subnav__item' + (it.active ? ' is-active' : '');
+        if (it.type === 'link') {
+          var fullAttr = it.full ? ' data-gw-full="1" data-pjax-state="false"' : '';
+          return '<a class="' + cls + '" href="' + escHtml(it.href) + '"' + fullAttr + '>' + escHtml(it.label) + '</a>';
+        }
+        if (it.type === 'trigger') {
+          return '<button type="button" class="' + cls + '" data-gw-trigger="' + escHtml(it.selector) + '" data-gw-scroll="' + escHtml(it.scrollTo || '') + '">' + escHtml(it.label) + '</button>';
+        }
+        return '<button type="button" class="' + cls + '" data-gw-anchor="' + escHtml(it.selector) + '">' + escHtml(it.label) + '</button>';
+      }).join('');
+    }
+
+    document.documentElement.classList.add('gw-l2-ready');
+  }
+
+  var readPctRaf = 0;
+  function updateReadProgress() {
+    var pctEl = document.getElementById('gw-read-pct');
+    if (!pctEl) return;
+    var doc = document.documentElement;
+    var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+    var maxScroll = Math.max(1, (doc.scrollHeight || document.body.scrollHeight) - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+    pctEl.textContent = pct + '%';
+  }
+
+  function smoothScrollToTarget(selector) {
+    if (!selector) return;
+    var target = document.querySelector(selector);
+    if (!target) return;
+    var y = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 76;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
   /* ---------------------------------------------------------------------
@@ -407,6 +669,10 @@
     if (pill) {
       pill.textContent = active ? '⇥ 展开左侧目录' : '⇤ 收起目录 · 宽屏专注';
     }
+    var navToc = document.getElementById('gw-nav-toc-btn');
+    if (navToc) {
+      navToc.textContent = active ? '展开目录' : '目录';
+    }
   }
 
   function enhancePostHeader() {
@@ -454,7 +720,7 @@
     var box = document.getElementById('page-site-info');
     if (!box || box.querySelector('.gw-plaque-meta')) return;
 
-    var h1 = box.querySelector('h1.site-title');
+    var h1 = box.querySelector('#site-title, h1.site-title');
     var meta = document.createElement('div');
     meta.className = 'gw-plaque-meta';
 
@@ -512,14 +778,77 @@
         return;
       }
 
-      if (t.closest('#gw-toc-toggle-pill') || t.closest('.gw-toc-mini-btn')) {
+      if (t.closest('#gw-toc-toggle-pill') || t.closest('.gw-toc-mini-btn') || t.closest('#gw-nav-toc-btn')) {
         var nowCollapsed = document.body.classList.contains('gw-toc-collapsed');
         applyTocCollapsed(!nowCollapsed, true);
         return;
       }
 
-      if (t.closest('#gw-floor-map a')) {
+      // 中胶囊 L2：文章标题点回顶部
+      if (t.closest('.gw-subnav [data-gw-top]')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // 中胶囊 L2：触发页面内真实筛选按钮（照片墙 / 项目 / 动态）
+      var trigBtn = t.closest('.gw-subnav [data-gw-trigger]');
+      if (trigBtn) {
+        var sel = trigBtn.getAttribute('data-gw-trigger');
+        var scrollSel = trigBtn.getAttribute('data-gw-scroll');
+        var realTarget = sel ? document.querySelector(sel) : null;
+        if (realTarget) {
+          realTarget.click();
+          var siblings = trigBtn.parentNode ? trigBtn.parentNode.querySelectorAll('.gw-subnav__item') : [];
+          Array.prototype.forEach.call(siblings, function (el) { el.classList.remove('is-active'); });
+          trigBtn.classList.add('is-active');
+          if (scrollSel) {
+            var scrollNode = document.querySelector(scrollSel);
+            if (scrollNode) {
+              var rect = scrollNode.getBoundingClientRect();
+              if (rect.top < 64 || rect.top > window.innerHeight * 0.62) {
+                smoothScrollToTarget(scrollSel);
+              }
+            }
+          }
+        }
+        return;
+      }
+
+      // 中胶囊 L2：页内章节平滑定位（关于页等）
+      var ancBtn = t.closest('.gw-subnav [data-gw-anchor]');
+      if (ancBtn) {
+        var ancSel = ancBtn.getAttribute('data-gw-anchor');
+        smoothScrollToTarget(ancSel);
+        var ancSiblings = ancBtn.parentNode ? ancBtn.parentNode.querySelectorAll('.gw-subnav__item') : [];
+        Array.prototype.forEach.call(ancSiblings, function (el) { el.classList.remove('is-active'); });
+        ancBtn.classList.add('is-active');
+        return;
+      }
+
+      // 页面内筛选按钮被直接点击时，反向同步顶栏 L2 高亮
+      if (t.closest('.pw-tab[data-pw-cat]') || t.closest('#sk-proj-filters [data-pcat]') || t.closest('#mj-filter-pills [data-mj-f]')) {
+        window.setTimeout(function () {
+          renderContextualSubnav(detectWing());
+        }, 30);
+        return;
+      }
+
+      // L1 七厅导览 & L2 子栏链接：内部 Butterfly 页走 PJAX 不断音，独立全屏页走整页跳转
+      var navLink = t.closest('#gw-floor-map a, .gw-subnav a');
+      if (navLink && navLink.href) {
         setFloorOpen(false);
+        if (navLink.getAttribute('data-gw-full') === '1') {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.href = navLink.href;
+          return;
+        }
+        if (window.pjax && typeof window.pjax.loadUrl === 'function' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.pjax.loadUrl(navLink.href);
+          return;
+        }
         return;
       }
 
@@ -527,6 +856,15 @@
         setFloorOpen(false);
       }
     });
+
+    window.addEventListener('scroll', function () {
+      if (!document.getElementById('gw-read-pct')) return;
+      if (readPctRaf) return;
+      readPctRaf = window.requestAnimationFrame(function () {
+        readPctRaf = 0;
+        updateReadProgress();
+      });
+    }, { passive: true });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') setFloorOpen(false);

@@ -117,8 +117,42 @@
     });
   }
 
+  /* 时光之约：实时倒计时天数 + 五年火漆信笺翻转拆封 */
+  function initPacts() {
+    var root = document.getElementById('el-pacts');
+    if (!root) return;
+
+    var now = Date.now();
+    root.querySelectorAll('[data-pact-date]').forEach(function (el) {
+      var target = new Date(el.getAttribute('data-pact-date')).getTime();
+      if (!isFinite(target)) return;
+      var diffDays = Math.ceil((target - now) / 86400000);
+      if (diffDays <= 0) {
+        el.textContent = '已到赴约日';
+      } else {
+        el.textContent = diffDays + ' 天';
+      }
+    });
+
+    var letter = document.getElementById('el-pact-letter');
+    if (letter && letter.dataset.bound !== '1') {
+      letter.dataset.bound = '1';
+      function toggleLetter() {
+        var flipped = letter.classList.toggle('is-flipped');
+        letter.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+      }
+      letter.addEventListener('click', toggleLetter);
+      letter.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleLetter();
+        }
+      });
+    }
+  }
+
   function boot() {
-    if (!document.querySelector('.el-mbti, .el-site')) return;
+    if (!document.querySelector('.el-mbti, .el-site, .el-pacts')) return;
 
     var mbti = document.getElementById('el-mbti');
 
@@ -139,6 +173,7 @@
 
     initUptime();
     initNowMe();
+    initPacts();
   }
 
   if (document.readyState === 'loading') {

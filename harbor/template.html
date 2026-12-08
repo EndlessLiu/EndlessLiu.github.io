@@ -917,7 +917,7 @@
       { id: 'projects', podIndex: 8, podNo: '09', name: '项目作品', stat: PROJECT_COUNT + ' 个作品', route: '/projects/', accent: '#a5b4fc', desc: '把课本知识写成代码，把代码做成可交互系统的作品展厅。', items: TOP_PROJECTS },
       { id: 'friends', podIndex: 10, podNo: '11', name: '友链邻里', stat: (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘在航', route: '/friends/', accent: '#5eead4', desc: '每一位好友博客都是海面上一艘独立航行的船——人越多，海湾越热闹！', items: [{ k: '海湾舰队', v: '当前 ' + (Array.isArray(HD.fleet) ? HD.fleet.length : 6) + ' 艘友链船只在海湾巡航' }, { k: '空泊位', v: '点击码头右侧「⚓ 空泊位」申请靠岸' }] },
       { id: 'about', podIndex: 12, podNo: '13', name: '关于我', stat: 'EndlessLiu', route: '/about/', accent: '#fdba74', desc: 'CS 本科生 / 408 考研人 / 全马 ' + FULL_PB + ' 跑者——阅己 · 越己 · 悦己。', items: [{ k: '坐标', v: '江苏镇江' }, { k: '信条', v: '写代码，也奔跑在夜风里' }] },
-      { id: 'status', podIndex: 14, podNo: '15', name: '实时状态', stat: '408 · ' + STUDY_PCT + '%', route: '/status/', accent: '#c4b5fd', desc: '408 考研进度同步点亮东岸灯塔（当前进度 ' + STUDY_PCT + '%，随 status.yml 自动亮灯）。', items: [{ k: '408 进度', v: STUDY_PCT + '%（' + STUDY_SUBJECTS.slice(0, 2).map((s) => s.name + ' ' + s.pct + '%').join(' · ') + '）' }, { k: '海边歌单', v: MUSIC_DATA.playlist_name || '鲸鱼yyyi喜欢的音乐' }] }
+      { id: 'status', podIndex: 14, podNo: '15', name: '408 进度', stat: '408 · ' + STUDY_PCT + '%', route: '/about/', accent: '#c4b5fd', desc: '408 考研进度同步点亮东岸灯塔（当前进度 ' + STUDY_PCT + '%，随 status.yml 自动亮灯）。', items: [{ k: '408 进度', v: STUDY_PCT + '%（' + STUDY_SUBJECTS.slice(0, 2).map((s) => s.name + ' ' + s.pct + '%').join(' · ') + '）' }, { k: '海边歌单', v: MUSIC_DATA.playlist_name || '鲸鱼yyyi喜欢的音乐' }] }
     ];
 
     const FRIEND_FLEET_SPEC = Array.isArray(HD.fleet) && HD.fleet.length ? HD.fleet : [
@@ -926,7 +926,7 @@
       { id: 'f3', name: '示例博客二 · 轻风帆船', type: 'Boat_Sailboat', tag: '技术与随笔', desc: '来自 friends.yml：记录与分享技术路上的点点滴滴。', link: '/friends/', z: -24, xMin: 20, xMax: 95, speed: 1.5, dir: 1, startX: 34, accent: '#93c5fd' },
       { id: 'f4', name: '示例博客三 · 静谧帆船', type: 'Boat_Sailboat', tag: '随笔 · 安静的角落', desc: '来自 friends.yml：一个安静的角落，在蓝调海面迎风慢行。', link: '/friends/', z: 18, xMin: 18, xMax: 78, speed: 1.35, dir: -1, startX: 48, accent: '#a5f3fc' },
       { id: 'f5', name: '夜跑同路人 · 水上巴士', type: 'Boat_WaterBus', tag: '跑步与摄影', desc: '沿着跨海马拉松大桥下方海面巡航的快艇，与桥上的夜跑者遥相呼应。', link: '/running/', z: -54, xMin: -52, xMax: 110, speed: 3.3, dir: 1, startX: 72, accent: '#5eead4' },
-      { id: 'f6', name: '408 研友号 · 港口快艇', type: 'Boat_WaterBus', tag: 'CS · 考研上岸', desc: '绕着东岸 408 进度灯塔巡航的伙伴小艇，一起奔赴终点！', link: '/status/', z: -32, xMin: -46, xMax: 92, speed: 2.9, dir: -1, startX: -28, accent: '#c4b5fd' }
+      { id: 'f6', name: '408 研友号 · 港口快艇', type: 'Boat_WaterBus', tag: 'CS · 考研上岸', desc: '绕着东岸 408 进度灯塔巡航的伙伴小艇，一起奔赴终点！', link: '/about/', z: -32, xMin: -46, xMax: 92, speed: 2.9, dir: -1, startX: -28, accent: '#c4b5fd' }
     ];
 
     const GALLERY_PHOTOS = Array.isArray(HD.gallery) && HD.gallery.length ? HD.gallery : [
@@ -2302,8 +2302,8 @@
           ],
           specialLabel: '🎵 打开网易云音乐灯箱 & 海浪混音',
           onSpecial: () => openLandmark('music'),
-          enterLabel: '打开实时状态看板 →',
-          onEnter: () => triggerPortalWarp('/status/', '正在打开 Nozoki 实时状态看板…')
+          enterLabel: '前往关于与 408 档案 →',
+          onEnter: () => triggerPortalWarp('/about/', '正在前往关于与 408 档案…')
         });
       } else if (lmId === 'mooring') {
         flyCameraTo(new THREE.Vector3(21.5, 4.2, 12.5), new THREE.Vector3(15.5, 1.2, 2.2));
@@ -2326,8 +2326,8 @@
             { k: '当前亮灯', v: '已点亮 ' + (STUDY_PCT / 10).toFixed(1) + ' / 10 层（总进度 ' + STUDY_PCT + '%）' },
             ...STUDY_SUBJECTS.map((sb) => ({ k: sb.name, v: sb.pct + '%' + (sb.note ? ' · ' + sb.note : '') }))
           ],
-          enterLabel: '查看完整学习雷达 →',
-          onEnter: () => triggerPortalWarp('/status/', '正在查看 408 进度与实时状态…')
+          enterLabel: '前往关于与 408 档案 →',
+          onEnter: () => triggerPortalWarp('/about/', '正在前往关于与 408 档案…')
         });
       } else if (lmId === 'bookhouse') {
         flyCameraTo(new THREE.Vector3(-64.5, 6.4, -12.0), new THREE.Vector3(-82.5, 5.0, -22.0));
@@ -2373,8 +2373,8 @@
           ],
           specialLabel: '📷 切换纯净明信片模式（隐藏全部 UI）',
           onSpecial: () => togglePostcardMode(true),
-          enterLabel: '查看 408 实时状态 /status/ →',
-          onEnter: () => triggerPortalWarp('/status/', '正在打开实时状态看板…')
+          enterLabel: '前往关于与 408 档案 /about/ →',
+          onEnter: () => triggerPortalWarp('/about/', '正在前往关于与 408 档案…')
         });
       } else if (lmId === 'runtrack' || lmId === 'arch_start' || lmId === 'arch_finish') {
         const focusP = lmId === 'arch_start'

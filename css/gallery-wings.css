@@ -327,6 +327,13 @@ html[data-theme="light"] .gw-ambient-veil {
   background: rgba(253, 230, 138, 0.22);
 }
 
+.gw-wing-btn__grid {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
 .gw-wing-btn__chev {
   font-size: 10px;
   opacity: 0.85;
@@ -335,6 +342,97 @@ html[data-theme="light"] .gw-ambient-veil {
 
 .gw-wing-btn[aria-expanded="true"] .gw-wing-btn__chev {
   transform: rotate(180deg);
+}
+
+/* 中胶囊 L2：当前展厅动态语境子栏（方案一：左切展厅 × 中切子视图） */
+#nav #menus .gw-subnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+#nav #menus .gw-subnav__item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: var(--gw-text-sub) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+#nav #menus .gw-subnav__item:hover {
+  background: var(--gw-surface-sub) !important;
+  color: var(--gw-text) !important;
+}
+
+#nav #menus .gw-subnav__item.is-active {
+  background: var(--gw-brass-soft) !important;
+  border-color: var(--gw-border-brass) !important;
+  color: var(--gw-brass) !important;
+  font-weight: 700 !important;
+}
+
+#nav #menus .gw-subnav.is-post-mode {
+  gap: 6px;
+}
+
+#nav #menus .gw-subnav__back {
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  background: var(--gw-surface-sub) !important;
+}
+
+#nav #menus .gw-subnav__post-title {
+  max-width: 240px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--gw-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+#nav #menus .gw-subnav__post-title:hover {
+  color: var(--gw-brass);
+}
+
+#nav #menus .gw-subnav__pct {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--gw-brass-soft);
+  border: 1px solid var(--gw-border-brass);
+  color: var(--gw-brass);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+#nav #menus .gw-subnav__toc {
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  background: var(--gw-surface-sub) !important;
 }
 
 /* 中胶囊：精简 5 项导航（严格 nowrap 防竖排折行） */
@@ -1161,7 +1259,7 @@ body.gw-toc-collapsed #aside-content {
 
 /* ---------- 7. 02~07 功能展页紧凑展厅门牌头（零删除原页业务内容） ---------- */
 #page-header.not-home-page {
-  padding: 76px 16px 12px !important;
+  padding: 72px 16px 10px !important;
 }
 
 #page-header.not-home-page #page-site-info {
@@ -1172,8 +1270,8 @@ body.gw-toc-collapsed #aside-content {
   width: 100% !important;
   max-width: 1360px !important;
   margin: 0 auto !important;
-  padding: 20px 26px !important;
-  border-radius: 22px !important;
+  padding: 14px 22px !important;
+  border-radius: 20px !important;
   background: var(--gw-surface) !important;
   border: 1px solid var(--gw-border-brass) !important;
   box-shadow: var(--gw-shadow) !important;
@@ -1182,24 +1280,29 @@ body.gw-toc-collapsed #aside-content {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 20px !important;
+  gap: 18px !important;
   text-align: left !important;
   animation: none !important;
 }
 
+#page-header.not-home-page #page-site-info #site-title,
 #page-header.not-home-page #page-site-info h1.site-title {
   font-family: "Noto Serif SC", Georgia, serif !important;
-  font-size: clamp(22px, 2.6vw, 30px) !important;
+  font-size: clamp(20px, 2.2vw, 26px) !important;
   font-weight: 700 !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--gw-text) !important;
   color: var(--gw-text) !important;
   text-shadow: none !important;
-  margin: 4px 0 0 !important;
+  margin: 2px 0 0 !important;
 }
 
 .gw-plaque-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -1224,16 +1327,16 @@ body.gw-toc-collapsed #aside-content {
 }
 
 .gw-plaque-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   color: var(--gw-text-sub);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .gw-plaque-thumb {
-  width: 112px;
-  height: 70px;
-  border-radius: 13px;
+  width: 96px;
+  height: 58px;
+  border-radius: 12px;
   object-fit: cover;
   border: 1px solid var(--gw-border-brass);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
@@ -1309,6 +1412,14 @@ html[data-theme="dark"] .sk-life-hero {
   #nav #menus .menus_items {
     display: inline-flex !important;
   }
+  /* L2 语境子栏就绪后，桌面端隐藏原生平行菜单，仅在移动抽屉 #sidebar-menus 保留完整目录 */
+  html.gw-l2-ready #nav.hide-menu #menus .menus_items,
+  html.gw-l2-ready #nav #menus .menus_items {
+    display: none !important;
+  }
+  html.gw-l2-ready #nav #menus .gw-subnav {
+    display: inline-flex !important;
+  }
   #nav.hide-menu #toggle-menu,
   #nav #toggle-menu {
     display: none !important;
@@ -1316,9 +1427,13 @@ html[data-theme="dark"] .sk-life-hero {
 }
 
 @media (max-width: 1180px) {
-  #nav #menus .menus_item > .site-page {
+  #nav #menus .menus_item > .site-page,
+  #nav #menus .gw-subnav__item {
     padding: 0 10px !important;
     font-size: 12.5px !important;
+  }
+  #nav #menus .gw-subnav__post-title {
+    max-width: 165px;
   }
   .gw-theme-label {
     display: none;
@@ -1336,7 +1451,8 @@ html[data-theme="dark"] .sk-life-hero {
   #nav #menus {
     padding: 0 4px !important;
   }
-  #nav #menus .menus_items {
+  #nav #menus .menus_items,
+  #nav #menus .gw-subnav {
     display: none !important;
   }
   #nav #toggle-menu {
