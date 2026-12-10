@@ -2813,3 +2813,80 @@ html[data-theme="light"] .mj-modal {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   Twikoo 评论区同源适配（深夜微光 × 晨光美术馆双态暗金风格）
+   ========================================================================== */
+#twikoo-wrap {
+  color: var(--gw-text);
+}
+
+#twikoo .tk-comments-container,
+#twikoo .tk-submit {
+  background: transparent;
+}
+
+#twikoo .el-input-group__prepend {
+  background: var(--gw-surface-sub) !important;
+  border-color: var(--gw-border) !important;
+  color: var(--gw-text-sub) !important;
+  font-weight: 600;
+}
+
+#twikoo .el-input__inner,
+#twikoo .el-textarea__inner {
+  background: var(--gw-surface-sub) !important;
+  border-color: var(--gw-border) !important;
+  color: var(--gw-text) !important;
+  border-radius: 10px;
+}
+
+#twikoo .el-input__inner:focus,
+#twikoo .el-textarea__inner:focus {
+  border-color: var(--gw-border-brass) !important;
+  box-shadow: 0 0 0 2px var(--gw-brass-soft);
+}
+
+#twikoo .el-button--primary {
+  background: var(--gw-brass) !important;
+  border-color: var(--gw-brass) !important;
+  color: #080d1d !important;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+html[data-theme="light"] #twikoo .el-button--primary {
+  color: #ffffff !important;
+}
+
+#twikoo .el-button--default {
+  background: var(--gw-surface-sub) !important;
+  border-color: var(--gw-border) !important;
+  color: var(--gw-text-sub) !important;
+  border-radius: 10px;
+}
+
+#twikoo .tk-comment {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--gw-border);
+  background: var(--gw-surface-sub);
+  margin-top: 12px;
+}
+
+#twikoo .tk-nick,
+#twikoo .tk-content {
+  color: var(--gw-text);
+}
+
+#twikoo .tk-time,
+#twikoo .tk-extras,
+#twikoo .tk-footer {
+  color: var(--gw-text-mute);
+}
+
+#twikoo .tk-tag-green {
+  background: var(--gw-brass-soft) !important;
+  border-color: var(--gw-border-brass) !important;
+  color: var(--gw-brass) !important;
+}

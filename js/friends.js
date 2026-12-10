@@ -908,11 +908,11 @@
         var data = buildYamlApplication();
         var payload = '👋 申请预定 ' + data.seat + ' 创始船长，已添加本站：\n\n' + data.yamlText;
         copyToClipboard(payload).then(function () {
-          flashButton(yamlBtn, '✓ 已复制 YAML');
+          flashButton(yamlBtn, '✓ 已复制');
           if (msgEl) {
             msgEl.classList.remove('is-err');
             msgEl.classList.add('is-ok');
-            msgEl.textContent = '✓ 已复制标准 YAML！如已登录 GitHub，可直接粘贴到下方 Giscus 评论区发布。';
+            msgEl.textContent = '✓ 已复制申请片段！已自动滚动到下方免登录 Twikoo 评论区，填个昵称粘贴发布即可。';
           }
           var cmt = document.getElementById('post-comment');
           if (cmt) setTimeout(function () { cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 280);
@@ -920,22 +920,7 @@
       });
     }
 
-    /* 5. 国内/抖音网络 Giscus 兜底提示 */
-    var commentBox = document.getElementById('post-comment');
-    if (commentBox && !commentBox.querySelector('.el-giscus-fallback')) {
-      window.setTimeout(function () {
-        if (!document.body.contains(commentBox)) return;
-        var hasIframe = !!commentBox.querySelector('iframe.giscus-frame');
-        if (!hasIframe && !commentBox.querySelector('.el-giscus-fallback')) {
-          var tip = document.createElement('div');
-          tip.className = 'el-giscus-fallback';
-          tip.innerHTML =
-            '<strong>💡 Giscus 评论区暂未加载</strong>' +
-            '<span>当前网络访问 GitHub 评论较慢或受限？无需等待或登录，直接点击上方「复制抖音评论/私信登船暗号」或「复制邮箱」同样高效换链。</span>';
-          commentBox.appendChild(tip);
-        }
-      }, 4500);
-    }
+    /* 5. 全站已切换至免登录 Twikoo 评论区 */
   }
 
   if (document.readyState === 'loading') {
