@@ -287,7 +287,7 @@
 
   const loadTwikoo = (el, path) => {
     if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
-    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=2.0.20').then(() => init(el, path))
   }
 
   if (isShuoshuo) {
@@ -303,7 +303,7 @@
   } else {
     window.loadOtherComment = loadTwikoo
   }
-})()</script></div><script src="/js/site-fx.js"></script><script src="/js/music.js"></script><script src="/js/vision.js"></script><script src="/js/appearance.js"></script><script src="/js/photo-wall.js"></script><script src="/js/pet.js"></script><script src="/js/about.js"></script><script src="/js/background.js"></script><script src="/js/page-transition.js"></script><script src="/js/friends.js"></script><script src="/js/command-palette.js"></script><script src="/js/sekai-core.js"></script><script src="/js/sekai-snake.js"></script><script src="/js/running.js"></script><script src="/js/gallery-wings.js"></script><script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+})()</script></div><script src="/js/site-fx.js"></script><script src="/js/music.js"></script><script src="/js/vision.js"></script><script src="/js/appearance.js"></script><script src="/js/photo-wall.js"></script><script src="/js/pet.js"></script><script src="/js/about.js"></script><script src="/js/background.js"></script><script src="/js/page-transition.js"></script><script src="/js/friends.js?v=20261211"></script><script src="/js/command-palette.js"></script><script src="/js/sekai-core.js"></script><script src="/js/sekai-snake.js"></script><script src="/js/running.js"></script><script src="/js/gallery-wings.js"></script><script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
   const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
 
   window.pjax = new Pjax({
