@@ -243,10 +243,10 @@
     <category term="图形与视觉" scheme="https://endlessliu.github.io/categories/%E5%9B%BE%E5%BD%A2%E4%B8%8E%E8%A7%86%E8%A7%89/"/>
     <category term="技术实践" scheme="https://endlessliu.github.io/tags/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/"/>
     <category term="数字图像处理" scheme="https://endlessliu.github.io/tags/%E6%95%B0%E5%AD%97%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
-    <category term="课程设计" scheme="https://endlessliu.github.io/tags/%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/"/>
     <category term="Python" scheme="https://endlessliu.github.io/tags/Python/"/>
     <category term="Tkinter" scheme="https://endlessliu.github.io/tags/Tkinter/"/>
     <category term="NumPy" scheme="https://endlessliu.github.io/tags/NumPy/"/>
+    <category term="课程设计" scheme="https://endlessliu.github.io/tags/%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/"/>
   </entry>
   <entry>
     <title>基于梯度 MAD 自适应边缘检测与 SVM 的管道表面裂缝识别与几何量化</title>
@@ -2891,10 +2891,10 @@
 ]]></content>
     <category term="技术" scheme="https://endlessliu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
     <category term="操作系统" scheme="https://endlessliu.github.io/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/"/>
-    <category term="操作系统" scheme="https://endlessliu.github.io/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/"/>
-    <category term="课程设计" scheme="https://endlessliu.github.io/tags/%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/"/>
     <category term="Python" scheme="https://endlessliu.github.io/tags/Python/"/>
     <category term="Tkinter" scheme="https://endlessliu.github.io/tags/Tkinter/"/>
+    <category term="课程设计" scheme="https://endlessliu.github.io/tags/%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/"/>
+    <category term="操作系统" scheme="https://endlessliu.github.io/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/"/>
     <category term="GUI" scheme="https://endlessliu.github.io/tags/GUI/"/>
     <category term="进程调度" scheme="https://endlessliu.github.io/tags/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6/"/>
     <category term="内存管理" scheme="https://endlessliu.github.io/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/"/>

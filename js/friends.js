@@ -679,9 +679,11 @@
     var laneInput = document.getElementById('el-friends-lane-input');
     var boatInput = document.getElementById('el-friends-boat-input');
     var previewPassBtn = document.getElementById('el-friends-preview-pass');
+    var submitBtn = document.getElementById('el-friends-submit-btn');
     var douyinBtn = document.getElementById('el-friends-douyin-btn');
-    var mailBtn = document.getElementById('el-friends-mail-btn');
+    var yamlBtn = document.getElementById('el-friends-yaml-btn');
     var msgEl = document.getElementById('el-friends-msg');
+    var isSubmitting = false;
 
     function setBoat(boatKey) {
       var key = BOAT_INFO[boatKey] ? boatKey : 'ferry';
@@ -720,6 +722,7 @@
       var url = String(fd.get('url') || '').trim();
       var avatar = String(fd.get('avatar') || '').trim();
       var desc = String(fd.get('desc') || '').trim();
+      var contact = String(fd.get('contact') || '').trim();
       var rawTags = String(fd.get('tags') || '').trim();
       var seat = String(fd.get('seat') || (form && form.getAttribute('data-seat')) || 'NO.01').trim();
       var lane = String(fd.get('lane') || (form && form.getAttribute('data-lane')) || '主航道 · 东侧深水泊位').trim();
@@ -728,24 +731,23 @@
         ? rawTags.split(/[,，、\s]+/).map(function (s) { return s.trim(); }).filter(Boolean)
         : [];
       return {
-        name: name, url: url, avatar: avatar, desc: desc,
+        name: name, url: url, avatar: avatar, desc: desc, contact: contact,
         tagList: tagList, seat: seat, lane: lane, boat: boat
       };
     }
 
     function buildYamlApplication() {
       var v = readFormValues();
-      var yamlText =
-        '```yaml\n' +
+      var yamlRaw =
         '- name: ' + (v.name || '你的站点名') + '\n' +
         '  link: ' + (v.url || 'https://') + '\n' +
         '  avatar: ' + (v.avatar || 'https://') + '\n' +
         '  desc: ' + (v.desc || '一句话简介') + '\n' +
         '  boat: ' + v.boat + '\n' +
         '  joined: "' + todayStr() + '"\n' +
-        (v.tagList.length ? '  tags: [' + v.tagList.join(', ') + ']\n' : '') +
-        '```';
-      return { name: v.name, url: v.url, seat: v.seat, yamlText: yamlText };
+        (v.tagList.length ? '  tags: [' + v.tagList.join(', ') + ']\n' : '');
+      var yamlText = '```yaml\n' + yamlRaw + '```';
+      return { name: v.name, url: v.url, seat: v.seat, yamlRaw: yamlRaw, yamlText: yamlText };
     }
 
     function buildDouyinApplication() {
@@ -761,6 +763,7 @@
       ];
       if (v.avatar) lines.push('头像地址：' + v.avatar);
       if (v.tagList.length) lines.push('标签：' + v.tagList.join(' / '));
+      if (v.contact) lines.push('联系方式：' + v.contact);
       return lines.join('\n');
     }
 
@@ -783,48 +786,137 @@
       });
     }
 
+    /* Web3Forms 免登录一键提交（直达站长邮箱，附带现成 friends.yml 片段） */
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (isSubmitting) return;
+        if (!form.reportValidity()) return;
+
+        var web3Key = String(form.getAttribute('data-web3') || '').trim();
+        var v = readFormValues();
+        var yData = buildYamlApplication();
+        var bObj = BOAT_INFO[v.boat] || BOAT_INFO.ferry;
+
+        if (!web3Key) {
+          copyToClipboard(buildDouyinApplication()).then(function () {
+            if (msgEl) {
+              msgEl.textContent = '✓ 已复制申请信息！请发抖音私信/评论或邮件给站长。';
+              msgEl.classList.add('is-ok');
+            }
+          });
+          return;
+        }
+
+        isSubmitting = true;
+        var origBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '⏳ 正在提交登船申请…';
+        }
+        if (msgEl) {
+          msgEl.classList.remove('is-ok', 'is-err');
+          msgEl.textContent = '正在免登录发送申请到站长邮箱，请稍候…';
+        }
+
+        var payload = {
+          access_key: web3Key,
+          subject: '【蓝调海湾友链申请 · ' + v.seat + '】' + v.name,
+          from_name: 'EndlessLiu 蓝调海湾友链大厅',
+          '站点名称': v.name,
+          '网站地址': v.url,
+          '头像地址': v.avatar || '（未填写，自动使用暗金首字母纹章）',
+          '一句话简介': v.desc,
+          '标签': v.tagList.length ? v.tagList.join(', ') : '（未填写）',
+          '意向泊位': v.seat + ' · ' + v.lane,
+          '意向船型': bObj.icon + ' ' + bObj.cn + ' (' + v.boat + ')',
+          '申请人联系方式': v.contact || '（未填写）',
+          '可直接粘贴至 friends.yml': '\n' + yData.yamlRaw,
+          botcheck: false
+        };
+
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(function (res) {
+            return res.json().then(function (json) {
+              return { ok: res.ok, json: json };
+            });
+          })
+          .then(function (result) {
+            if (result.ok && result.json && result.json.success) {
+              if (msgEl) {
+                msgEl.classList.remove('is-err');
+                msgEl.classList.add('is-ok');
+                msgEl.textContent = '✅ 申请已直达站长邮箱！审核通过后将为你点亮 ' + v.seat + ' 泊位、上线 3D 船只并签发正式横版登船证。你现在也可以点右侧「预览横版登船证」先睹为快！';
+              }
+              if (submitBtn) {
+                submitBtn.textContent = '✓ 已提交成功';
+                submitBtn.classList.add('is-done');
+              }
+              form.reset();
+              setBoat(v.boat);
+            } else {
+              throw new Error((result.json && result.json.message) || '提交接口返回异常');
+            }
+          })
+          .catch(function () {
+            copyToClipboard(buildDouyinApplication()).then(function () {
+              if (msgEl) {
+                msgEl.classList.remove('is-ok');
+                msgEl.classList.add('is-err');
+                msgEl.textContent = '⚠️ 当前网络直交超时，已自动将你的申请信息复制到剪贴板！直接发抖音评论/私信或邮件给站长同样秒收。';
+              }
+            });
+          })
+          .finally(function () {
+            isSubmitting = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              window.setTimeout(function () {
+                submitBtn.textContent = origBtnText || '🚀 免登录一键提交申请';
+                submitBtn.classList.remove('is-done');
+              }, 2600);
+            }
+          });
+      });
+    }
+
     if (douyinBtn && form) {
       douyinBtn.addEventListener('click', function () {
         if (!form.reportValidity()) return;
         var v = readFormValues();
-        var text = buildDouyinApplication();
-        copyToClipboard(text).then(function () {
-          flashButton(douyinBtn, '✓ 已复制 ' + v.seat + ' 登船暗号');
+        copyToClipboard(buildDouyinApplication()).then(function () {
+          flashButton(douyinBtn, '✓ 已复制');
           if (msgEl) {
-            msgEl.textContent = '✓ 已复制 ' + v.seat + ' 创始船长抖音申请暗号！直接回到抖音评论区或私信粘贴发送，站长审核通过后将为你上线 3D 船只并签发正式横版登船证。';
+            msgEl.classList.remove('is-err');
             msgEl.classList.add('is-ok');
+            msgEl.textContent = '✓ 已复制 ' + v.seat + ' 纯文本申请信息！直接切回抖音评论区或私信粘贴发送即可。';
           }
         });
       });
     }
 
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
+    if (yamlBtn && form) {
+      yamlBtn.addEventListener('click', function () {
+        if (!form.reportValidity()) return;
         var data = buildYamlApplication();
         var payload = '👋 申请预定 ' + data.seat + ' 创始船长，已添加本站：\n\n' + data.yamlText;
         copyToClipboard(payload).then(function () {
+          flashButton(yamlBtn, '✓ 已复制 YAML');
           if (msgEl) {
-            msgEl.textContent = '✓ 已复制标准 YAML 申请模板（含意向船型）！如当前网络支持 GitHub，请粘贴到下方 Giscus 评论区；若评论区未加载，可直接发抖音私信或邮件。';
+            msgEl.classList.remove('is-err');
             msgEl.classList.add('is-ok');
+            msgEl.textContent = '✓ 已复制标准 YAML！如已登录 GitHub，可直接粘贴到下方 Giscus 评论区发布。';
           }
           var cmt = document.getElementById('post-comment');
           if (cmt) setTimeout(function () { cmt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 280);
         });
-      });
-    }
-
-    if (mailBtn && form) {
-      mailBtn.addEventListener('click', function () {
-        if (!form.reportValidity()) return;
-        var mail = form.getAttribute('data-mail') || '';
-        var data = buildYamlApplication();
-        var subject = '蓝调海湾 ' + data.seat + ' 创始船长申请：' + data.name;
-        var body = '你好 EndlessLiu，申请预定蓝调海湾 ' + data.seat + ' 创始船长并交换友链：\n\n' + data.yamlText.replace(/```yaml\n|```/g, '');
-        window.location.href =
-          'mailto:' + mail +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(body);
       });
     }
 
