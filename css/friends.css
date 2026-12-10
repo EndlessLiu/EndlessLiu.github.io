@@ -546,6 +546,82 @@ html[data-theme="light"] .el-friends {
   font-weight: 600;
 }
 
+.el-friends-direct {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--gw-border-brass);
+  background: var(--gw-surface-sub);
+}
+
+.el-friends-direct__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.el-friends-direct__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gw-brass);
+}
+
+.el-friends-direct__mail {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--gw-text);
+  background: transparent !important;
+  padding: 0 !important;
+  word-break: break-all;
+}
+
+.el-friends-direct__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.el-friends-chip--link {
+  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 防止 Giscus 评论区与页脚重叠，并提供国内网络未加载兜底卡 */
+#page:has(#el-friends) #post-comment {
+  margin-top: 26px;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.el-giscus-fallback {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--gw-border-brass);
+  background: var(--gw-surface-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--gw-text-sub);
+}
+
+.el-giscus-fallback strong {
+  color: var(--gw-brass);
+  font-size: 13px;
+}
+
 /* ---------- 8. 响应式 ---------- */
 @media (max-width: 960px) {
   .el-friends__grid,

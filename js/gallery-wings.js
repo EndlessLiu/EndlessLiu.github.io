@@ -89,7 +89,10 @@
       climate: '春日樱吹雪',
       desc: '独立博客同行者、开源同好互访传送门与来客留言簿。',
       statKey: 'friends',
-      statFmt: function (s) { return (s.friends || 6) + ' 位同行'; }
+      statFmt: function (s) {
+        var n = typeof s.friends === 'number' ? s.friends : 0;
+        return n > 0 ? n + ' 位同行' : '虚位以待';
+      }
     },
     {
       id: '07',
@@ -120,25 +123,25 @@
   var BLOG_EXHIBITS = [
     {
       title: '窗畔清影 · 阅读展厅主藏画',
-      file: 'source/img/二次元/9.jpg',
+      caption: '主展墙典藏 · 暖金微光',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/9.jpg',
       pos: 'center 24%'
     },
     {
       title: '星海流光 · 午夜藏画',
-      file: 'source/img/二次元/5.jpg',
+      caption: '午夜星海典藏 · 深蓝微光',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/5.jpg',
       pos: 'center 26%'
     },
     {
       title: '晨曦蒲公英 · 柔光藏画',
-      file: 'source/img/二次元/4.jpg',
+      caption: '晨光柔影典藏 · 暖白微光',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/4.jpg',
       pos: '60% 24%'
     },
     {
       title: '樱花晴空 · 春日藏画',
-      file: 'source/img/二次元/7.jpg',
+      caption: '春日樱吹雪典藏 · 淡粉微光',
       src: '/img/%E4%BA%8C%E6%AC%A1%E5%85%83/7.jpg',
       pos: 'center 22%'
     }
@@ -159,7 +162,7 @@
       seen[src] = true;
       BLOG_EXHIBITS.push({
         title: THEME_LABELS[m[1].toLowerCase()] || '二次元典藏 · 精选画作',
-        file: 'source/img/二次元/' + fname,
+        caption: '精选二次元典藏 · 氛围联动',
         src: src,
         pos: 'center 24%'
       });
@@ -776,7 +779,7 @@
     }
     if (no) no.textContent = ex.no;
     if (title) title.textContent = ex.title;
-    if (file) file.textContent = ex.file + ' · 背景溢光同步联动';
+    if (file) file.textContent = (ex.caption || '深夜画廊典藏') + ' · 背景溢光同步联动';
     if (dots) {
       var total = BLOG_EXHIBITS.length;
       var maxDots = Math.min(total, 7);
@@ -1029,6 +1032,20 @@
     }
   }
 
+  function guardBusuanziSpinners() {
+    window.setTimeout(function () {
+      var ids = ['busuanzi_value_site_uv', 'busuanzi_value_site_pv', 'busuanzi_value_page_pv'];
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.querySelector('.fa-spinner, .fa-spin')) {
+          el.textContent = '--';
+          el.title = '统计服务暂不可用';
+        }
+      });
+    }, 4500);
+  }
+
   function boot() {
     bindEvents();
     var activeWing = detectWing();
@@ -1038,6 +1055,7 @@
     enhancePostHeader();
     enhanceSubpagePlaque(activeWing);
     maybeShowFirstVisitCoach();
+    guardBusuanziSpinners();
     // appearance.js 可能在后一拍注入 #el-nav-theme / #el-palette，做一次轻延迟兜底收编
     window.setTimeout(function () {
       enhanceNavbar(detectWing());

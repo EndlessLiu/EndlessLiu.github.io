@@ -57,8 +57,73 @@
   }
 }
 
-/* ---------- 1. 收起态：迷你胡桃木唱盘 + 悬停完整曲名条 ---------- */
+/* ---------- 1. 收起态：迷你胡桃木唱盘 + 悬停完整曲名条 + 贴边极简胶囊 ---------- */
+.el-wt-edge-tab {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 30px;
+  height: 54px;
+  padding: 6px 4px 6px 2px;
+  border-radius: 0 14px 14px 0;
+  border-left: none;
+  cursor: pointer;
+  transition: width 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+  opacity: 0.88;
+}
+
+.el-wt-edge-tab:hover {
+  width: 36px;
+  opacity: 1;
+  border-color: rgba(253, 230, 138, 0.85);
+}
+
+.el-wt-edge-disc {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: elWtSpin 4.4s linear infinite;
+  animation-play-state: paused;
+}
+
+#el-walnut-player.is-playing .el-wt-edge-disc {
+  animation-play-state: running;
+}
+
+.el-wt-edge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fde68a;
+}
+
+.el-wt-edge-note {
+  font-size: 10px;
+  line-height: 1;
+  color: #fde68a;
+  font-weight: 800;
+}
+
+#el-walnut-player.is-docked {
+  left: 0;
+  bottom: 24px;
+}
+
+#el-walnut-player.is-docked .el-wt-trigger {
+  display: none;
+}
+
+#el-walnut-player.is-docked .el-wt-edge-tab {
+  display: inline-flex;
+}
+
 .el-wt-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 6px;
@@ -67,6 +132,39 @@
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.el-wt-dock-x {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 198, 142, 0.55);
+  background: #1d1613;
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  z-index: 3;
+}
+
+.el-wt-trigger:hover .el-wt-dock-x,
+.el-wt-dock-x:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.el-wt-dock-x:hover {
+  background: #3a2c24;
+  border-color: #fde68a;
 }
 
 .el-wt-trigger:hover {
@@ -453,8 +551,24 @@
 
 @media (max-width: 768px) {
   #el-walnut-player {
-    left: 12px;
+    left: 10px;
     bottom: 14px;
+  }
+  #el-walnut-player .el-wt-trigger {
+    display: none !important;
+  }
+  #el-walnut-player.is-docked {
+    left: 0;
+    bottom: 84px;
+  }
+  .el-wt-edge-tab {
+    width: 26px;
+    height: 48px;
+    opacity: 0.82;
+  }
+  .el-wt-dock-x {
+    opacity: 1;
+    transform: none;
   }
   .el-wt-trigger:hover .el-wt-peek,
   .el-wt-trigger.is-peeking .el-wt-peek {
@@ -462,6 +576,17 @@
   }
   .el-wt-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 给页脚底部留出安全空间，避免左下角悬浮唱盘遮挡页脚信息 */
+#footer {
+  padding-bottom: 72px;
+}
+
+@media (max-width: 768px) {
+  #footer {
+    padding-bottom: 24px;
   }
 }
 

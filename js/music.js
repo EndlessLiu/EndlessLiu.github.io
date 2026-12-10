@@ -13,6 +13,7 @@
   if (conn && conn.saveData) return;
 
   var SYNC_KEY = 'el-gallery-vinyl-v1';
+  var DOCK_KEY = 'el-walnut-docked-v1';
 
   // 内置兜底（与 source/_data/music.yml 一致），确保首帧立即可见歌名与唱片槽
   var FALLBACK_TRACKS = [
@@ -34,6 +35,7 @@
   var trackIdx = 0;
   var rackPage = 0;
   var isOpen = false;
+  var isDocked = false;
   var loadedTrackIdx = -1;
   var errCount = 0;
   var lastSaveTs = 0;
@@ -77,11 +79,34 @@
     } catch (e) {}
   }
 
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function readDockedPref() {
+    if (isMobileViewport()) return true;
+    try {
+      var v = localStorage.getItem(DOCK_KEY);
+      if (v === '1') return true;
+      if (v === '0') return false;
+    } catch (e) {}
+    return false;
+  }
+
+  function writeDockedPref(flag) {
+    if (isMobileViewport()) return;
+    try {
+      localStorage.setItem(DOCK_KEY, flag ? '1' : '0');
+    } catch (e) {}
+  }
+
   function syncUI() {
     var tr = tracks[trackIdx] || tracks[0];
     var playing = audioEl && !audioEl.paused;
+    var effectiveDocked = isMobileViewport() ? !isOpen : (isDocked && !isOpen);
     rootEl.classList.toggle('is-playing', !!playing);
     rootEl.classList.toggle('is-open', isOpen);
+    rootEl.classList.toggle('is-docked', effectiveDocked);
 
     for (var i = 0; i < titleEls.length; i++) titleEls[i].textContent = tr.title || '黑胶电台';
     for (var j = 0; j < artistEls.length; j++) {
@@ -172,6 +197,7 @@
           '<span class="el-wt-brand"><i></i>胡桃木黑胶唱机 · 同源画廊</span>' +
           '<div class="el-wt-head-btns">' +
             '<button type="button" class="el-wt-swap" data-wt-act="swap">换一批 6 张 ↻</button>' +
+            '<button type="button" class="el-wt-swap" data-wt-act="dock" title="贴边收起，不遮挡阅读">贴边 ⇤</button>' +
             '<button type="button" class="el-wt-close" data-wt-act="close" aria-label="收起唱机">✕</button>' +
           '</div>' +
         '</div>' +
@@ -194,7 +220,13 @@
         '</div>' +
       '</div>' +
 
+      '<button type="button" class="el-wt-edge-tab el-wt-box" id="el-wt-edge-tab" data-wt-act="undock" aria-label="展开黑胶唱机" title="展开胡桃木黑胶唱机">' +
+        '<span class="el-wt-edge-disc el-wt-grooves"><span class="el-wt-edge-dot"></span></span>' +
+        '<span class="el-wt-edge-note" aria-hidden="true">♪</span>' +
+      '</button>' +
+
       '<div class="el-wt-trigger el-wt-box" id="el-wt-trigger">' +
+        '<button type="button" class="el-wt-dock-x" data-wt-act="dock" aria-label="贴边收起唱机" title="贴边收起，不遮挡页面">⇤</button>' +
         '<div class="el-wt-plinth">' +
           '<div class="el-wt-disc el-wt-grooves"><span class="el-wt-label"></span></div>' +
           '<svg class="el-wt-arm" viewBox="0 0 24 44" fill="none" aria-hidden="true">' +
@@ -248,8 +280,22 @@
           var pages = Math.max(1, Math.ceil(tracks.length / 6));
           rackPage = (rackPage + 1) % pages;
           renderSlots();
+        } else if (act === 'dock') {
+          isOpen = false;
+          isDocked = true;
+          writeDockedPref(true);
+          syncUI();
+        } else if (act === 'undock') {
+          if (window.innerWidth <= 768) {
+            isOpen = true;
+          } else {
+            isDocked = false;
+            writeDockedPref(false);
+          }
+          syncUI();
         } else if (act === 'close') {
           isOpen = false;
+          if (window.innerWidth <= 768) isDocked = true;
           syncUI();
         }
         return;
@@ -272,14 +318,22 @@
       if (!isOpen) return;
       if (e.target && e.target.closest && e.target.closest('#el-walnut-player')) return;
       isOpen = false;
+      if (window.innerWidth <= 768) isDocked = true;
       syncUI();
     });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && isOpen) {
         isOpen = false;
+        if (isMobileViewport()) isDocked = true;
         syncUI();
       }
+    });
+
+    window.addEventListener('resize', function () {
+      if (!rootEl) return;
+      isDocked = readDockedPref();
+      syncUI();
     });
 
     // Audio 事件
@@ -316,11 +370,12 @@
       }
     }
 
+    isDocked = readDockedPref();
     syncUI();
 
-    // 首次进入轻提示 2.2s 展开曲名条，让用户一眼发现左下角胡桃木黑胶唱机
+    // 仅桌面端且未贴边收起时轻提示 2.2s 展开曲名条
     var trig = document.getElementById('el-wt-trigger');
-    if (trig) {
+    if (trig && !isDocked && window.innerWidth > 768) {
       trig.classList.add('is-peeking');
       window.setTimeout(function () { trig.classList.remove('is-peeking'); }, 2200);
     }

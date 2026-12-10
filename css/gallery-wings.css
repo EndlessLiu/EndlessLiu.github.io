@@ -2736,3 +2736,80 @@ html[data-theme="light"] .mj-modal {
     padding: 18px;
   }
 }
+
+/* ==========================================================================
+   P1 阅读体验与移动端细节打磨（相关推荐暗色遮罩 / 移动端目录避让顶栏 / 菜单热区）
+   ========================================================================== */
+.relatedPosts .relatedPosts-list > a {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--gw-border);
+}
+
+.relatedPosts .relatedPosts-list > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 24, 0.24) 0%,
+    rgba(6, 10, 24, 0.58) 52%,
+    rgba(6, 10, 24, 0.9) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+
+.relatedPosts .relatedPosts-list > a:hover::after {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 24, 0.16) 0%,
+    rgba(6, 10, 24, 0.52) 50%,
+    rgba(6, 10, 24, 0.88) 100%
+  );
+}
+
+.relatedPosts .relatedPosts-list > a .info {
+  z-index: 2;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+
+.relatedPosts .relatedPosts-list > a .info .title,
+.relatedPosts .relatedPosts-list > a .info .content {
+  color: #f8fafc !important;
+}
+
+@media (max-width: 900px) {
+  #aside-content #card-toc:not(.open),
+  #aside-content #card-toc.el-reveal:not(.open) {
+    transform: scale(0) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  #aside-content #card-toc.open {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    top: auto !important;
+    bottom: 24px !important;
+    max-height: calc(100vh - 104px) !important;
+    z-index: 120 !important;
+  }
+
+  #aside-content #card-toc.open .toc-content {
+    max-height: calc(100vh - 180px) !important;
+  }
+
+  #nav #toggle-menu {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
