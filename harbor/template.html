@@ -1928,6 +1928,28 @@
         fleetBoats.push({ spec, mesh: clone, x: spec.startX, dir: spec.dir, wakeGeo: wGeo, wakeCount: wN });
       });
 
+      // 支持从 /friends/ 携带 ?captain=N 或 ?mooring=1 深链直达对应船只或创始空泊位
+      try {
+        const qp = new URLSearchParams(window.location.search || '');
+        const capRaw = qp.get('captain');
+        const moorRaw = qp.get('mooring');
+        if (capRaw) {
+          const capNum = parseInt(capRaw, 10);
+          if (!isNaN(capNum) && capNum >= 1) {
+            let matchIdx = fleetBoats.findIndex((item) => item.spec && item.spec.seatIndex === capNum);
+            if (matchIdx === -1 && capNum <= fleetBoats.length && fleetBoats[capNum - 1] && fleetBoats[capNum - 1].spec.isReal) {
+              matchIdx = capNum - 1;
+            }
+            window.setTimeout(() => {
+              if (matchIdx >= 0) openFriendBoat(matchIdx);
+              else openLandmark('mooring');
+            }, 650);
+          }
+        } else if (moorRaw === '1') {
+          window.setTimeout(() => openLandmark('mooring'), 650);
+        }
+      } catch (e) {}
+
       // Bind Interactive Landmarks
       const bindLandmark = (objName, lmId) => {
         const node = root.getObjectByName(objName);
@@ -2248,19 +2270,30 @@
       selectedIdx = null; updateHighlightVisuals();
       const pos = fb.mesh.position;
       flyCameraTo(new THREE.Vector3(pos.x + 9.0, 5.2, pos.z + 16.0), pos.clone().add(new THREE.Vector3(0, 1.8, 0)));
+      const isReal = !!fb.spec.isReal;
+      const seatLabel = fb.spec.seatNo || ('#' + (fIdx + 1));
+      const shipIcon = fb.spec.type === 'Boat_Sailboat' ? '⛵ ' : (fb.spec.type === 'Boat_WaterBus' ? '🚤 ' : '🚢 ');
+      const shipLevel = fb.spec.type === 'Boat_Ferry' ? '双层暖光游轮 (Ferry)' : (fb.spec.type === 'Boat_Sailboat' ? '蓝调轻风帆船 (Sailboat)' : '海湾港口快艇 (WaterBus)');
+      const hasExtLink = isReal && typeof fb.spec.link === 'string' && /^https?:\/\//i.test(fb.spec.link);
       showDrawer({
-        meta: 'HARBOR FLEET · 友链船只 #' + (fIdx + 1) + ' / ' + fleetBoats.length,
-        title: (fb.spec.type === 'Boat_Sailboat' ? '⛵ ' : '🚢 ') + fb.spec.name,
+        meta: isReal
+          ? ('FOUNDING CAPTAIN · 创始船长 ' + seatLabel + ' / 10')
+          : ('HARBOR PATROL · 海湾氛围巡航船 #' + (fIdx + 1)),
+        title: shipIcon + fb.spec.name,
         desc: fb.spec.desc,
         items: [
-          { k: '船型级别', v: fb.spec.type === 'Boat_Ferry' ? '双层暖光游轮 (Featured)' : (fb.spec.type === 'Boat_Sailboat' ? '蓝调轻风帆船' : '海湾水上巴士') },
+          { k: '专属泊位', v: isReal ? (seatLabel + ' · ' + (fb.spec.laneName || '蓝调主航道')) : '巡航航道 · 前 10 号创始泊位招募中' },
+          { k: '船型级别', v: shipLevel },
           { k: '站点标签', v: fb.spec.tag },
-          { k: '动态绑定', v: 'Hexo 构建期自动按 friends.yml 生成船队' }
+          { k: '登船档案', v: isReal ? (fb.spec.joined ? ('登船于 ' + fb.spec.joined + ' · friends.yml 实名在航') : 'friends.yml 实名在航 · 支持导出横版登船证') : '前往 /friends/ 申请即可拥有你的专属 3D 船只' }
         ],
-        specialLabel: '🚢 切换到下一艘在航友链船只',
+        specialLabel: '🚢 切换到下一艘在航船只',
         onSpecial: () => openFriendBoat((fIdx + 1) % fleetBoats.length),
-        enterLabel: '拜访友链列表 /friends/ →',
-        onEnter: () => triggerPortalWarp('/friends/', '正在乘船拜访友链邻里…')
+        enterLabel: hasExtLink ? ('登船拜访 ' + fb.spec.name + ' ↗') : '前往友链泊位大厅 /friends/ →',
+        onEnter: () => {
+          if (hasExtLink) window.open(fb.spec.link, '_blank', 'noopener');
+          else triggerPortalWarp('/friends/', '正在乘船前往友链泊位大厅…');
+        }
       });
     }
 
@@ -2307,15 +2340,18 @@
         });
       } else if (lmId === 'mooring') {
         flyCameraTo(new THREE.Vector3(21.5, 4.2, 12.5), new THREE.Vector3(15.5, 1.2, 2.2));
+        const used = typeof HD.foundingUsed === 'number' ? HD.foundingUsed : 0;
+        const left = Math.max(0, 10 - used);
         showDrawer({
-          meta: 'GUEST MOORING DOCK · 友链空泊位', title: '⚓ 等待下一艘友链靠岸',
-          desc: '每多交换一位独立博客友链，海湾就会多一艘亮着灯的船。欢迎把你的站点停靠在 EndlessLiu 的蓝调海湾！',
+          meta: 'GUEST MOORING DOCK · 创始船长泊位 (' + used + '/10)', title: '⚓ 蓝调海湾 · 创始船长招募',
+          desc: '前 10 位入驻的独立博客都将获得永久「NO.01~NO.10 创始船长」专属泊位、一艘 3D 在航船只，以及一张暗金横版登船证 PNG！',
           items: [
-            { k: '当前在航', v: fleetBoats.length + ' 艘友链船只（游轮 / 帆船 / 水上巴士）' },
-            { k: '申请方式', v: '前往 /friends/ 留言或提交 PR 即可入港' }
+            { k: '创始席位', v: '已入驻 ' + used + ' / 10 位 · 剩余 ' + left + ' 个创始泊位虚位以待' },
+            { k: '可选船型', v: '🚢 双层游轮 · ⛵ 轻风帆船 · 🚤 港口快艇' },
+            { k: '极速申请', v: '前往 /friends/ 填表预览登船证，一键复制抖音评论/私信暗号即可' }
           ],
-          enterLabel: '前往友链申请页 →',
-          onEnter: () => triggerPortalWarp('/friends/', '正在前往友链交换码头…')
+          enterLabel: '前往 /friends/ 抢占创始泊位 →',
+          onEnter: () => triggerPortalWarp('/friends/', '正在前往创始船长泊位大厅…')
         });
       } else if (lmId === 'lighthouse') {
         flyCameraTo(new THREE.Vector3(76, 14.5, -28), new THREE.Vector3(104, 11.0, -64));
