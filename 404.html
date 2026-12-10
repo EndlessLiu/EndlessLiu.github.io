@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>404 · 展厅迷途 | EndlessLiu</title>
+  <meta name="description" content="你访问的展厅门牌暂时不在画廊馆藏中，点击下方传送门返回 EndlessLiu 的深夜数字画廊。" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/img/favicon.ico" />
+  <style>
+    :root {
+      --bg: #040711;
+      --surface: rgba(10, 17, 36, 0.72);
+      --border: rgba(186, 230, 253, 0.22);
+      --brass: #fde68a;
+      --brass-solid: #d9a441;
+      --blue: #93c5fd;
+      --text: #f8fafc;
+      --sub: #cbd5e1;
+      --mute: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 48% at 20% 18%, rgba(253, 230, 138, 0.14), transparent 64%),
+        radial-gradient(ellipse 56% 52% at 84% 80%, rgba(96, 165, 250, 0.16), transparent 66%),
+        radial-gradient(ellipse 80% 70% at 50% 50%, #091228 0%, #040711 78%);
+    }
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(640px, 100%);
+      padding: clamp(26px, 5vw, 44px) clamp(20px, 5vw, 40px);
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid rgba(253, 230, 138, 0.32);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.18),
+        0 32px 90px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(253, 230, 138, 0.12);
+      border: 1px solid rgba(253, 230, 138, 0.36);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--brass);
+    }
+    .badge i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 10px var(--brass);
+    }
+    .code {
+      margin: 14px 0 4px;
+      font-family: "JetBrains Mono", Consolas, Georgia, serif;
+      font-size: clamp(64px, 14vw, 104px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ffffff 15%, #fde68a 70%, #c88d2c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+    h1 {
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      font-size: clamp(20px, 3.6vw, 26px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .desc {
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--sub);
+      max-width: 480px;
+      margin: 0 auto 14px;
+    }
+    .path-box {
+      display: inline-block;
+      max-width: 100%;
+      padding: 6px 14px;
+      margin-bottom: 24px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+      color: var(--blue);
+      word-break: break-all;
+    }
+    .portals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(253, 230, 138, 0.65);
+      background: rgba(253, 230, 138, 0.14);
+      color: var(--brass);
+    }
+    .btn.is-primary {
+      background: linear-gradient(135deg, #fde68a, #d9962b);
+      border-color: #fef3c7;
+      color: #080d1d;
+    }
+    .btn.is-primary:hover {
+      filter: brightness(1.06);
+      background: linear-gradient(135deg, #fde68a, #d9962b);
+      color: #080d1d;
+    }
+    .foot {
+      font-size: 12px;
+      color: var(--mute);
+      letter-spacing: 0.08em;
+    }
+    @media (max-width: 520px) {
+      .portals {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="card">
+    <div class="badge"><i></i>EXHIBIT 404 · 展厅迷途</div>
+    <div class="code">404</div>
+    <h1>这扇画框背后暂时空无一物</h1>
+    <p class="desc">可能是网址手打错了一个字母，或展品已迁往新展厅。别担心，你可以直接从下方任意一扇传送门回到 EndlessLiu 的深夜数字画廊。</p>
+    <div class="path-box" id="missing-path"></div>
+
+    <nav class="portals" aria-label="快捷返回导航">
+      <a class="btn is-primary" href="/">🖼️ 返回深夜画廊</a>
+      <a class="btn" href="/blog/">📚 进入博客文章</a>
+      <a class="btn" href="/friends/">🎫 友链与登船证</a>
+      <a class="btn" href="/harbor/">🌊 3D 蓝调海湾</a>
+    </nav>
+
+    <div class="foot">EndlessLiu · 阅己 · 越己 · 悦己</div>
+  </main>
+
+  <script>
+    (function () {
+      var box = document.getElementById('missing-path');
+      if (box) {
+        var raw = (window.location.pathname || '/') + (window.location.search || '');
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        box.textContent = '请求路径：' + raw;
+      }
+
+      var c = document.getElementById('stars');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      if (!ctx) return;
+      var w = 0, h = 0, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        pts = [];
+        var count = Math.min(70, Math.floor((w * h) / 18000));
+        for (var i = 0; i < count; i++) {
+          pts.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.4 + 0.5,
+            a: Math.random() * Math.PI * 2,
+            sp: Math.random() * 0.015 + 0.005,
+            gold: i % 5 === 0
+          });
+        }
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.a += p.sp;
+          var alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.a));
+          ctx.fillStyle = p.gold
+            ? 'rgba(253, 230, 138,' + alpha.toFixed(2) + ')'
+            : 'rgba(186, 230, 253,' + (alpha * 0.75).toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      draw();
+    })();
+  </script>
+</body>
+</html>

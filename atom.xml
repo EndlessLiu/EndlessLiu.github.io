@@ -5,7 +5,7 @@
   <icon>https://endlessliu.github.io/img/avatar.webp</icon>
   <link href="https://endlessliu.github.io/atom.xml" rel="self" type="application/atom+xml"/>
   <link href="https://endlessliu.github.io/" rel="alternate" type="text/html"/>
-  <updated>2026-12-08T15:37:30.223Z</updated>
+  <updated>2026-12-10T16:03:16.195Z</updated>
   <id>https://endlessliu.github.io/</id>
   <author>
     <name>EndlessLiu</name>
@@ -17,7 +17,7 @@
     <link href="https://endlessliu.github.io/2026/12/08/%E6%95%B0%E5%AD%97%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86%E8%AF%BE%E8%AE%BE%E5%AE%9E%E6%88%98-Python-Tkinter-NumPy%E4%B8%89%E6%A0%8F%E5%B7%A5%E4%BD%9C%E5%8F%B0/"/>
     <id>https://endlessliu.github.io/2026/12/08/%E6%95%B0%E5%AD%97%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86%E8%AF%BE%E8%AE%BE%E5%AE%9E%E6%88%98-Python-Tkinter-NumPy%E4%B8%89%E6%A0%8F%E5%B7%A5%E4%BD%9C%E5%8F%B0/</id>
     <published>2026-12-08T14:30:00.000Z</published>
-    <updated>2026-12-08T15:37:30.223Z</updated>
+    <updated>2026-12-10T16:03:16.195Z</updated>
     <summary type="text">复盘数字图像处理课程设计全过程：不依赖 OpenCV 黑盒接口，基于 Tkinter + Pillow + NumPy 从零实现 4 大类 24 项核心算法，解决 447 万像素大图卡顿与区域生长 OOM，并将界面重构为三栏模块化工作台。</summary>
     <content type="html"><![CDATA[<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>学完《数字图像处理》教材里的几何变换、频域滤波和边缘分割后，最容易出现的问题是“公式背得熟，一换真实照片就调不好参数”。这次课程设计的目标很明确：做一个面向真实拍摄照片的桌面端<strong>数字图像处理算法集成系统</strong>，把大纲里的四大类操作（基本运算、图像增强、图像平滑、图像分割）整合成一套交互顺手、参数可实时调节的工具软件。</p>
 <p>技术选型上刻意避开了 OpenCV 的高层黑盒接口，只使用 <strong>Python 3.10.11 + 内置 Tkinter + Pillow 11.3.0 + NumPy 2.2.6</strong>（外加标准库 <code>collections.deque</code>）。一方面部署门槛极低，单文件 <code>代码.py</code>（约 2999 行）开箱即跑；另一方面，Sobel、四阶段 Canny、拉普拉斯锐化、2D-FFT 圆形低通滤波、Otsu 大津法与区域生长全部由 NumPy 按数学公式手写，能真正摸透每一行算子在真实高分辨率照片上的表现。</p>
@@ -239,7 +239,8 @@
 <li>Jeffrey A. Clark, et al. Pillow (PIL Fork) Documentation, 2025. <a href="https://pillow.readthedocs.io/">https://pillow.readthedocs.io/</a></li>
 </ol>
 ]]></content>
-    <category term="计算机技术" scheme="https://endlessliu.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%8A%80%E6%9C%AF/"/>
+    <category term="技术" scheme="https://endlessliu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    <category term="图形与视觉" scheme="https://endlessliu.github.io/categories/%E5%9B%BE%E5%BD%A2%E4%B8%8E%E8%A7%86%E8%A7%89/"/>
     <category term="技术实践" scheme="https://endlessliu.github.io/tags/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/"/>
     <category term="数字图像处理" scheme="https://endlessliu.github.io/tags/%E6%95%B0%E5%AD%97%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
     <category term="课程设计" scheme="https://endlessliu.github.io/tags/%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/"/>
@@ -252,7 +253,7 @@
     <link href="https://endlessliu.github.io/2026/12/08/%E5%9F%BA%E4%BA%8E%E6%A2%AF%E5%BA%A6MAD%E8%87%AA%E9%80%82%E5%BA%94%E8%BE%B9%E7%BC%98%E6%A3%80%E6%B5%8B%E4%B8%8ESVM%E7%9A%84%E7%AE%A1%E9%81%93%E8%A1%A8%E9%9D%A2%E8%A3%82%E7%BC%9D%E8%AF%86%E5%88%AB%E4%B8%8E%E5%87%A0%E4%BD%95%E9%87%8F%E5%8C%96/"/>
     <id>https://endlessliu.github.io/2026/12/08/%E5%9F%BA%E4%BA%8E%E6%A2%AF%E5%BA%A6MAD%E8%87%AA%E9%80%82%E5%BA%94%E8%BE%B9%E7%BC%98%E6%A3%80%E6%B5%8B%E4%B8%8ESVM%E7%9A%84%E7%AE%A1%E9%81%93%E8%A1%A8%E9%9D%A2%E8%A3%82%E7%BC%9D%E8%AF%86%E5%88%AB%E4%B8%8E%E5%87%A0%E4%BD%95%E9%87%8F%E5%8C%96/</id>
     <published>2026-12-08T14:20:00.000Z</published>
-    <updated>2026-12-08T15:37:30.216Z</updated>
+    <updated>2026-12-10T16:03:15.947Z</updated>
     <summary type="text">围绕管道表面裂缝自动检测与几何量化需求，系统拆解梯度 MAD 自适应 Canny 改进算子、18 维多域特征、零泄漏 SVM 训练、退化与困难工程集对照实验及骨架测宽闭环。</summary>
     <content type="html"><![CDATA[<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>压力管道与城市燃气管网在长期服役过程中易产生微细表面裂纹，一旦在交变内压下失稳扩展，极易引发泄漏甚至安全事故。国家标准《油气输送管道完整性管理规范》（GB 32167—2015）与相关管网改造方案均要求建立可定量追溯的缺陷档案。</p>
 <p>相比依赖经验、效率受限的人工巡检，将传统数字图像处理与小样本机器学习结合，可以在无 GPU 的普通 CPU 或边缘端计算盒上实现可解释、低延迟的自动识别与尺寸测量。不过，把课本里的经典算子真正搬到管道检测链路中时，很快就会撞上三个典型痛点：</p>
@@ -730,7 +731,8 @@
 <li>Zuiderveld K. Contrast limited adaptive histogram equalization. <em>Graphics Gems IV</em>, Academic Press, 1994: 474–485.</li>
 </ol>
 ]]></content>
-    <category term="计算机技术" scheme="https://endlessliu.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%8A%80%E6%9C%AF/"/>
+    <category term="技术" scheme="https://endlessliu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    <category term="图形与视觉" scheme="https://endlessliu.github.io/categories/%E5%9B%BE%E5%BD%A2%E4%B8%8E%E8%A7%86%E8%A7%89/"/>
     <category term="技术实践" scheme="https://endlessliu.github.io/tags/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/"/>
     <category term="数字图像处理" scheme="https://endlessliu.github.io/tags/%E6%95%B0%E5%AD%97%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
     <category term="边缘检测" scheme="https://endlessliu.github.io/tags/%E8%BE%B9%E7%BC%98%E6%A3%80%E6%B5%8B/"/>
@@ -742,7 +744,7 @@
     <link href="https://endlessliu.github.io/2026/12/08/%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BAWebGL2-3D%E6%96%AF%E8%AF%BA%E5%85%8B%E7%B3%BB%E7%BB%9F/"/>
     <id>https://endlessliu.github.io/2026/12/08/%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BAWebGL2-3D%E6%96%AF%E8%AF%BA%E5%85%8B%E7%B3%BB%E7%BB%9F/</id>
     <published>2026-12-08T14:10:00.000Z</published>
-    <updated>2026-12-08T15:37:30.209Z</updated>
+    <updated>2026-12-10T16:03:15.701Z</updated>
     <summary type="text">不依赖 Three.js 与外部纹理，完全基于原生 WebGL 2.0、GLSL ES 3.00 与 240Hz 固定步长物理引擎，从零实现可玩的 12 英尺 3D 斯诺克球台与规则系统。</summary>
     <content type="html"><![CDATA[<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>在学习计算机图形学时，调用成熟引擎（如 Three.js、Unity）往往能很快搭出一个场景，但矩阵变换、法线空间、阴影贴图反馈回路、程序化材质以及物理碰撞这些底层环节容易被封装在黑盒里。这个「斯诺克大师」项目尝试走一条更底层的路线：<strong>零外部 3D 库、零外部贴图、零音频文件</strong>，将整个 3D 斯诺克球台拆分为 7 个原生 JavaScript 模块（外加 HTML 壳层），通过 <code>build.js</code> 打包成一个约 130.7 KB 的单文件应用 <code>斯诺克大师.html</code>，直接在支持 WebGL 2.0 的浏览器中运行。</p>
 <p>整个工程包含几何与矩阵库（<code>b_gl.js</code>）、场景常量与 GLSL 着色器（<code>c_scene.js</code>）、双通道渲染器（<code>d_render.js</code>）、物理引擎（<code>e_physics.js</code>）、斯诺克规则引擎（<code>f_rules.js</code>）、几何估值 AI（<code>g_ai.js</code>）以及 WebAudio 音效与交互层（<code>h_ui.js</code>），并配套无浏览器 Node.js 单元测试脚本 <code>test.js</code>（46 项断言全通过）。下面按图形学渲染管线、程序化建模、着色光照、物理仿真与交互验证五个部分，拆解这套系统的核心实现。</p>
@@ -906,7 +908,8 @@
 <p><strong>说明</strong>：本文全部架构分析、数学模型、代码摘录与 46 项测试数据均直接来源于个人 WebGL 2.0 斯诺克项目源码（<code>src/a_head.html</code> 至 <code>src/h_ui.js</code>、<code>build.js</code>、<code>test.js</code>）及实拍渲染截图。</p>
 </blockquote>
 ]]></content>
-    <category term="计算机技术" scheme="https://endlessliu.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%8A%80%E6%9C%AF/"/>
+    <category term="技术" scheme="https://endlessliu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    <category term="图形与视觉" scheme="https://endlessliu.github.io/categories/%E5%9B%BE%E5%BD%A2%E4%B8%8E%E8%A7%86%E8%A7%89/"/>
     <category term="计算机图形学" scheme="https://endlessliu.github.io/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9B%BE%E5%BD%A2%E5%AD%A6/"/>
     <category term="WebGL2" scheme="https://endlessliu.github.io/tags/WebGL2/"/>
     <category term="GLSL" scheme="https://endlessliu.github.io/tags/GLSL/"/>
