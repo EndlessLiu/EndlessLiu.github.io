@@ -1067,7 +1067,53 @@
   } else {
     boot();
   }
+  /* ---- PJAX 跨展厅跳转时按需动态补载该展厅专属 CSS / JS ---- */
+  function loadCssOnce(href) {
+    if (document.querySelector('link[rel="stylesheet"][href="' + href + '"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    var wingsCss = document.querySelector('link[rel="stylesheet"][href^="/css/gallery-wings.css"]');
+    if (wingsCss && wingsCss.parentNode) {
+      wingsCss.parentNode.insertBefore(link, wingsCss);
+    } else {
+      document.head.appendChild(link);
+    }
+  }
+
+  function loadJsOnce(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    document.body.appendChild(s);
+  }
+
+  function ensureWingAssets() {
+    var p = (window.location.pathname || '/').toLowerCase();
+    if (p.indexOf('/photos') === 0 || document.getElementById('photo-wall')) {
+      loadCssOnce('/css/photo-wall.css');
+      loadJsOnce('/js/photo-wall.js');
+    }
+    if (p.indexOf('/about') === 0 || document.querySelector('.el-about')) {
+      loadCssOnce('/css/about.css');
+      loadJsOnce('/js/about.js');
+    }
+    if (p.indexOf('/friends') === 0 || document.querySelector('.el-friends-page, .el-friends')) {
+      loadCssOnce('/css/friends.css');
+      loadJsOnce('/js/friends.js?v=20261211');
+    }
+    if (p.indexOf('/running') === 0 || document.querySelector('.el-running-page, #el-running-app')) {
+      loadCssOnce('/css/running.css');
+      loadJsOnce('/js/running.js');
+    }
+    if (p.indexOf('/moments') === 0 || document.querySelector('#sekai-snake, .sekai-snake, [data-snake-canvas]')) {
+      loadJsOnce('/js/sekai-snake.js');
+    }
+  }
+
   document.addEventListener('pjax:complete', function () {
+    ensureWingAssets();
     setFloorOpen(false, false);
     dismissCoach(false);
     boot();

@@ -18,7 +18,13 @@
   if (!POOL.length) return;
   if (document.querySelector('#page-header.full_page')) return; // 首页不参与
 
-  var SWITCH_INTERVAL = 45000; // 定时自动切换间隔（毫秒）
+  // 移动端、省流量模式或减少动效模式下，不下载多张桌面大图背景，改用纯 CSS 深邃画廊底色，大幅提速并降低耗电
+  var narrow = window.innerWidth <= 768;
+  var saveData = navigator.connection && navigator.connection.saveData;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (narrow || saveData || reduced) return;
+
+  var SWITCH_INTERVAL = 60000; // 定时自动切换间隔（毫秒）
 
   function makeLayer() {
     var d = document.createElement('div');
@@ -56,10 +62,12 @@
   function preload(idx) {
     if (idx < 0) return;
     var img = new Image();
+    img.decoding = 'async';
     img.src = POOL[idx];
   }
 
   function swap() {
+    if (document.hidden) return;
     if (next < 0) next = pickIdx(current);
     var show = showing === B ? A : B;
     setImage(show, next);
@@ -68,17 +76,21 @@
     showing = show;
     current = next;
     next = pickIdx(current);
-    preload(next);
+    window.setTimeout(function () {
+      if (!document.hidden) preload(next);
+    }, 15000);
   }
 
-  // 初始：随机一张并淡入，预加载下一张
+  // 初始：只加载当前 1 张，不与首屏核心内容抢占带宽；18 秒后再空闲预加载下一张
   current = pickIdx(-1);
   setImage(B, current);
   B.style.opacity = '1';
   A.style.opacity = '0';
   next = pickIdx(current);
-  preload(next);
+  window.setTimeout(function () {
+    if (!document.hidden) preload(next);
+  }, 18000);
 
-  // 定时自动切换
+  // 定时自动切换（切后台标签时跳过）
   window.setInterval(swap, SWITCH_INTERVAL);
 })();

@@ -398,6 +398,10 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', initRunningPage);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRunningPage);
+  } else {
+    initRunningPage();
+  }
   document.addEventListener('pjax:complete', initRunningPage);
 })();

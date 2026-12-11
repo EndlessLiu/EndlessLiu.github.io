@@ -2890,3 +2890,42 @@ html[data-theme="light"] #twikoo .el-button--primary {
   border-color: var(--gw-border-brass) !important;
   color: var(--gw-brass) !important;
 }
+
+/* ==========================================================================
+   移动端 & 弱性能设备渲染提速：关闭高开销多层 backdrop-filter 毛玻璃重绘
+   以高质感半透明画廊底色平滑替代，显著提升手机端/核显滚动帧率并降低发热
+   ========================================================================== */
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  body * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html[data-theme="dark"] .card-widget,
+  html[data-theme="dark"] .recent-post-item,
+  html[data-theme="dark"] #post,
+  html[data-theme="dark"] #page,
+  html[data-theme="dark"] #archive,
+  html[data-theme="dark"] .gw-wing-bar,
+  html[data-theme="dark"] .gw-wing-hero,
+  html[data-theme="dark"] .mj-card,
+  html[data-theme="dark"] .pw-dock,
+  html[data-theme="dark"] .el-about-card,
+  html[data-theme="dark"] .el-berth-card {
+    background-color: rgba(11, 16, 30, 0.92) !important;
+  }
+
+  html[data-theme="light"] .card-widget,
+  html[data-theme="light"] .recent-post-item,
+  html[data-theme="light"] #post,
+  html[data-theme="light"] #page,
+  html[data-theme="light"] #archive,
+  html[data-theme="light"] .gw-wing-bar,
+  html[data-theme="light"] .gw-wing-hero,
+  html[data-theme="light"] .mj-card,
+  html[data-theme="light"] .pw-dock,
+  html[data-theme="light"] .el-about-card,
+  html[data-theme="light"] .el-berth-card {
+    background-color: rgba(252, 248, 242, 0.95) !important;
+  }
+}

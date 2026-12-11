@@ -14,6 +14,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="alternate" type="application/atom+xml" title="EndlessLiu RSS" href="/atom.xml" />
   <link rel="icon" href="/img/favicon.ico" />
+  <link rel="modulepreload" href="/harbor/vendor/three/build/three.module.js" />
+  <link rel="modulepreload" href="/harbor/vendor/three/build/three.core.js" />
+  <link rel="preload" href="/harbor/assets/ferris_wheel.glb" as="fetch" crossorigin />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -32,6 +35,15 @@
       backdrop-filter: blur(16px) saturate(145%);
       -webkit-backdrop-filter: blur(16px) saturate(145%);
       box-shadow: 0 12px 36px rgba(2, 6, 20, 0.48);
+    }
+    @media (max-width: 768px), (prefers-reduced-motion: reduce) {
+      .glass-hud, .cin-pill, .cap-card, .hint-box, .ctrl-drawer, .music-drawer, .pin-tag, #cin-ignite-btn, #cap-preview-card, .cm-btn, .ctrl-btn, .drawer-card, #pin-layer * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .glass-hud, .cin-pill, #cin-ignite-btn, #cap-preview-card {
+        background: rgba(8, 14, 32, 0.86) !important;
+      }
     }
 
     /* Top Bar */
@@ -1018,18 +1030,23 @@
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(TIME_PRESETS.blue.fogColor, TIME_PRESETS.blue.fogDensity);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    const isMobile = window.innerWidth < 768;
+    const isLowTier = isMobile || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isLowTier,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowTier ? 1.0 : 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = TIME_PRESETS.blue.exposure;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isLowTier;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
 
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 2400);
-    const isMobile = window.innerWidth < 680;
     camera.position.set(isMobile ? -30 : -22.0, 6.8, isMobile ? 58 : 50.0);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -1041,11 +1058,22 @@
     controls.maxPolarAngle = Math.PI * 0.494;
     controls.update();
 
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.16, 0.52, 0.97);
-    composer.addPass(bloomPass);
-    composer.addPass(new OutputPass());
+    let composer = null;
+    let bloomPass = { strength: 0 };
+    if (!isLowTier) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.round(window.innerWidth * 0.65), Math.round(window.innerHeight * 0.65)),
+        0.16, 0.52, 0.97
+      );
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+    }
+    function renderFrame() {
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
 
     function makeCircleSprite() {
       const c = document.createElement('canvas');
@@ -2628,7 +2656,7 @@
     document.getElementById('btn-exit-postcard').addEventListener('click', () => togglePostcardMode(false));
     document.getElementById('btn-save-postcard').addEventListener('click', () => {
       try {
-        composer.render();
+        renderFrame();
         const src = renderer.domElement;
         const out = document.createElement('canvas');
         out.width = src.width; out.height = src.height;
@@ -2738,7 +2766,7 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      composer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
     });
 
     // =========================================================================
@@ -3076,8 +3104,13 @@
     camera.lookAt(controls.target);
     syncActIndicator(0);
 
+    let harborRafId = 0;
     function animate() {
-      requestAnimationFrame(animate);
+      if (document.hidden) {
+        harborRafId = 0;
+        return;
+      }
+      harborRafId = requestAnimationFrame(animate);
       const dt = Math.min(0.05, clock.getDelta());
       const elapsed = clock.elapsedTime;
 
@@ -3451,8 +3484,14 @@
         boatPinEls.forEach((p) => { p.style.pointerEvents = 'auto'; });
       }
 
-      composer.render();
+      renderFrame();
     }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !harborRafId) {
+        clock.getDelta();
+        harborRafId = requestAnimationFrame(animate);
+      }
+    });
 
     const urlPacer = new URLSearchParams(window.location.search).get('pacer');
     if (urlPacer !== null) {
