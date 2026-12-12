@@ -1482,6 +1482,51 @@
       }
     });
 
+    /* ---- G. 吸顶筛选栏：下滑自动收起、上滑再次出现，避免遮挡照片 ---- */
+    var dockWrap = wall.querySelector('.pw-dock-wrap');
+    var heroEl = wall.querySelector('.pw-hero');
+    var lastScrollY = window.scrollY || 0;
+    var dockTicking = false;
+
+    function updateDockVisibility() {
+      dockTicking = false;
+      if (!dockWrap) return;
+      var y = window.scrollY || 0;
+      var delta = y - lastScrollY;
+      // 仅在桌面吸顶模式（position: sticky）且已滚过首屏舞台后生效
+      var isSticky = window.getComputedStyle(dockWrap).position === 'sticky';
+      var pastHero = heroEl ? heroEl.getBoundingClientRect().bottom < 0 : y > 400;
+      if (!isSticky || !pastHero) {
+        dockWrap.classList.remove('is-tucked');
+      } else if (delta > 6) {
+        // 鼠标悬停或键盘焦点在筛选栏内时不收起
+        var hovering = dockWrap.matches(':hover');
+        var focused = false;
+        try {
+          focused = !!dockWrap.querySelector(':focus-visible');
+        } catch (err) {
+          focused = false;
+        }
+        if (!hovering && !focused) dockWrap.classList.add('is-tucked');
+      } else if (delta < -6) {
+        dockWrap.classList.remove('is-tucked');
+      }
+      if (Math.abs(delta) > 6) lastScrollY = y;
+    }
+
+    function onDockScroll() {
+      if (dockTicking) return;
+      dockTicking = true;
+      requestAnimationFrame(updateDockVisibility);
+    }
+
+    function onDockFocusIn() {
+      if (dockWrap) dockWrap.classList.remove('is-tucked');
+    }
+
+    window.addEventListener('scroll', onDockScroll, { passive: true });
+    if (dockWrap) dockWrap.addEventListener('focusin', onDockFocusIn);
+
     // 初次渲染并启动轮播
     renderAll(false);
     startCarousel();
@@ -1490,6 +1535,8 @@
       stopCarousel();
       teardownObserver();
       window.removeEventListener('resize', onWallResize);
+      window.removeEventListener('scroll', onDockScroll);
+      if (dockWrap) dockWrap.removeEventListener('focusin', onDockFocusIn);
       clearTimeout(resizeTimer);
       document.removeEventListener('visibilitychange', onVisChange);
       lb.onStateChange = null;
